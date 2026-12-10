@@ -1,0 +1,21 @@
+# 构建产物（子目录里的 .gitignore 已有，这里兜根目录）
+[Bb]in/
+[Oo]bj/
+.vs/
+[Dd]ebug/
+[Rr]elease/
+node_modules/
+*.user
+*.suo
+
+# 运行日志与临时文件
+**/Logs/
+logs.txt
+*.log
+*.tmp
+*.bak
+*.zip
+
+# 本机临时/工具目录
+.opencode/*
+!.opencode/.gitignore

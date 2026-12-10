@@ -1,0 +1,14 @@
+{
+  "culture": "zh-Hans",
+  "texts": {
+    "Permission:Workspace": "工作区",
+    "Permission:TeamWorkspaces": "团队工作区",
+    "Permission:TeamWorkspaces.Create": "创建团队工作区",
+    "Permission:TeamWorkspaces.Update": "修改团队工作区",
+    "Permission:TeamWorkspaces.Delete": "删除团队工作区",
+    "Permission:Resources": "工作区资源",
+    "Permission:Resources.Create": "创建工作区资源",
+    "Permission:Resources.Update": "修改工作区资源",
+    "Permission:Resources.Delete": "删除工作区资源"
+  }
+}

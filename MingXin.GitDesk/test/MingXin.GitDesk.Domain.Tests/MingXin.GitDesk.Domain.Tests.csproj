@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <Import Project="..\..\common.props" />
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <RootNamespace>MingXin.GitDesk</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\abp\MingXin.GitDesk.Domain\MingXin.GitDesk.Domain.csproj" />
+    <ProjectReference Include="..\..\src\abp\Modules\Workspace\MingXin.GitDesk.Workspace.Domain\MingXin.GitDesk.Workspace.Domain.csproj" />
+    <ProjectReference Include="..\MingXin.GitDesk.TestBase\MingXin.GitDesk.TestBase.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+</Project>

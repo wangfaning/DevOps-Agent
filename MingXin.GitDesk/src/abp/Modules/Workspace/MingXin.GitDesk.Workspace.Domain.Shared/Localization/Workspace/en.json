@@ -1,0 +1,14 @@
+{
+  "culture": "en",
+  "texts": {
+    "Permission:Workspace": "Workspace",
+    "Permission:TeamWorkspaces": "Team workspaces",
+    "Permission:TeamWorkspaces.Create": "Create team workspace",
+    "Permission:TeamWorkspaces.Update": "Update team workspace",
+    "Permission:TeamWorkspaces.Delete": "Delete team workspace",
+    "Permission:Resources": "Workspace resources",
+    "Permission:Resources.Create": "Create workspace resource",
+    "Permission:Resources.Update": "Update workspace resource",
+    "Permission:Resources.Delete": "Delete workspace resource"
+  }
+}

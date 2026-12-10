@@ -1,0 +1,46 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "permission": {
+    "edit": "ask",
+    "webfetch": "deny",
+    "bash": {
+      "git status*": "allow",
+      "git diff*": "allow",
+      "git log*": "allow",
+      "git show*": "allow",
+      "git branch*": "allow",
+      "git rev-parse*": "allow",
+      "git ls-files*": "allow",
+      "git cat-file*": "allow",
+      "dotnet build*": "allow",
+      "dotnet run*": "allow",
+      "git push*": "deny",
+      "git commit*": "deny",
+      "git reset*": "deny",
+      "git rebase*": "deny",
+      "git clean*": "deny",
+      "git checkout*": "deny",
+      "git config*": "deny",
+      "git remote*": "deny",
+      "rm *": "deny",
+      "rm -rf*": "deny",
+      "Remove-Item*": "deny",
+      "del *": "deny",
+      "rmdir*": "deny",
+      "npm *": "deny",
+      "winget*": "deny",
+      "curl *": "deny",
+      "Invoke-WebRequest*": "deny"
+    }
+  },
+  "agent": {
+    "reviewer": {
+      "description": "只读审查 GitDesk 改动，不写盘",
+      "mode": "subagent",
+      "permission": {
+        "edit": "deny",
+        "webfetch": "deny"
+      }
+    }
+  }
+}

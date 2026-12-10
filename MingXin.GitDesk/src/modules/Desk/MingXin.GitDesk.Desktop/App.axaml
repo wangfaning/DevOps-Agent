@@ -1,0 +1,25 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:conv="using:MingXin.GitDesk.Desktop.Converters"
+             x:Class="MingXin.GitDesk.Desktop.App">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://MingXin.GitDesk.Desktop/Styles/Tokens.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+      <conv:BoolToVisibilityConverter x:Key="BoolToVis" />
+      <conv:InverseBoolToVisibilityConverter x:Key="InverseBoolToVis" />
+      <conv:NullToVisibilityConverter x:Key="NullToVis" />
+      <conv:InverseNullToVisibilityConverter x:Key="InverseNullToVis" />
+      <conv:StringNotEmptyToVisibilityConverter x:Key="StringNotEmptyToVis" />
+      <conv:CountToVisibilityConverter x:Key="CountToVis" />
+      <conv:InverseCountToVisibilityConverter x:Key="InverseCountToVis" />
+      <conv:ResourceTypeToLabelConverter x:Key="ResourceTypeLabel" />
+      <conv:ResourceTypeToShortLabelConverter x:Key="ResourceTypeShort" />
+    </ResourceDictionary>
+  </Application.Resources>
+  <Application.Styles>
+    <FluentTheme />
+    <StyleInclude Source="avares://MingXin.GitDesk.Desktop/Styles/AppStyles.axaml" />
+  </Application.Styles>
+</Application>

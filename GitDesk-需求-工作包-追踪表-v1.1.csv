@@ -1,0 +1,148 @@
+﻿需求ID,模块,优先级,能力摘要,工作包,计划阶段,发布列车,验证方式,依赖/备注,状态
+REPO-01,M1 仓库接入与工作区,P0,打开本地仓库,WP-02,Stage 1（W7–W30）,T1,黄金仓库 1k/10k/100k + 克隆/损坏/权限集成,依赖 Git CLI；路径/权限/长路径,待开始
+REPO-02,M1 仓库接入与工作区,P0,克隆仓库,WP-02,Stage 1（W7–W30）,T1,黄金仓库 1k/10k/100k + 克隆/损坏/权限集成,依赖 Git CLI；路径/权限/长路径,待开始
+REPO-03,M1 仓库接入与工作区,P0,初始化新仓库,WP-02,Stage 1（W7–W30）,T1,黄金仓库 1k/10k/100k + 克隆/损坏/权限集成,依赖 Git CLI；路径/权限/长路径,待开始
+REPO-04,M1 仓库接入与工作区,P0,最近仓库列表,WP-02,Stage 1（W7–W30）,T1,黄金仓库 1k/10k/100k + 克隆/损坏/权限集成,依赖 Git CLI；路径/权限/长路径,待开始
+REPO-05,M1 仓库接入与工作区,P1,仪表盘与收藏,WP-02,Stage 2（W24–W38，T5 收尾）,T5,黄金仓库 1k/10k/100k + 克隆/损坏/权限集成,依赖 Git CLI；路径/权限/长路径,待开始
+REPO-06,M1 仓库接入与工作区,P1,多仓标签与会话恢复,WP-02,Stage 2（W24–W38，T5 收尾）,T5,黄金仓库 1k/10k/100k + 克隆/损坏/权限集成,依赖 Git CLI；路径/权限/长路径,待开始
+REPO-07,M1 仓库接入与工作区,P1,仓库设置总览,WP-02,Stage 2（W24–W38，T5 收尾）,T5,黄金仓库 1k/10k/100k + 克隆/损坏/权限集成,依赖 Git CLI；路径/权限/长路径,待开始
+HIST-01,M2 历史、版本图与追溯,P0,提交网格与版本图,WP-02,Stage 1（W7–W30）,T1,黄金仓库 1k/10k/100k + 克隆/损坏/权限集成,依赖版本图性能与缓存；大仓库基准,待开始
+HIST-02,M2 历史、版本图与追溯,P0,提交详情,WP-02,Stage 1（W7–W30）,T1,黄金仓库 1k/10k/100k + 克隆/损坏/权限集成,依赖版本图性能与缓存；大仓库基准,待开始
+HIST-03,M2 历史、版本图与追溯,P0,差异查看器,WP-02,Stage 1（W7–W30）,T1,黄金仓库 1k/10k/100k + 克隆/损坏/权限集成,依赖版本图性能与缓存；大仓库基准,待开始
+HIST-04,M2 历史、版本图与追溯,P0,搜索与过滤,WP-02,Stage 1（W7–W30）,T1,黄金仓库 1k/10k/100k + 克隆/损坏/权限集成,依赖版本图性能与缓存；大仓库基准,待开始
+HIST-05,M2 历史、版本图与追溯,P0,快速定位与跳转,WP-02,Stage 1（W7–W30）,T1,黄金仓库 1k/10k/100k + 克隆/损坏/权限集成,依赖版本图性能与缓存；大仓库基准,待开始
+HIST-06,M2 历史、版本图与追溯,P0,文件历史（重命名跟踪）,WP-02,Stage 1（W7–W30）,T1,黄金仓库 1k/10k/100k + 克隆/损坏/权限集成,依赖版本图性能与缓存；大仓库基准,待开始
+HIST-07,M2 历史、版本图与追溯,P0,Blame 与钻取,WP-02,Stage 1（W7–W30）,T1,黄金仓库 1k/10k/100k + 克隆/损坏/权限集成,依赖版本图性能与缓存；大仓库基准,待开始
+HIST-08,M2 历史、版本图与追溯,P1,Reflog 视图,WP-02,Stage 2（W24–W38，T5 收尾）,T5,黄金仓库 1k/10k/100k + 克隆/损坏/权限集成,依赖版本图性能与缓存；大仓库基准,待开始
+HIST-09,M2 历史、版本图与追溯,P2,大仓库浏览模式,WP-02,未排期（GA 后评估）,—,黄金仓库 1k/10k/100k + 克隆/损坏/权限集成,依赖版本图性能与缓存；大仓库基准,待开始
+COMMIT-01,M3 暂存、提交与差异,P0,变更与暂存视图,WP-03,Stage 1（W7–W30）,T1,临时仓库 + hook/行尾/大文件/二进制用例,依赖 hook 行为；行尾/大文件,待开始
+COMMIT-02,M3 暂存、提交与差异,P0,行级 / 块级暂存,WP-03,Stage 1（W7–W30）,T1,临时仓库 + hook/行尾/大文件/二进制用例,依赖 hook 行为；行尾/大文件,待开始
+COMMIT-03,M3 暂存、提交与差异,P0,放弃与清理,WP-03,Stage 1（W7–W30）,T1,临时仓库 + hook/行尾/大文件/二进制用例,依赖 hook 行为；行尾/大文件,待开始
+COMMIT-04,M3 暂存、提交与差异,P0,提交信息编辑,WP-03,Stage 1（W7–W30）,T1,临时仓库 + hook/行尾/大文件/二进制用例,依赖 hook 行为；行尾/大文件,待开始
+COMMIT-05,M3 暂存、提交与差异,P0,提交前校验与 hook,WP-03,Stage 1（W7–W30）,T1,临时仓库 + hook/行尾/大文件/二进制用例,依赖 hook 行为；行尾/大文件,待开始
+COMMIT-06,M3 暂存、提交与差异,P0,amend 修改上一次提交,WP-03,Stage 1（W7–W30）,T1,临时仓库 + hook/行尾/大文件/二进制用例,依赖 hook 行为；行尾/大文件,待开始
+COMMIT-07,M3 暂存、提交与差异,P1,提交签名,WP-03,Stage 2（W24–W38，T5 收尾）,T5,临时仓库 + hook/行尾/大文件/二进制用例,依赖 hook 行为；行尾/大文件,待开始
+COMMIT-08,M3 暂存、提交与差异,P0,空提交与误提交保护,WP-03,Stage 1（W7–W30）,T1,临时仓库 + hook/行尾/大文件/二进制用例,依赖 hook 行为；行尾/大文件,待开始
+COMMIT-09,M3 暂存、提交与差异,P0,提交后反馈与撤销,WP-03,Stage 1（W7–W30）,T1,临时仓库 + hook/行尾/大文件/二进制用例,依赖 hook 行为；行尾/大文件,待开始
+BRANCH-01,M4 分支、合并与变基,P0,分支与引用视图,WP-04,Stage 1（W7–W30）,T1,分支/合并/变基场景矩阵 + 状态机测试,依赖工作区状态；冲突/未提交保护,待开始
+BRANCH-02,M4 分支、合并与变基,P0,创建与切换分支,WP-04,Stage 1（W7–W30）,T1,分支/合并/变基场景矩阵 + 状态机测试,依赖工作区状态；冲突/未提交保护,待开始
+BRANCH-03,M4 分支、合并与变基,P1,删除与重命名分支,WP-04,Stage 2（W24–W38，T5 收尾）,T5,分支/合并/变基场景矩阵 + 状态机测试,依赖工作区状态；冲突/未提交保护,待开始
+BRANCH-04,M4 分支、合并与变基,P0,合并分支,WP-04,Stage 1（W7–W30）,T1,分支/合并/变基场景矩阵 + 状态机测试,依赖工作区状态；冲突/未提交保护,待开始
+BRANCH-05,M4 分支、合并与变基,P0,变基（基础）,WP-04,Stage 1（W7–W30）,T1,分支/合并/变基场景矩阵 + 状态机测试,依赖工作区状态；冲突/未提交保护,待开始
+BRANCH-06,M4 分支、合并与变基,P1,交互式变基,WP-04,Stage 2（W24–W38，T5 收尾）,T5,分支/合并/变基场景矩阵 + 状态机测试,依赖工作区状态；冲突/未提交保护,待开始
+BRANCH-07,M4 分支、合并与变基,P1,Cherry-pick / Revert,WP-04,Stage 2（W24–W38，T5 收尾）,T5,分支/合并/变基场景矩阵 + 状态机测试,依赖工作区状态；冲突/未提交保护,待开始
+BRANCH-08,M4 分支、合并与变基,P0,Reset（soft / mixed / hard）,WP-04,Stage 1（W7–W30）,T1,分支/合并/变基场景矩阵 + 状态机测试,依赖工作区状态；冲突/未提交保护,待开始
+BRANCH-09,M4 分支、合并与变基,P1,标签管理,WP-04,Stage 2（W24–W38，T5 收尾）,T5,分支/合并/变基场景矩阵 + 状态机测试,依赖工作区状态；冲突/未提交保护,待开始
+BRANCH-10,M4 分支、合并与变基,P2,Bisect 向导,WP-04,未排期（GA 后评估）,—,分支/合并/变基场景矩阵 + 状态机测试,依赖工作区状态；冲突/未提交保护,待开始
+REMOTE-01,M5 远程、认证与网络,P0,远程仓库管理,WP-05,Stage 1（W7–W30）,T1,本地 bare/HTTPS/SSH 真实链路 + 凭据泄露扫描,依赖凭据/AskPass；网络与代理,待开始
+REMOTE-02,M5 远程、认证与网络,P0,Fetch,WP-05,Stage 1（W7–W30）,T1,本地 bare/HTTPS/SSH 真实链路 + 凭据泄露扫描,依赖凭据/AskPass；网络与代理,待开始
+REMOTE-03,M5 远程、认证与网络,P0,Pull 策略,WP-05,Stage 1（W7–W30）,T1,本地 bare/HTTPS/SSH 真实链路 + 凭据泄露扫描,依赖凭据/AskPass；网络与代理,待开始
+REMOTE-04,M5 远程、认证与网络,P0,Push 与安全护栏,WP-05,Stage 1（W7–W30）,T1,本地 bare/HTTPS/SSH 真实链路 + 凭据泄露扫描,依赖凭据/AskPass；网络与代理,待开始
+REMOTE-05,M5 远程、认证与网络,P0,认证与凭据,WP-05,Stage 1（W7–W30）,T1,本地 bare/HTTPS/SSH 真实链路 + 凭据泄露扫描,依赖凭据/AskPass；网络与代理,待开始
+REMOTE-06,M5 远程、认证与网络,P1,SSH、代理与证书,WP-05,Stage 2（W24–W38，T5 收尾）,T5,本地 bare/HTTPS/SSH 真实链路 + 凭据泄露扫描,依赖凭据/AskPass；网络与代理,待开始
+REMOTE-07,M5 远程、认证与网络,P0,网络异常与恢复,WP-05,Stage 1（W7–W30）,T1,本地 bare/HTTPS/SSH 真实链路 + 凭据泄露扫描,依赖凭据/AskPass；网络与代理,待开始
+REMOTE-08,M5 远程、认证与网络,P1,Git LFS,WP-05,Stage 2（W24–W38，T5 收尾）,T5,本地 bare/HTTPS/SSH 真实链路 + 凭据泄露扫描,依赖凭据/AskPass；网络与代理,待开始
+CONFLICT-01,M6 冲突解决,P0,冲突总览,WP-06,Stage 1（W7–W30）,T1,三方合并冲突样本 + 保存/校验/恢复用例,依赖三方合并；保存不覆盖未合并内容,待开始
+CONFLICT-02,M6 冲突解决,P0,三方合并编辑器,WP-06,Stage 1（W7–W30）,T1,三方合并冲突样本 + 保存/校验/恢复用例,依赖三方合并；保存不覆盖未合并内容,待开始
+CONFLICT-03,M6 冲突解决,P1,批量解决策略,WP-06,Stage 2（W24–W38，T5 收尾）,T5,三方合并冲突样本 + 保存/校验/恢复用例,依赖三方合并；保存不覆盖未合并内容,待开始
+CONFLICT-04,M6 冲突解决,P1,rerere 辅助,WP-06,Stage 2（W24–W38，T5 收尾）,T5,三方合并冲突样本 + 保存/校验/恢复用例,依赖三方合并；保存不覆盖未合并内容,待开始
+CONFLICT-05,M6 冲突解决,P0,继续与中止,WP-06,Stage 1（W7–W30）,T1,三方合并冲突样本 + 保存/校验/恢复用例,依赖三方合并；保存不覆盖未合并内容,待开始
+CONFLICT-06,M6 冲突解决,P0,完成校验,WP-06,Stage 1（W7–W30）,T1,三方合并冲突样本 + 保存/校验/恢复用例,依赖三方合并；保存不覆盖未合并内容,待开始
+HISTEDIT-01,M7 历史改写与恢复,P1,改写历史提交,WP-07,Stage 2（W24–W38，T5 收尾）,T5,备份 ref/reflog 恢复演练 + 破坏性操作确认,依赖备份 ref 与强推确认；不可逆提示,待开始
+HISTEDIT-02,M7 历史改写与恢复,P1,Autosquash,WP-07,Stage 2（W24–W38，T5 收尾）,T5,备份 ref/reflog 恢复演练 + 破坏性操作确认,依赖备份 ref 与强推确认；不可逆提示,待开始
+HISTEDIT-03,M7 历史改写与恢复,P0,改写保护与备份,WP-07,Stage 1（W7–W30）,T1,备份 ref/reflog 恢复演练 + 破坏性操作确认,依赖备份 ref 与强推确认；不可逆提示,待开始
+HISTEDIT-04,M7 历史改写与恢复,P0,一键撤销与恢复中心,WP-07,Stage 1（W7–W30）,T1,备份 ref/reflog 恢复演练 + 破坏性操作确认,依赖备份 ref 与强推确认；不可逆提示,待开始
+WORK-01,M8 补丁、工作树与子模块,P1,补丁创建与应用,WP-08,Stage 2（W24–W38，T5 收尾）,T5,LFS/worktree/submodule fixture + 导出往返,依赖 LFS/worktree/submodule 环境,待开始
+WORK-02,M8 补丁、工作树与子模块,P0,Stash 基础,WP-08,Stage 1（W7–W30）,T1,LFS/worktree/submodule fixture + 导出往返,依赖 LFS/worktree/submodule 环境,待开始
+WORK-03,M8 补丁、工作树与子模块,P1,Stash 进阶,WP-08,Stage 2（W24–W38，T5 收尾）,T5,LFS/worktree/submodule fixture + 导出往返,依赖 LFS/worktree/submodule 环境,待开始
+WORK-04,M8 补丁、工作树与子模块,P1,Worktree 管理,WP-08,Stage 2（W24–W38，T5 收尾）,T5,LFS/worktree/submodule fixture + 导出往返,依赖 LFS/worktree/submodule 环境,待开始
+WORK-05,M8 补丁、工作树与子模块,P1,子模块管理,WP-08,Stage 2（W24–W38，T5 收尾）,T5,LFS/worktree/submodule fixture + 导出往返,依赖 LFS/worktree/submodule 环境,待开始
+WORK-06,M8 补丁、工作树与子模块,P1,忽略规则管理,WP-08,Stage 2（W24–W38，T5 收尾）,T5,LFS/worktree/submodule fixture + 导出往返,依赖 LFS/worktree/submodule 环境,待开始
+WORK-07,M8 补丁、工作树与子模块,P1,大文件与体积分析,WP-08,Stage 2（W24–W38，T5 收尾）,T5,LFS/worktree/submodule fixture + 导出往返,依赖 LFS/worktree/submodule 环境,待开始
+MAINT-01,M9 维护、诊断与修复,P0,日志与诊断包,WP-07,Stage 1（W7–W30）,T1,备份 ref/reflog 恢复演练 + 破坏性操作确认,依赖破坏性操作确认与可取消,待开始
+MAINT-02,M9 维护、诊断与修复,P1,压缩与垃圾回收,WP-07,Stage 2（W24–W38，T5 收尾）,T5,备份 ref/reflog 恢复演练 + 破坏性操作确认,依赖破坏性操作确认与可取消,待开始
+MAINT-03,M9 维护、诊断与修复,P1,完整性检查与对象恢复,WP-07,Stage 2（W24–W38，T5 收尾）,T5,备份 ref/reflog 恢复演练 + 破坏性操作确认,依赖破坏性操作确认与可取消,待开始
+MAINT-04,M9 维护、诊断与修复,P1,修正作者信息,WP-07,Stage 2（W24–W38，T5 收尾）,T5,备份 ref/reflog 恢复演练 + 破坏性操作确认,依赖破坏性操作确认与可取消,待开始
+MAINT-05,M9 维护、诊断与修复,P2,仓库健康面板,WP-07,未排期（GA 后评估）,—,备份 ref/reflog 恢复演练 + 破坏性操作确认,依赖破坏性操作确认与可取消,待开始
+SET-01,M10 设置、主题与个性化,P0,Git 路径与版本,WP-09,Stage 1（W7–W30）,T1,契约测试 + Explorer/Finder/Nautilus 冒烟,依赖配置作用域与导入导出兼容,待开始
+SET-02,M10 设置、主题与个性化,P1,设置搜索与分组,WP-09,Stage 2（W24–W38，T5 收尾）,T5,契约测试 + Explorer/Finder/Nautilus 冒烟,依赖配置作用域与导入导出兼容,待开始
+SET-03,M10 设置、主题与个性化,P0,Git 配置编辑,WP-09,Stage 1（W7–W30）,T1,契约测试 + Explorer/Finder/Nautilus 冒烟,依赖配置作用域与导入导出兼容,待开始
+SET-04,M10 设置、主题与个性化,P1,外观与高 DPI,WP-09,Stage 2（W24–W38，T5 收尾）,T5,契约测试 + Explorer/Finder/Nautilus 冒烟,依赖配置作用域与导入导出兼容,待开始
+SET-05,M10 设置、主题与个性化,P1,界面语言,WP-09,Stage 2（W24–W38，T5 收尾）,T5,契约测试 + Explorer/Finder/Nautilus 冒烟,依赖配置作用域与导入导出兼容,待开始
+SET-06,M10 设置、主题与个性化,P1,快捷键,WP-09,Stage 2（W24–W38，T5 收尾）,T5,契约测试 + Explorer/Finder/Nautilus 冒烟,依赖配置作用域与导入导出兼容,待开始
+SET-07,M10 设置、主题与个性化,P1,自定义命令与外部工具,WP-09,Stage 2（W24–W38，T5 收尾）,T5,契约测试 + Explorer/Finder/Nautilus 冒烟,依赖配置作用域与导入导出兼容,待开始
+SET-08,M10 设置、主题与个性化,P0,确认策略与操作日志,WP-09,Stage 1（W7–W30）,T1,契约测试 + Explorer/Finder/Nautilus 冒烟,依赖配置作用域与导入导出兼容,待开始
+INTEG-01,M11 系统集成与命令行,P0,Explorer 集成,WP-09,Stage 1（W7–W30）,T1,契约测试 + Explorer/Finder/Nautilus 冒烟,依赖平台契约；不可用能力需降级,待开始
+INTEG-02,M11 系统集成与命令行,P0,命令行入口,WP-09,Stage 1（W7–W30）,T1,契约测试 + Explorer/Finder/Nautilus 冒烟,依赖平台契约；不可用能力需降级,待开始
+INTEG-03,M11 系统集成与命令行,P1,IDE 扩展,WP-09,Stage 2（W24–W38，T5 收尾）,T5,契约测试 + Explorer/Finder/Nautilus 冒烟,依赖平台契约；不可用能力需降级,待开始
+INTEG-04,M11 系统集成与命令行,P1,托管平台集成,WP-09,Stage 2（W24–W38，T5 收尾）,T5,契约测试 + Explorer/Finder/Nautilus 冒烟,依赖平台契约；不可用能力需降级,待开始
+INTEG-05,M11 系统集成与命令行,P2,深链接与协议处理,WP-09,未排期（GA 后评估）,—,契约测试 + Explorer/Finder/Nautilus 冒烟,依赖平台契约；不可用能力需降级,待开始
+PLUGIN-01,M12 插件体系,P1,插件宿主与 API,WP-10,GA 后（T5）,T5,插件隔离/权限/签名/崩溃测试（P1 范围）,P1/P2：权限声明、签名校验、崩溃隔离,待开始
+PLUGIN-02,M12 插件体系,P1,隔离、权限与降级,WP-10,GA 后（T5）,T5,插件隔离/权限/签名/崩溃测试（P1 范围）,P1/P2：权限声明、签名校验、崩溃隔离,待开始
+PLUGIN-03,M12 插件体系,P1,内置插件集,WP-10,GA 后（T5）,T5,插件隔离/权限/签名/崩溃测试（P1 范围）,P1/P2：权限声明、签名校验、崩溃隔离,待开始
+PLUGIN-04,M12 插件体系,P2,插件分发与签名,WP-10,未排期（GA 后评估）,—,插件隔离/权限/签名/崩溃测试（P1 范围）,P1/P2：权限声明、签名校验、崩溃隔离,待开始
+ENT-01,M13 企业增强,P2,团队策略包,WP-10,未排期（GA 后评估）,—,插件隔离/权限/签名/崩溃测试（P1 范围）,P2：企业策略/审计/批量，商业化前评估,待开始
+ENT-02,M13 企业增强,P2,审计与留痕,WP-10,未排期（GA 后评估）,—,插件隔离/权限/签名/崩溃测试（P1 范围）,P2：企业策略/审计/批量，商业化前评估,待开始
+ENT-03,M13 企业增强,P2,批量多仓操作,WP-10,未排期（GA 后评估）,—,插件隔离/权限/签名/崩溃测试（P1 范围）,P2：企业策略/审计/批量，商业化前评估,待开始
+ENT-04,M13 企业增强,P2,团队配置分发,WP-10,未排期（GA 后评估）,—,插件隔离/权限/签名/崩溃测试（P1 范围）,P2：企业策略/审计/批量，商业化前评估,待开始
+FIX-01,M14 缺陷修复与体验优化,P0,任务完成不抢焦点,WP-11,Stage 1（W7–W30）,T1,三平台安装/卸载/升级/签名 + DPI 截图基线,对应真实 issue 的回归用例；修复不得回退,待开始
+FIX-02,M14 缺陷修复与体验优化,P0,界面冻结看门狗,WP-01,Stage 1（W7–W30）,T1,Git CLI 黄金样本 + 取消/超时/并发锁集成测试,对应真实 issue 的回归用例；修复不得回退,待开始
+FIX-03,M14 缺陷修复与体验优化,P0,刷新与重绘崩溃防护,WP-02,Stage 1（W7–W30）,T1,黄金仓库 1k/10k/100k + 克隆/损坏/权限集成,对应真实 issue 的回归用例；修复不得回退,待开始
+FIX-04,M14 缺陷修复与体验优化,P1,设置即时生效与回滚,WP-09,Stage 2（W24–W38，T5 收尾）,T5,契约测试 + Explorer/Finder/Nautilus 冒烟,对应真实 issue 的回归用例；修复不得回退,待开始
+FIX-05,M14 缺陷修复与体验优化,P1,多 DPI 与本地化布局回归,WP-11,Stage 2（W24–W38，T5 收尾）,T5,三平台安装/卸载/升级/签名 + DPI 截图基线,对应真实 issue 的回归用例；修复不得回退,待开始
+FIX-06,M14 缺陷修复与体验优化,P1,Issue 回归用例集,WP-18,Stage 2（W24–W38，T5 收尾）,T5,GWT 证据 + 性能/安全/签名/回滚检查单,对应真实 issue 的回归用例；修复不得回退,待开始
+PLAT-01,M15 跨平台底座与打包,P0,三平台构建与发布产物,WP-11,Stage 1（W7–W30）,T1,三平台安装/卸载/升级/签名 + DPI 截图基线,依赖三平台签名账号/公证/DPI 真机,待开始
+PLAT-02,M15 跨平台底座与打包,P0,平台适配层与降级,WP-11,Stage 1（W7–W30）,T1,三平台安装/卸载/升级/签名 + DPI 截图基线,依赖三平台签名账号/公证/DPI 真机,待开始
+PLAT-03,M15 跨平台底座与打包,P0,签名、公证与自动更新,WP-11,Stage 1（W7–W30）,T1,三平台安装/卸载/升级/签名 + DPI 截图基线,依赖三平台签名账号/公证/DPI 真机,待开始
+PLAT-04,M15 跨平台底座与打包,P0,文件管理器与命令行集成,WP-11,Stage 1（W7–W30）,T1,三平台安装/卸载/升级/签名 + DPI 截图基线,依赖三平台签名账号/公证/DPI 真机,待开始
+DB-01,M16 数据库工作台,P0,多数据库连接,WP-12,Stage 3（W12–W44）,T2,15 引擎连接/查询矩阵 + 危险 SQL 审计,依赖厂商驱动与许可；能力矩阵分级,待开始
+DB-02,M16 数据库工作台,P0,SSH 隧道与代理接入,WP-12,Stage 3（W12–W44）,T2,15 引擎连接/查询矩阵 + 危险 SQL 审计,依赖厂商驱动与许可；能力矩阵分级,待开始
+DB-03,M16 数据库工作台,P0,SQL 编辑器,WP-12,Stage 3（W12–W44）,T2,15 引擎连接/查询矩阵 + 危险 SQL 审计,依赖厂商驱动与许可；能力矩阵分级,待开始
+DB-04,M16 数据库工作台,P0,流式查询与执行分析,WP-12,Stage 3（W12–W44）,T2,15 引擎连接/查询矩阵 + 危险 SQL 审计,依赖厂商驱动与许可；能力矩阵分级,待开始
+DB-05,M16 数据库工作台,P0,结果集编辑与导出,WP-12,Stage 3（W12–W44）,T2,15 引擎连接/查询矩阵 + 危险 SQL 审计,依赖厂商驱动与许可；能力矩阵分级,待开始
+DB-06,M16 数据库工作台,P0,表结构浏览与编辑,WP-12,Stage 3（W12–W44）,T2,15 引擎连接/查询矩阵 + 危险 SQL 审计,依赖厂商驱动与许可；能力矩阵分级,待开始
+DB-07,M16 数据库工作台,P0,数据字典导出,WP-12,Stage 3（W12–W44）,T2,15 引擎连接/查询矩阵 + 危险 SQL 审计,依赖厂商驱动与许可；能力矩阵分级,待开始
+DB-08,M16 数据库工作台,P0,数据导入,WP-12,Stage 3（W12–W44）,T2,15 引擎连接/查询矩阵 + 危险 SQL 审计,依赖厂商驱动与许可；能力矩阵分级,待开始
+DB-09,M16 数据库工作台,P0,实时性能面板,WP-12,Stage 3（W12–W44）,T2,15 引擎连接/查询矩阵 + 危险 SQL 审计,依赖厂商驱动与许可；能力矩阵分级,待开始
+DB-10,M16 数据库工作台,P0,危险 SQL 防护,WP-12,Stage 3（W12–W44）,T2,15 引擎连接/查询矩阵 + 危险 SQL 审计,依赖厂商驱动与许可；能力矩阵分级,待开始
+DB-11,M16 数据库工作台,P0,查询历史与多结果集,WP-12,Stage 3（W12–W44）,T2,15 引擎连接/查询矩阵 + 危险 SQL 审计,依赖厂商驱动与许可；能力矩阵分级,待开始
+DB-12,M16 数据库工作台,P0,凭据与连接隔离,WP-12,Stage 3（W12–W44）,T2,15 引擎连接/查询矩阵 + 危险 SQL 审计,依赖厂商驱动与许可；能力矩阵分级,待开始
+SSH-01,M17 SSH / 终端 / SFTP,P0,连接管理,WP-13,Stage 3（W12–W44）,T2,三平台终端/SFTP/隧道真实服务器 + host key 变更,依赖 host key、PTY、终端保真与平台差异,待开始
+SSH-02,M17 SSH / 终端 / SFTP,P0,多终端与命令广播,WP-13,Stage 3（W12–W44）,T2,三平台终端/SFTP/隧道真实服务器 + host key 变更,依赖 host key、PTY、终端保真与平台差异,待开始
+SSH-03,M17 SSH / 终端 / SFTP,P0,终端与状态监控,WP-13,Stage 3（W12–W44）,T2,三平台终端/SFTP/隧道真实服务器 + host key 变更,依赖 host key、PTY、终端保真与平台差异,待开始
+SSH-04,M17 SSH / 终端 / SFTP,P0,SFTP 双栏浏览与传输,WP-13,Stage 3（W12–W44）,T2,三平台终端/SFTP/隧道真实服务器 + host key 变更,依赖 host key、PTY、终端保真与平台差异,待开始
+SSH-05,M17 SSH / 终端 / SFTP,P0,远程文件直接编辑,WP-13,Stage 3（W12–W44）,T2,三平台终端/SFTP/隧道真实服务器 + host key 变更,依赖 host key、PTY、终端保真与平台差异,待开始
+SSH-06,M17 SSH / 终端 / SFTP,P0,端口转发、X11 与代理,WP-13,Stage 3（W12–W44）,T2,三平台终端/SFTP/隧道真实服务器 + host key 变更,依赖 host key、PTY、终端保真与平台差异,待开始
+SSH-07,M17 SSH / 终端 / SFTP,P0,lrzsz 传输,WP-13,Stage 3（W12–W44）,T2,三平台终端/SFTP/隧道真实服务器 + host key 变更,依赖 host key、PTY、终端保真与平台差异,待开始
+SSH-08,M17 SSH / 终端 / SFTP,P0,会话保持与断线重连,WP-13,Stage 3（W12–W44）,T2,三平台终端/SFTP/隧道真实服务器 + host key 变更,依赖 host key、PTY、终端保真与平台差异,待开始
+SSH-09,M17 SSH / 终端 / SFTP,P0,危险命令确认与审计,WP-13,Stage 3（W12–W44）,T2,三平台终端/SFTP/隧道真实服务器 + host key 变更,依赖 host key、PTY、终端保真与平台差异,待开始
+DOCKER-01,M18 Docker 管理,P0,Docker 连接,WP-14,Stage 3（W12–W44）,T2,本地/TCP+TLS/SSH 三端点 + Compose 冒烟,依赖 Engine API/TLS/SSH 端点；远程 parity,待开始
+DOCKER-02,M18 Docker 管理,P0,容器列表与生命周期,WP-14,Stage 3（W12–W44）,T2,本地/TCP+TLS/SSH 三端点 + Compose 冒烟,依赖 Engine API/TLS/SSH 端点；远程 parity,待开始
+DOCKER-03,M18 Docker 管理,P0,容器日志,WP-14,Stage 3（W12–W44）,T2,本地/TCP+TLS/SSH 三端点 + Compose 冒烟,依赖 Engine API/TLS/SSH 端点；远程 parity,待开始
+DOCKER-04,M18 Docker 管理,P0,容器终端,WP-14,Stage 3（W12–W44）,T2,本地/TCP+TLS/SSH 三端点 + Compose 冒烟,依赖 Engine API/TLS/SSH 端点；远程 parity,待开始
+DOCKER-05,M18 Docker 管理,P0,容器文件管理,WP-14,Stage 3（W12–W44）,T2,本地/TCP+TLS/SSH 三端点 + Compose 冒烟,依赖 Engine API/TLS/SSH 端点；远程 parity,待开始
+DOCKER-06,M18 Docker 管理,P0,镜像与仓库,WP-14,Stage 3（W12–W44）,T2,本地/TCP+TLS/SSH 三端点 + Compose 冒烟,依赖 Engine API/TLS/SSH 端点；远程 parity,待开始
+DOCKER-07,M18 Docker 管理,P0,卷、网络与 Compose,WP-14,Stage 3（W12–W44）,T2,本地/TCP+TLS/SSH 三端点 + Compose 冒烟,依赖 Engine API/TLS/SSH 端点；远程 parity,待开始
+DOCKER-08,M18 Docker 管理,P0,容器指标趋势,WP-14,Stage 3（W12–W44）,T2,本地/TCP+TLS/SSH 三端点 + Compose 冒烟,依赖 Engine API/TLS/SSH 端点；远程 parity,待开始
+AI-01,M19 AI Agent 与 MCP,P0,BYOK 与模型配置,WP-15,Stage 3（W12–W44）,T2,Mock Provider + 脱敏/授权/审计/失败注入,依赖 BYOK、脱敏、MCP 权限与审计,待开始
+AI-02,M19 AI Agent 与 MCP,P0,通用对话 Agent,WP-15,Stage 3（W12–W44）,T2,Mock Provider + 脱敏/授权/审计/失败注入,依赖 BYOK、脱敏、MCP 权限与审计,待开始
+AI-03,M19 AI Agent 与 MCP,P0,终端增强 Agent,WP-15,Stage 3（W12–W44）,T2,Mock Provider + 脱敏/授权/审计/失败注入,依赖 BYOK、脱敏、MCP 权限与审计,待开始
+AI-04,M19 AI Agent 与 MCP,P0,SQL Agent,WP-15,Stage 3（W12–W44）,T2,Mock Provider + 脱敏/授权/审计/失败注入,依赖 BYOK、脱敏、MCP 权限与审计,待开始
+AI-05,M19 AI Agent 与 MCP,P0,MCP 能力开放,WP-15,Stage 3（W12–W44）,T2,Mock Provider + 脱敏/授权/审计/失败注入,依赖 BYOK、脱敏、MCP 权限与审计,待开始
+AI-06,M19 AI Agent 与 MCP,P0,数据边界与脱敏,WP-15,Stage 3（W12–W44）,T2,Mock Provider + 脱敏/授权/审计/失败注入,依赖 BYOK、脱敏、MCP 权限与审计,待开始
+AI-07,M19 AI Agent 与 MCP,P0,审计与可回滚,WP-15,Stage 3（W12–W44）,T2,Mock Provider + 脱敏/授权/审计/失败注入,依赖 BYOK、脱敏、MCP 权限与审计,待开始
+HUB-01,M20 一体化工作台,P0,统一资源树,WP-16,Stage 3（W12–W44）,T2,统一搜索/标签/权限 + 跨域联动 UI 测试,依赖统一资源树/搜索/标签；不泄露凭据,待开始
+HUB-02,M20 一体化工作台,P0,多标签与分屏,WP-16,Stage 3（W12–W44）,T2,统一搜索/标签/权限 + 跨域联动 UI 测试,依赖统一资源树/搜索/标签；不泄露凭据,待开始
+HUB-03,M20 一体化工作台,P0,全局搜索与命令面板,WP-16,Stage 3（W12–W44）,T2,统一搜索/标签/权限 + 跨域联动 UI 测试,依赖统一资源树/搜索/标签；不泄露凭据,待开始
+HUB-04,M20 一体化工作台,P0,主题与布局,WP-16,Stage 3（W12–W44）,T2,统一搜索/标签/权限 + 跨域联动 UI 测试,依赖统一资源树/搜索/标签；不泄露凭据,待开始
+HUB-05,M20 一体化工作台,P0,状态与通知中心,WP-16,Stage 3（W12–W44）,T2,统一搜索/标签/权限 + 跨域联动 UI 测试,依赖统一资源树/搜索/标签；不泄露凭据,待开始
+REC-01,M21 录屏与演示,P0,录制范围,WP-17,Stage 4（W30–W52）,T3,三平台 10 分钟录制 + 音频/热插拔/MP4/GIF 校验,依赖系统采集权限/编码器；Wayland 回退,待开始
+REC-02,M21 录屏与演示,P0,音频采集,WP-17,Stage 4（W30–W52）,T3,三平台 10 分钟录制 + 音频/热插拔/MP4/GIF 校验,依赖系统采集权限/编码器；Wayland 回退,待开始
+REC-03,M21 录屏与演示,P0,录制控制,WP-17,Stage 4（W30–W52）,T3,三平台 10 分钟录制 + 音频/热插拔/MP4/GIF 校验,依赖系统采集权限/编码器；Wayland 回退,待开始
+REC-04,M21 录屏与演示,P0,权限与可见性,WP-17,Stage 4（W30–W52）,T3,三平台 10 分钟录制 + 音频/热插拔/MP4/GIF 校验,依赖系统采集权限/编码器；Wayland 回退,待开始
+REC-05,M21 录屏与演示,P0,编码与导出,WP-17,Stage 4（W30–W52）,T3,三平台 10 分钟录制 + 音频/热插拔/MP4/GIF 校验,依赖系统采集权限/编码器；Wayland 回退,待开始
+REC-06,M21 录屏与演示,P0,上下文关联,WP-17,Stage 4（W30–W52）,T3,三平台 10 分钟录制 + 音频/热插拔/MP4/GIF 校验,依赖系统采集权限/编码器；Wayland 回退,待开始
+REC-07,M21 录屏与演示,P1,时间线编辑,WP-17,GA 后（T5）,T5,三平台 10 分钟录制 + 音频/热插拔/MP4/GIF 校验,依赖系统采集权限/编码器；Wayland 回退,待开始
+REC-08,M21 录屏与演示,P1,视觉增强,WP-17,GA 后（T5）,T5,三平台 10 分钟录制 + 音频/热插拔/MP4/GIF 校验,依赖系统采集权限/编码器；Wayland 回退,待开始
+REC-09,M21 录屏与演示,P1,标注与字幕,WP-17,GA 后（T5）,T5,三平台 10 分钟录制 + 音频/热插拔/MP4/GIF 校验,依赖系统采集权限/编码器；Wayland 回退,待开始
+REC-10,M21 录屏与演示,P1,工程与多比例导出,WP-17,GA 后（T5）,T5,三平台 10 分钟录制 + 音频/热插拔/MP4/GIF 校验,依赖系统采集权限/编码器；Wayland 回退,待开始

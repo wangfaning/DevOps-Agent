@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <Import Project="..\..\..\..\..\common.props" />
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <RootNamespace>MingXin.GitDesk.Workspace</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\MingXin.GitDesk.Workspace.Domain\MingXin.GitDesk.Workspace.Domain.csproj" />
+    <ProjectReference Include="..\MingXin.GitDesk.Workspace.Application.Contracts\MingXin.GitDesk.Workspace.Application.Contracts.csproj" />
+    <ProjectReference Include="..\MingXin.GitDesk.Workspace.Domain.Shared\MingXin.GitDesk.Workspace.Domain.Shared.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Volo.Abp.Ddd.Application" />
+  </ItemGroup>
+
+</Project>

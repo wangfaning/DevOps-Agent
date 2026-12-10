@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <Import Project="..\..\..\..\..\common.props" />
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <RootNamespace>MingXin.GitDesk.Policy</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\MingXin.GitDesk.Policy.Domain\MingXin.GitDesk.Policy.Domain.csproj" />
+    <ProjectReference Include="..\MingXin.GitDesk.Policy.Application.Contracts\MingXin.GitDesk.Policy.Application.Contracts.csproj" />
+    <ProjectReference Include="..\MingXin.GitDesk.Policy.Domain.Shared\MingXin.GitDesk.Policy.Domain.Shared.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Volo.Abp.Ddd.Application" />
+  </ItemGroup>
+
+</Project>

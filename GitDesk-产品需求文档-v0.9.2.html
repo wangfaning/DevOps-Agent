@@ -1,0 +1,1543 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>GitDesk 产品需求文档 v0.9.2（评审稿）</title>
+<style>
+:root{
+  --ink:#101828; --ink-2:#344054; --muted:#667085; --line:#e4e7ec;
+  --bg:#f7f8fa; --card:#ffffff; --teal:#0f766e; --teal-bg:#f0fdfa;
+  --amber:#b45309; --amber-bg:#fffbeb; --red:#b42318; --red-bg:#fef3f2;
+  --slate:#475467;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI","Microsoft YaHei","PingFang SC",system-ui,-apple-system,sans-serif;
+  font-size:15px;line-height:1.75;-webkit-font-smoothing:antialiased}
+.wrap{display:flex;gap:28px;max-width:1280px;margin:0 auto;padding:28px 24px 80px}
+.nav{position:sticky;top:24px;width:206px;flex:none;align-self:flex-start;
+  font-size:13px;color:var(--muted);border-left:2px solid var(--line);padding-left:14px}
+.nav b{display:block;color:var(--ink);font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px}
+.nav a{display:block;color:var(--muted);text-decoration:none;padding:3px 0;line-height:1.5}
+.nav a:hover{color:var(--teal)}
+.doc{flex:1;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:44px 52px 64px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+@media(max-width:1080px){.nav{display:none}.doc{padding:28px 20px}.wrap{padding:12px}}
+.cover{border-bottom:1px solid var(--line);padding-bottom:28px;margin-bottom:8px}
+.kicker{font-size:12px;letter-spacing:.14em;color:var(--teal);font-weight:600;text-transform:uppercase}
+h1{font-size:34px;line-height:1.25;margin:10px 0 6px;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:15px;margin:0}
+.meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:22px}
+.meta div{background:#fbfcfd;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.meta span{display:block;font-size:11px;color:var(--muted);letter-spacing:.05em}
+.meta b{font-size:13.5px;font-weight:600}
+.status{display:inline-block;background:var(--amber-bg);color:var(--amber);border:1px solid #fde68a;
+  border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600}
+h2{font-size:23px;margin:44px 0 6px;padding-top:8px;letter-spacing:-.01em}
+h2 .num{display:inline-block;min-width:30px;color:var(--teal);font-size:14px;font-weight:700;
+  vertical-align:2px;letter-spacing:.04em}
+h3{font-size:16.5px;margin:26px 0 8px;color:var(--ink)}
+h4{font-size:14.5px;margin:18px 0 6px;color:var(--ink-2)}
+p{margin:8px 0;color:var(--ink-2)}
+.lead{color:var(--slate)}
+ul,ol{margin:8px 0 8px 20px;padding:0;color:var(--ink-2)}
+li{margin:3px 0}
+strong{color:var(--ink)}
+.code{font-family:"Cascadia Code",Consolas,monospace;background:#f4f5f7;border:1px solid var(--line);
+  border-radius:5px;padding:1px 5px;font-size:12.5px;color:#1f2937}
+table{width:100%;border-collapse:collapse;margin:14px 0 18px;font-size:13.2px;line-height:1.6}
+table.req{table-layout:fixed}table.req td{word-break:break-word}table.req td:first-child{white-space:nowrap}
+th{background:#f2f4f7;color:var(--ink);text-align:left;font-weight:600;padding:9px 10px;
+  border-bottom:1px solid #d0d5dd;white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--ink-2)}
+tr:hover td{background:#fcfcfd}
+td b{color:var(--ink)}
+.p0,.p1,.p2{display:inline-block;border-radius:4px;padding:0 6px;font-size:11.5px;font-weight:700;line-height:19px}
+.p0{background:var(--red-bg);color:var(--red)}
+.p1{background:var(--amber-bg);color:var(--amber)}
+.p2{background:#eef2f6;color:#475467}
+.note,.warn,.decide{border-radius:10px;padding:12px 16px;margin:14px 0;font-size:13.5px;line-height:1.7}
+.note{background:var(--teal-bg);border:1px solid #ccfbf1}
+.warn{background:var(--red-bg);border:1px solid #fecdca}
+.decide{background:var(--amber-bg);border:1px solid #fde68a}
+.note b,.warn b,.decide b{display:block;font-size:12px;letter-spacing:.06em;margin-bottom:3px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fcfcfd}
+.card h4{margin:0 0 6px;font-size:14px;color:var(--teal)}
+.card p{font-size:13px;margin:0;color:var(--slate)}
+figure{margin:18px 0}
+figcaption{font-size:12px;color:var(--muted);margin-top:6px;text-align:center}
+.layer{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:6px 0;background:#fcfcfd;font-size:13.4px}
+.layer b{color:var(--ink)}
+.layer small{color:var(--muted)}
+.arch{border:1px solid var(--line);border-radius:12px;padding:16px;background:#fff}
+.wire{border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:11.5px;background:#fbfcfd}
+.wire .tb{display:flex;gap:8px;align-items:center;background:#eef2f6;border-bottom:1px solid var(--line);padding:8px 10px;color:var(--muted)}
+.wire .tb i{display:inline-block;width:10px;height:10px;border-radius:50%;background:#d0d5dd}
+.wire .body{display:grid;grid-template-columns:150px 1fr 300px;height:270px}
+.wire .pane{border-right:1px solid var(--line);padding:8px 10px;color:var(--muted);overflow:hidden}
+.wire .pane:last-child{border-right:0}
+.wire .pane b{display:block;color:var(--ink);font-size:11px;margin-bottom:6px}
+.wire .row{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dashed #eef0f3;color:var(--slate)}
+.wire .sb{background:#eef2f6;border-top:1px solid var(--line);padding:6px 10px;color:var(--muted);font-size:11px}
+.gwt{font-size:12.6px}
+.gwt td b{color:var(--ink)}
+.tag{display:inline-block;background:#f2f4f7;border-radius:4px;padding:0 6px;font-size:11.5px;color:#475467;margin-right:4px}
+.footer{margin-top:52px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+@media print{
+  body{background:#fff;font-size:11pt}
+  .nav{display:none}
+  .doc{border:0;box-shadow:none;padding:0}
+  h2{page-break-after:avoid}
+  table,figure{.break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="nav">
+    <b>目录</b>
+    <a href="#s0">摘要</a>
+    <a href="#s1">1 背景与机会</a>
+    <a href="#s2">2 定位与目标用户</a>
+    <a href="#s3">3 目标、非目标与成功标准</a>
+    <a href="#s4">4 竞品与差异化</a>
+    <a href="#s5">5 架构与产品原则</a>
+    <a href="#s6">6 范围与优先级</a>
+    <a href="#s7">7 详细需求</a>
+    <a href="#s71">7.1 仓库接入</a>
+    <a href="#s72">7.2 历史浏览</a>
+    <a href="#s73">7.3 提交工作流</a>
+    <a href="#s74">7.4 分支与合并</a>
+    <a href="#s75">7.5 远程与网络</a>
+    <a href="#s76">7.6 冲突解决</a>
+    <a href="#s77">7.7 历史改写与恢复</a>
+    <a href="#s78">7.8 补丁/暂存/工作树</a>
+    <a href="#s79">7.9 维护与修复</a>
+    <a href="#s710">7.10 设置与个性化</a>
+    <a href="#s711">7.11 系统与平台集成</a>
+    <a href="#s712">7.12 插件体系</a>
+    <a href="#s713">7.13 企业增强</a>
+    <a href="#s714">7.14 缺陷修复与体验优化</a>
+    <a href="#s715">7.15 跨平台底座</a>
+    <a href="#s716">7.16 数据库工作台</a>
+    <a href="#s717">7.17 SSH / 终端 / SFTP</a>
+    <a href="#s718">7.18 Docker 管理</a>
+    <a href="#s719">7.19 AI Agent 与 MCP</a>
+    <a href="#s720">7.20 一体化工作台</a>
+    <a href="#s721">7.21 录屏与演示</a>
+    <a href="#s722">7.22 服务面（ABP v10.6.1）</a>
+    <a href="#s8">8 关键流程</a>
+    <a href="#s9">9 非功能需求</a>
+    <a href="#s10">10 指标与埋点</a>
+    <a href="#s11">11 路线图</a>
+    <a href="#s12">12 验收清单</a>
+    <a href="#s13">13 风险与待确认</a>
+    <a href="#s14">14 功能对照附录</a>
+    <a href="#s15">15 UI 设计规范（unslop）</a>
+    <a href="#s16">16 跨平台桌面架构与 P0 服务面</a>
+    <a href="#s17">17 Issue 台账与修复闭环</a>
+    <a href="#s18">18 HexHub 能力全景与一体化架构</a>
+    <a href="#s19">19 录屏能力全景与录制架构</a>
+  </nav>
+
+  <main class="doc">
+    <header class="cover">
+      <div class="kicker">Product Requirements Document</div>
+      <h1>GitDesk：跨平台开发运维桌面客户端与服务面</h1>
+      <p class="sub">以 GitExtensions 的 Git 能力为基线、HexHub 的一体化形态为参照，覆盖 <strong>Git + 数据库 + SSH/SFTP + Docker + AI + 录屏</strong> 六类能力。产品工作名 <strong>GitDesk</strong>，正式品牌待定。</p>
+      <div class="meta">
+        <div><span>文档版本</span><b>v0.9.2 评审稿（RESTful API 修订）</b></div>
+        <div><span>日期</span><b>2026-11-17</b></div>
+        <div><span>状态</span><b><span class="status">待评审</span></b></div>
+        <div><span>目标读者</span><b>研发 / 设计 / 测试</b></div>
+      </div>
+    </header>
+
+    <section id="s0">
+      <h2>摘要：这次要推动的决定</h2>
+      <p class="lead"><b>决定一句话：</b>不做“又一个 Git GUI”，而做“<strong>一个桌面装下 Git、数据库、SSH/SFTP、Docker、AI 与录屏的跨平台工作台</strong>”：Git 仍是内核，六类资源共用同一套凭据、标签、通知与安全确认；P0 六类闭环同版交付，并接入 P0 服务面（身份/租户、工作区、策略、审计、插件分发、许可）；桌面断网仍可完成本地 Git 闭环。</p>
+
+      <div class="cards">
+        <div class="card">
+          <h4>判断一：能力对齐，体验不复制</h4>
+          <p>上游手册覆盖 20+ 功能域，可作为完整需求基线；但其 514 个开放 issue 中，多条 2013–2019 年的体验问题至今未解（设置项组织、窗口抢焦点、reflog 不可搜索、缺 LFS）。复刻旧 UI 等于继承这些欠债。</p>
+        </div>
+        <div class="card">
+          <h4>判断二：P0 是一条闭环，不是功能清单</h4>
+          <p>克隆/打开 → 读懂历史 → 暂存提交 → 分支合并 → 远端同步 → 冲突解决 → 可撤销。数据库、SSH/SFTP、Docker、AI、统一工作台与 P0 录屏链路同样进 P0，按模块设独立退出条件，避免“每个模块都半成品”。</p>
+        </div>
+        <div class="card">
+          <h4>判断三：把“安全”做成产品能力</h4>
+          <p>所有写操作可展示等效 git 命令；危险操作前自动备份 ref；任何破坏性操作可一键回到操作前。提示框不是安全，可恢复才是。</p>
+        </div>
+      </div>
+
+      <table>
+        <tr><th style="width:160px">维度</th><th>结论</th></tr>
+        <tr><td>需求规模</td><td>22 个模块（13 个 Git 能力模块 + 1 个缺陷修复模块 + 1 个跨平台底座模块 + 5 个资源能力模块 + 1 个录屏模块 + 1 个服务面模块）、<b>159</b> 条需求（P0 <b>109</b> / P1 <b>41</b> / P2 <b>9</b>）；M14 承接真实 issue（第 17 章），M15 承接三平台交付，M16–M20 承接 HexHub 全部能力（第 18 章逐项对照），M21 承接录屏（第 19 章逐项对照），M22 承接 P0 服务面（第 16.5 节）。</td></tr>
+        <tr><td>产品形态</td><td>Windows 10+ / macOS 11+ / Linux（AppImage、deb、rpm、tar.gz）桌面应用，.NET 10 + Avalonia；<b>桌面本地优先 + P0 服务面</b>（.NET 10 + ABP v10.6.1，DDD/CQRS）；安装版与便携版并行。能力上同时是 Git 客户端、数据库工作台、SSH/SFTP 终端、Docker 面板、AI Agent（BYOK）与录屏演示工具。服务面不托管 Git、不上传仓库内容、不执行服务端 Git。</td></tr>
+        <tr><td>执行内核（暂定）</td><td>写操作一律调用 <span class="code">git</span> 命令行（与用户终端行为一致、hook 生效、可解释）；只读加速可用 libgit2，但必须与 CLI 结果一致。</td></tr>
+        <tr><td>本期不做</td><td>Git 托管服务端、代码托管、CI/CD、IDE 替代、移动端、多人实时协作、默认开启的 AI 自动提交；专业视频剪辑、云录制、直播推流；服务面不做仓库内容上传、服务端 Git 执行、模型内容中转。</td></tr>
+        <tr><td>交付判定</td><td>Git 闭环、数据库读写闭环、SSH 会话与传输、容器查看与日志、AI 建议链路、录屏录制与导出，六类在三个平台各跑通至少一条真实链路；危险操作确认与凭据不落明文两条安全基线全部通过；三平台签名安装包均可安装启动，才允许对外内测。</td></tr>
+        <tr><td>设计与跨平台基线</td><td>UI 按 unslop 九轮审查（CC BY 4.0，署名 Damir Sokolovsky）落为设计 token 与组件规则，见第 15 章；三平台交付形态、平台差异矩阵、打包签名与更新见第 16 章，并落为 7.15 / M15 的 4 条 P0 需求；上游真实 issue 的映射与修复验收见第 17 章，落为 7.14 / M14 的 6 条；录屏能力对照与录制架构见第 19 章，落为 7.21 / M21 的 10 条。第 15、16 章为约束，M14、M15 是据此新增的需求；连同 M16–M22 共 159 条。</td></tr>
+      </table>
+
+      <div class="decide">
+        <b>口径说明（请评审时确认）</b>
+        本稿的“现状”只来自两类可核验来源：上游仓库主页与在线手册（2026-11-17 读取），以及上游公开 issue 列表与标签。竞品能力为公开信息与行业常见认知，标注为推断。凡无来源支撑的规模、价格、市场份额均未写入。
+      </div>
+    </section>
+
+    <section id="s1">
+      <h2><span class="num">01</span>背景：上游做到了什么，欠了什么</h2>
+
+      <h3>1.1 可核验的现状</h3>
+      <table>
+        <tr><th style="width:150px">项</th><th>事实</th></tr>
+        <tr><td>项目体量</td><td>gitextensions/gitextensions：8.6k star、2.2k fork、17,409 次提交；最新正式版 v7.2.1，master 为持续开发流。</td></tr>
+        <tr><td>运行环境</td><td>仅 Windows；要求 Windows 10+、.NET Desktop 10.0 SDK；开发侧为 Visual Studio 2026 / C# 14。发布形态含安装包与便携版，另有 Visual Studio VSIX 与 VS Code 扩展。</td></tr>
+        <tr><td>能力范围</td><td>在线手册覆盖：仓库浏览与版本图、提交对话框、差异查看、文件历史、Blame、提交/暂存（含行级暂存）、Revisions 操作（tag/分支/合并/变基/交互式变基/删除分支）、补丁、远程与凭据、PuTTY/OpenSSH、拉取推送、冲突处理、历史改写（cherry-pick/revert/修改旧提交/autosquash）、Notes、子模块、Worktree、仓库维护（压缩数据库/恢复丢失对象/修正用户名）、忽略文件、翻译、Explorer 与 Visual Studio 集成、命令行、插件（GitFlow、Statistics、ReleaseNotes、Gource、Gerrit、Jira、Build server 等）。</td></tr>
+        <tr><td>维护状态</td><td>514 个开放 issue、42 个开放 PR；首页明确“下一版本”仍为 Windows only。</td></tr>
+      </table>
+      <p class="lead">结论：<strong>功能覆盖不是差距，体验与工程债才是。</strong>把上游当“需求字典”，而不是“设计稿”。</p>
+
+      <h3>1.2 用户长期未被解决的诉求（按讨论热度，均为开放 issue）</h3>
+      <table>
+        <tr><th style="width:92px">Issue</th><th>诉求</th><th style="width:210px">对本产品的含义</th></tr>
+        <tr><td>#1707</td><td>设置对话框需要重排（2013 年提出，82 条评论）</td><td>设置必须具备搜索、分组与“常用项优先”，否则功能越多越难用</td></tr>
+        <tr><td>#6220</td><td>任务完成后主窗口弹到最前但不获得焦点（47 条评论）</td><td>长任务完成不得抢焦点，只能托盘/任务栏提示</td></tr>
+        <tr><td>#2968</td><td>希望支持 git-lfs（2015 年提出，31 条评论）</td><td>LFS 进入 P1 必做，而不是“以后再说”</td></tr>
+        <tr><td>#5939</td><td>reflog 不能搜索/过滤，希望并入主窗口</td><td>reflog 是“后悔药”，必须可检索、可恢复</td></tr>
+        <tr><td>#6183 / #7523 / #7244</td><td>对话框布局错位、Console 不能自定义 shell、日志不能落盘</td><td>诊断能力要可配置、可导出，不能靠用户猜</td></tr>
+        <tr><td>#6485 / #4377</td><td>收藏仓库管理缺失、仪表盘缺 ahead/behind 摘要</td><td>Dashboard 要能回答“我哪些仓库落后了”</td></tr>
+        <tr><td>#9409 / #8674</td><td>偶发冻结、刷新时崩溃</td><td>UI 线程与 Git 执行彻底解耦，崩溃可定位</td></tr>
+        <tr><td>#11839</td><td>WSL2 路径仓库使用带口令 OpenSSH 密钥时反复要求输入密码</td><td>凭据与 SSH 会话复用要覆盖 WSL 路径场景</td></tr>
+      </table>
+      <p class="note"><b>推断（非事实）</b>这些 issue 的共性不是“缺功能”，而是“缺少面向现代桌面工作流的工程底座”：焦点管理、后台任务、可搜索的视图、可诊断的日志、可复用的凭据会话。这恰好是我们相对上游最确定的差异化空间。<b>证据等级、逐条处置与验收锚点见第 17 章</b>；本表只是摘要，不作为验收依据。</p>
+
+      <h3>1.3 为什么现在做</h3>
+      <ul>
+        <li><b>需求基线免费且完整：</b>20+ 功能域、十余年真实用户反馈，可以直接转成需求与验收，减少“想漏功能”的风险。</li>
+        <li><b>技术栈同源：</b>.NET 10 桌面技术成熟，团队既有 C#/.NET 能力可直接复用（用户技术栈背景已确认）。</li>
+        <li><b>生态空位明确：</b>Git 客户端与数据库/SSH/Docker 工具长期割裂——GitExtensions 仅 Windows，Fork/GitKraken 付费，数据库与服务器操作还要另开 Navicat、Xshell、Portainer。开发者实际在 4–5 个工具间切换，状态与凭据都不共享；HexHub 证明了“一个桌面装下多类资源”的形态可行。</li>
+      </ul>
+      <div class="warn"><b>必须同时承认的风险</b>上游为开源项目，代码许可含传染性义务（具体版本与义务须法务确认）。本产品的定位是“参考能力与交互”，代码自研；任何直接复用上游代码或插件的行为，都必须先过许可评审，见第 13 节。</div>
+    </section>
+
+    <section id="s2">
+      <h2><span class="num">02</span>产品定位与目标用户</h2>
+
+      <h3>2.1 一句话定位</h3>
+      <p class="lead">给 Windows / macOS / Linux 上的开发者、DBA 与运维，一款把 <strong>Git、数据库、SSH/SFTP、Docker、AI 与录屏</strong> 放进同一个窗口的桌面工作台——Git 历史一眼读懂、危险操作可回退，连库、登服务器、看容器不必再切四个工具，问题复现与改动演示也不必再装录屏软件。</p>
+
+      <h3>2.2 用户分层</h3>
+      <table>
+        <tr><th style="width:120px">层级</th><th>画像</th><th>核心任务</th><th style="width:150px">优先级</th></tr>
+        <tr><td><b>主目标</b></td><td>跨平台（Windows / macOS / Linux）企业研发团队的中高级开发者、技术负责人；日常同时维护 3–10 个仓库，并需要连测试库、登服务器、看容器</td><td>复杂历史整理（rebase/冲突）、分支策略执行、代码考古、批量同步；同时用同一窗口完成查库、传文件、看容器日志</td><td>P0 全部为其设计</td></tr>
+        <tr><td><b>次目标</b></td><td>中级开发者、测试、运维、DBA、学生；会用 IDE 内建 Git，但遇到冲突和 history 就回到命令行；日常在数据库客户端与 SSH 工具间切换</td><td>提交、拉取推送、看懂别人的改动、处理一次合并冲突；连库查数、改数据、导结构；登服务器传文件</td><td>P0 主路径必须零学习成本</td></tr>
+        <tr><td><b>扩展目标</b></td><td>团队管理者、代码评审者</td><td>确认分支是否落后、提交是否合规、谁改了这一行</td><td>P2 企业增强承载</td></tr>
+        <tr><td><b>非目标</b></td><td>只用 IDE 且不需要独立工具者；需要代码托管/CI 平台的团队；只做纯数据库或纯 SSH 的单工具用户</td><td>—</td><td>不为其做取舍</td></tr>
+      </table>
+
+      <h3>2.3 四类真实场景</h3>
+      <table>
+        <tr><th style="width:140px">场景</th><th>用户此刻在做什么</th><th>产品必须给出什么</th></tr>
+        <tr><td>日常提交与同步</td><td>改完代码，挑一部分行提交，推送到远端</td><td>行级暂存、提交信息规范提示、ahead/behind 一眼可见、推送前确认将推送哪些提交</td></tr>
+        <tr><td>复杂历史整理</td><td>把 6 个零散提交压成 2 个，解决与主干的冲突</td><td>交互式 rebase 可视化、冲突三方合并、每步可中止、改写前自动备份</td></tr>
+        <tr><td>代码考古</td><td>这行代码为什么这么写？谁改的？什么时候改的？</td><td>文件历史自动跟踪重命名、Blame 钻取、reflog 与提交关联</td></tr>
+        <tr><td>仓库健康与维护</td><td>仓库 3 GB，clone 很慢，怀疑有历史大文件</td><td>体积分析、大文件定位、gc/fsck 入口、诊断包导出</td></tr>
+        <tr><td>复现与演示</td><td>发现一个只在特定操作下出现的 bug，要录下来发给同事或贴到 Issue/PR</td><td>一键录制指定窗口 + 麦克风，自动附带仓库/分支/HEAD 上下文，导出可播放 MP4；剪辑与标注放 P1</td></tr>
+      </table>
+    </section>
+
+    <section id="s3">
+      <h2><span class="num">03</span>目标、非目标与成功标准</h2>
+
+      <h3>3.1 产品目标（按可验收结果表述）</h3>
+      <table>
+        <tr><th style="width:88px">层级</th><th>目标</th><th>验收口径</th></tr>
+        <tr><td>P0</td><td>让一个没装过本产品的开发者（Windows / macOS / Linux 任一平台），在不看文档的情况下完成“克隆 → 改一行 → 提交 → 推送 → 处理一次冲突”</td><td>可用性测试中 5/6 名目标用户独立完成全部步骤；无需求助命令行</td></tr>
+        <tr><td>P0</td><td>消灭“操作后无法解释、无法恢复”的恐惧</td><td>每条写操作可查看等效 git 命令；破坏性操作 100% 生成备份 ref；恢复演练 100% 成功</td></tr>
+        <tr><td>P1</td><td>把上游 20+ 功能域补齐到“日常不需要再开命令行”</td><td>附录对照表中 P0/P1 项全部可用；抽样 20 个真实场景零回退</td></tr>
+        <tr><td>P2</td><td>让团队规范从“口头约定”变成工具里的可执行约束</td><td>策略校验命中率可解释；审计记录可导出；命中后仍允许人工绕过并留痕</td></tr>
+      </table>
+
+      <h3>3.2 明确不做（含原因与重启条件）</h3>
+      <table>
+        <tr><th style="width:170px">非目标</th><th>为什么本期不做</th><th>什么条件下重新考虑</th></tr>
+        <tr><td>Git 内核实现</td><td>自研对象存储与协议层意味着长期兼容性负担，且失去“与命令行一致”的核心承诺</td><td>不重启。执行层永远是 git CLI</td></tr>
+        <tr><td>代码托管 / PR 平台</td><td>与 GitHub/GitLab 等正面竞争无胜算，且与“服务面只做企业能力”的边界冲突、引入内容托管合规责任</td><td>仅做“跳转与登录集成”，见 INTEG</td></tr>
+        <tr><td>CI/CD、制品管理</td><td>不属于客户端职责，会稀释 P0 闭环</td><td>不重启</td></tr>
+        <tr><td>IDE 替代</td><td>编辑器/调试能力已高度成熟，重复投入无收益</td><td>只做“打开仓库/看历史”的轻集成</td></tr>
+        <tr><td>移动端 / 网页版完整客户端</td><td>Git 操作强依赖本地文件系统与凭据环境</td><td>P2 评估“只读浏览”型 Web 端</td></tr>
+        <tr><td>默认开启的 AI 自动生成提交信息</td><td>涉及代码外泄与合规风险，且会污染团队提交规范</td><td>默认关闭、显式开启、仅本地模型可用时再评估</td></tr>
+        <tr><td>多人实时协作 / 云同步仓库内容</td><td>Git 本身的远端机制已覆盖，重复造协作层会制造冲突源</td><td>不重启</td></tr>
+        <tr><td>专业视频剪辑 / 云录制 / 直播</td><td>录屏只服务“复现与演示”，多轨、调色、混音、推流会把产品拖进另一个赛道，并引入存储与合规成本</td><td>P1 录屏使用数据证明需要独立编辑器时，再评估；云录制与直播不评估</td></tr>
+      </table>
+
+      <h3>3.3 成功标准（初始参数，需基线校准）</h3>
+      <p class="lead">以下为“产品初始参数”，不是承诺值；上线前用真实基线校准，并在第 10 节定义口径。</p>
+      <table>
+        <tr><th style="width:180px">维度</th><th>指标</th><th>初始目标</th><th style="width:150px">校准方式</th></tr>
+        <tr><td>闭环达成</td><td>首次使用 7 日内完成“克隆→提交→推送”的用户占比</td><td>≥ 60%</td><td>内测 cohort 实测后调整</td></tr>
+        <tr><td>效率</td><td>打开 10 万提交仓库到首屏可用</td><td>≤ 2 s（P95）</td><td>基准仓库压测</td></tr>
+        <tr><td>效率</td><td>工作区 5 万文件的状态扫描</td><td>≤ 3 s（P95）</td><td>合成仓库压测</td></tr>
+        <tr><td>稳定</td><td>会话崩溃率</td><td>≤ 0.1% 会话</td><td>本地匿名统计（可关闭）</td></tr>
+        <tr><td>安全</td><td>因本产品导致的数据丢失事故</td><td>0</td><td>备份 ref + 恢复演练审计</td></tr>
+        <tr><td>满意度</td><td>内测 NPS / 关键任务完成率</td><td>定性门槛：无 P0 级阻断抱怨</td><td>问卷与访谈</td></tr>
+      </table>
+    </section>
+
+    <section id="s4">
+      <h2><span class="num">04</span>竞品与差异化：我们和谁抢同一个任务</h2>
+      <p class="lead">竞品对比只用于定位取舍，不用于证明市场空间。以下能力判断为公开信息与常见认知，标注为推断，需在立项评审时二次核实。</p>
+      <table>
+        <tr><th style="width:120px">产品</th><th style="width:120px">形态</th><th>相对优势</th><th>相对局限</th><th style="width:190px">对我们的启示</th></tr>
+        <tr><td><b>GitExtensions</b></td><td>Windows 桌面 / 开源免费</td><td>功能覆盖最全，行级暂存、文件历史、reflog、插件生态齐备；与 Explorer/VS 集成</td><td>界面与交互停留在较早年代；长任务与焦点管理粗糙；缺 LFS；仅 Windows</td><td><b>功能基线直接继承，体验全部重做</b></td></tr>
+        <tr><td><b>TortoiseGit</b></td><td>Windows Shell 扩展</td><td>右键菜单极顺手，无需打开主程序</td><td>无集中式历史浏览与仓库级工作台；弹窗多</td><td>Shell 集成是我们的加分项，不是主战场</td></tr>
+        <tr><td><b>SourceTree</b></td><td>跨平台桌面 / 免费</td><td>历史图与仓库管理成熟，Git Flow 内置</td><td>启动与大型仓库性能口碑一般；账号体系绑定点多</td><td>GitFlow 作为内置插件保留，但默认轻量</td></tr>
+        <tr><td><b>Fork</b></td><td>桌面 / 付费</td><td>启动快、diff 与冲突体验好、交互现代</td><td>付费门槛；功能深度与插件生态有限</td><td><b>主要体验对标对象：速度与 diff 质量</b></td></tr>
+        <tr><td><b>GitKraken</b></td><td>跨平台 / 订阅制</td><td>可视化强、跨平台一致、团队功能多</td><td>偏重、对个人开发者成本高；强绑账号</td><td>不做代码托管与团队协作，资源一体化做本地闭环</td></tr>
+        <tr><td><b>GitHub Desktop</b></td><td>跨平台 / 免费</td><td>极简、零学习成本、与 GitHub 无缝</td><td>面向简单流程，复杂历史整理能力弱</td><td>P0 的“零学习成本”标准向它看齐</td></tr>
+        <tr><td><b>VS Code 内建 Git</b></td><td>编辑器内</td><td>不离开编辑器，轻量</td><td>历史检索、rebase、冲突三方视图深度不足</td><td>不做编辑器，但可以“被它打开”</td></tr>
+        <tr><td><b>HexHub</b></td><td>跨平台桌面 / 免费 + 付费</td><td>数据库、SSH/SFTP、Docker、AI 一体化；Windows/macOS/Linux 同版；安装版 + 便携版</td><td>Git 能力缺失；AI 依赖用户自备 Key；企业协作与审计能力有限</td><td><b>一体化形态与交付方式直接对标，补上 Git 内核与可恢复性</b></td></tr>
+        <tr><td><b>Navicat / DataGrip</b></td><td>桌面 / 付费</td><td>数据库覆盖深、SQL 编辑与结构管理成熟</td><td>价格高；不覆盖终端与容器；Git 能力弱或无</td><td>数据库能力以“够用且安全”为标准，不追专业 DBA 全功能</td></tr>
+        <tr><td><b>Xshell / Portainer</b></td><td>桌面 / 免费或订阅</td><td>终端与容器面板各自成熟</td><td>单点工具，账号与凭据不共享；跨工具切换成本高</td><td>用统一资源树与凭据库吃掉切换成本</td></tr>
+      </table>
+
+      <h3>4.1 差异化只押三件事</h3>
+      <div class="cards">
+        <div class="card"><h4>① 快，且永不卡 UI</h4><p>所有 Git 执行在后台进程池，网格虚拟滚动，长任务可取消。目标：10 万提交首屏 2 s 内可用。</p></div>
+        <div class="card"><h4>② 可解释、可恢复</h4><p>每个动作能看到等效命令；rebase/reset/force push 前自动备份 ref；一键回到操作前。</p></div>
+        <div class="card"><h4>③ 团队规范可执行</h4><p>分支命名、提交信息、保护分支、签名要求变成提交前校验，而不是贴在 wiki 上的约定。</p></div>
+      </div>
+      <p class="note"><b>不做什么样的差异化</b>不做“AI 一句话改完代码”，不做社交化、不做排行榜。这些会掩盖 Git 客户端最核心的任务：让人准确理解仓库当前状态。</p>
+    </section>
+
+    <section id="s5">
+      <h2><span class="num">05</span>产品架构与五条不可违背的原则</h2>
+
+      <h3>5.1 分层（建议基线，最终由研发评审确认）</h3>
+      <div class="arch">
+        <div class="layer"><b>① 展示层</b>　Avalonia 11 + MVVM，虚拟化网格、差异查看器、合并编辑器、可停靠面板 <small>— 只负责呈现与交互，禁止直接执行 Git</small></div>
+        <div class="layer"><b>② 应用服务层</b>　用例编排（打开/提交/同步/变基）、任务调度与取消、撤销栈、策略校验、进度与通知 <small>— 所有长任务在此排队，UI 线程不做阻塞调用</small></div>
+        <div class="layer"><b>③ Git 适配层</b>　GitExecutor（参数化调用、超时、取消）、版本能力探测、输出解析器、状态机（merge/rebase/cherry-pick 进行中） <small>— 唯一允许写仓库的出口</small></div>
+        <div class="layer"><b>④ 本地数据层</b>　设置、最近仓库、收藏、操作日志、只读索引缓存（SQLite） <small>— 不缓存仓库内容，不做影子副本</small></div>
+        <div class="layer"><b>⑤ 集成与扩展</b>　Explorer / Finder / Nautilus 入口、CLI、VS/VS Code、托管平台跳转、插件宿主 <small>— 外壳能力，故障不得影响主程序</small></div>
+        <div class="layer"><b>⑥ 资源连接层</b>　数据库驱动、SSH/SFTP 会话、Docker Engine API、AI Provider 的统一适配，含连接池、超时、重连与错误分类 <small>— 业务层只依赖统一接口，不直接持有连接</small></div>
+        <div class="layer"><b>⑦ 平台适配层</b>　凭据存储、文件监视、Git 与外部工具探测、路径与大小写、通知、菜单与快捷键 <small>— 业务代码只依赖统一契约，不出现 if (Windows) 分支</small></div>
+      </div>
+      <p class="note"><b>与“服务面”的关系</b>桌面端仍以本地 Git 闭环为第一优先级，七层结构在三平台保持一致，平台差异只在第 ⑦ 层出现。P0 服务面通过 <span class="code">Contracts</span> + <span class="code">HttpApi</span> 提供身份/租户、工作区、策略、审计、插件分发与许可；服务不可用时按缓存与宽限期降级，不阻断本地 Git。数据库、服务器、容器仍是用户已有的外部资源，由第 ⑥ 层连接，不属于本产品自建资源。</p>
+
+      <h3>5.2 五条原则</h3>
+      <table>
+        <tr><th style="width:150px">原则</th><th>含义</th><th style="width:230px">违反它的典型后果</th></tr>
+        <tr><td><b>写走 CLI</b></td><td>所有改变仓库的操作通过 git 命令行执行，参数逐个传递，不经 shell 拼接</td><td>hook 不执行、行为与命令行不一致、命令注入</td></tr>
+        <tr><td><b>读可加速但须一致</b></td><td>libgit2/自建索引只用于只读加速；与 CLI 结果不一致时以 CLI 为准并记录告警</td><td>显示的历史与真实仓库不符，最伤信任</td></tr>
+        <tr><td><b>一切可解释</b></td><td>每个操作详情里可复制等效命令与执行输出</td><td>用户无法向同事复现，也无法自行排错</td></tr>
+        <tr><td><b>破坏可恢复</b></td><td>改写/重置/强推前创建 <span class="code">refs/desk/backup/&lt;时间戳&gt;</span>，并在“操作历史”里给一键恢复</td><td>一次误操作丢掉一天工作，产品被永久卸载</td></tr>
+        <tr><td><b>UI 永不阻塞</b></td><td>任何超过 200 ms 的操作进入后台任务，带进度、可取消、完成不抢焦点</td><td>“未响应”白屏、任务完成弹窗夺焦点（上游 #6220）</td></tr>
+      </table>
+
+      <h3>5.3 关键设计决策记录</h3>
+      <table>
+        <tr><th style="width:110px">决策</th><th>选项</th><th style="width:150px">结论</th><th>理由</th><th style="width:180px">调整条件</th></tr>
+        <tr><td>目标平台</td><td>Windows 桌面 / 跨平台 Avalonia / Web 混合</td><td><b>Windows + macOS + Linux 同版交付</b>（已确认）</td><td>用户明确要求三平台可打包运行（对标 HexHub）；Git 客户端用户本身跨平台分布，单平台会主动放弃一半用户</td><td>Linux 首发可先覆盖 Ubuntu/Fedora + AppImage；若某平台阻塞发布，其余两平台先发，但不得砍掉该平台</td></tr>
+        <tr><td>Git 执行</td><td>libgit2 全量 / git CLI 全量 / 混合</td><td><b>写 CLI + 读混合</b></td><td>写操作要 hook 与行为一致；读操作需要性能</td><td>若 libgit2 与 CLI 差异率 &gt; 1%，退化为全 CLI + 缓存</td></tr>
+        <tr><td>UI 框架</td><td>WPF / WinUI 3 / Avalonia / MAUI / Tauri</td><td><b>Avalonia 11（.NET 10）</b></td><td>唯一能同时满足三平台、复用现有 C#/.NET 栈、并承载大仓库虚拟化绘制的选项；WPF 仅 Windows，MAUI 无 Linux</td><td>若大仓库滚动与版本图压测不达标，先自绘优化；仍不达标再评估 Tauri（需接受前端栈切换）</td></tr>
+        <tr><td>平台差异</td><td>散落条件判断 / 统一抽象层</td><td><b>第 ⑥ 层统一契约 + 契约测试</b></td><td>凭据、文件监视、Git 探测、菜单、通知的差异集中在少数适配器，避免业务代码被平台判断污染</td><td>若某平台能力缺失，按“降级 + 明确提示”处理，不阻断其他平台</td></tr>
+        <tr><td>本地存储</td><td>纯文件 / SQLite</td><td><b>设置用文件，索引与日志用 SQLite</b></td><td>设置需可手工编辑与导入导出；日志需可查询</td><td>若日志量导致库过大，改按仓库分库并轮转</td></tr>
+        <tr><td>插件模型</td><td>进程内 / 独立进程 / 脚本</td><td><b>进程内 + 崩溃隔离边界</b>，高风险能力独立进程</td><td>内置插件需要紧耦合 UI；第三方插件需要隔离</td><td>若第三方插件生态成型，全面改为独立进程 + RPC</td></tr>
+        <tr><td>数据库访问</td><td>统一 ORM / 各引擎官方驱动 / 通用协议网关</td><td><b>各引擎官方 .NET 驱动 + 统一适配接口</b></td><td>官方驱动类型信息完整、性能可控；统一接口屏蔽差异，便于按引擎降级</td><td>某引擎无可用驱动或授权受限时，该引擎标为“暂不支持”，不以通用网关硬接</td></tr>
+        <tr><td>SSH 与 SFTP</td><td>系统 ssh 命令 / 托管 SSH 库</td><td><b>托管 SSH 库 + 系统 agent 复用</b></td><td>需要交互式终端、SFTP 与会话复用；系统 ssh 难以嵌入统一 UI</td><td>若某平台 agent 不可用，退化为内置密钥认证并提示</td></tr>
+        <tr><td>Docker 接入</td><td>CLI 包装 / Engine API</td><td><b>Docker Engine API</b>（本地 socket、SSH、TCP+TLS）</td><td>能拿到容器指标与日志流；CLI 包装难以稳定解析</td><td>API 版本不兼容时提示升级 Docker，不静默降级成 CLI</td></tr>
+        <tr><td>AI 接入</td><td>BYOK 直连 + 服务面只做身份/许可</td><td><b>BYOK 直连 OpenAI 兼容端点 + 本地模型</b></td><td>不承担模型内容中转责任，不产生模型成本；服务面不代理提示词与结果</td><td>若未来提供托管模型，需单独做数据合规评审，不并入本期</td></tr>
+      </table>
+
+      <h3>5.4 主界面信息架构（低保真）</h3>
+      <div class="wire">
+        <div class="tb"><i></i><i></i><i></i><span style="margin-left:8px">仓库路径 · 分支 · 同步状态 · 搜索</span></div>
+        <div class="body">
+          <div class="pane"><b>引用树</b>
+            <div class="row"><span>本地分支</span><span>12</span></div>
+            <div class="row"><span>远程分支</span><span>28</span></div>
+            <div class="row"><span>标签</span><span>170</span></div>
+            <div class="row"><span>Stash</span><span>3</span></div>
+            <div class="row"><span>Worktree</span><span>2</span></div>
+            <div style="margin-top:8px;color:#98a2b3">过滤框 / 只显示当前分支</div>
+          </div>
+          <div class="pane" style="border-right:1px solid #e4e7ec"><b>提交网格（版本图）</b>
+            <div class="row"><span>●─┐ 修复登录超时</span><span>2 小时前</span></div>
+            <div class="row"><span>│ ● 补充单元测试</span><span>昨天</span></div>
+            <div class="row"><span>●─┘ 合并 feature/login</span><span>昨天</span></div>
+            <div class="row"><span>● 依赖升级到 2.4</span><span>3 天前</span></div>
+            <div class="row"><span>● 初始化仓库</span><span>2 年前</span></div>
+            <div style="margin-top:8px;color:#98a2b3">列：图 / 描述 / 作者 / 日期 / 哈希 / 引用</div>
+          </div>
+          <div class="pane"><b>详情区（可切换标签）</b>
+            <div class="row"><span>提交信息</span><span>Ctrl+1</span></div>
+            <div class="row"><span>差异</span><span>Ctrl+2</span></div>
+            <div class="row"><span>文件树</span><span>Ctrl+3</span></div>
+            <div class="row"><span>Blame</span><span>Ctrl+4</span></div>
+            <div class="row"><span>控制台（等效命令）</span><span>Ctrl+5</span></div>
+          </div>
+        </div>
+        <div class="sb">状态栏：当前分支 · ahead/behind · 工作区变更数 · 后台任务进度 · Git 版本</div>
+      </div>
+      <figcaption>图 1　主界面信息架构。左侧“我在哪”，中间“发生过什么”，右侧“这次改了什么”，底部“现在能不能推”。</figcaption>
+      <p class="note"><b>设计取舍</b>不做多标签式“首页 → 仓库 → 提交”三级跳。仓库即工作区：打开一个仓库就是一个窗口/标签，所有操作在同一上下文内完成，减少上下文切换。</p>
+    </section>
+
+    <section id="s6">
+      <h2><span class="num">06</span>范围与优先级总览</h2>
+      <p class="lead">21 个模块按“是否属于 P0 闭环”切分，而不是按功能多少切分。本次用户已明确要求 HexHub 全部能力进 P0，因此 M16–M20 均为 P0；M21 录屏按“录制+导出+上下文进 P0，编辑器进 P1”切分，代价与理由见第 19.6 节。P0 从 50 条升到 97 条，范围风险见第 18.6、18.7 节与第 19.6 节。M14 不是新功能，而是把上游真实 issue 转成必须验收的修复项；M15 不是新功能域，而是三平台交付的底座。</p>
+      <table>
+        <tr><th style="width:150px">模块</th><th>解决的问题</th><th style="width:96px">优先级</th><th style="width:220px">关键依赖 / 不含</th></tr>
+        <tr><td>M1 仓库接入</td><td>打开、克隆、初始化、最近仓库、多仓工作区</td><td><span class="p0">P0 主体</span></td><td>依赖凭据管理；不含批量克隆</td></tr>
+        <tr><td>M2 历史浏览</td><td>版本图、差异、搜索、文件历史、Blame</td><td><span class="p0">P0 主体</span></td><td>依赖只读索引；大仓模式在 P2</td></tr>
+        <tr><td>M3 提交工作流</td><td>暂存（含行级）、提交信息、hook 校验、amend</td><td><span class="p0">P0 全量</span></td><td>依赖 GitExecutor；签名 P1</td></tr>
+        <tr><td>M4 分支与合并</td><td>分支生命周期、合并、变基、reset、tag</td><td><span class="p0">P0 基础</span></td><td>交互式变基、cherry-pick、tag 在 P1</td></tr>
+        <tr><td>M5 远程与网络</td><td>remote、fetch/pull/push、认证、异常恢复</td><td><span class="p0">P0 主体</span></td><td>LFS、SSH 高级配置在 P1</td></tr>
+        <tr><td>M6 冲突解决</td><td>冲突总览、三方合并、继续/中止、完成校验</td><td><span class="p0">P0 全量</span></td><td>rerere 辅助 P1</td></tr>
+        <tr><td>M7 历史改写与恢复</td><td>改写保护、备份、一键撤销</td><td><span class="p0">部分 P0</span></td><td>改写编辑器本身在 P1</td></tr>
+        <tr><td>M8 补丁/暂存/工作树/子模块</td><td>patch、stash、worktree、submodule、ignore</td><td><span class="p0">Stash 基础</span></td><td>其余 P1</td></tr>
+        <tr><td>M9 维护与修复</td><td>诊断包、gc、fsck、作者修正</td><td><span class="p0">诊断 P0</span></td><td>健康面板 P2</td></tr>
+        <tr><td>M10 设置与个性化</td><td>Git 配置、外观、语言、快捷键、自定义命令</td><td><span class="p0">基础 P0</span></td><td>主题/i18n/快捷键 P1</td></tr>
+        <tr><td>M11 平台集成</td><td>Explorer / Finder / Nautilus 入口、CLI、VS/VS Code、托管平台</td><td><span class="p0">入口+CLI</span></td><td>VS 扩展与托管平台 P1；三平台入口由 M15 统一抽象</td></tr>
+        <tr><td>M12 插件体系</td><td>插件宿主、内置插件、隔离与权限</td><td><span class="p1">P1</span></td><td>插件市场 P2</td></tr>
+        <tr><td>M13 企业增强</td><td>策略、审计、批量多仓、大仓模式</td><td><span class="p2">P2</span></td><td>依赖 P1 稳定后再投入</td></tr>
+        <tr><td>M14 缺陷修复与体验优化</td><td>抢焦点、冻结、刷新崩溃、设置生效、高 DPI 布局、issue 回归</td><td><span class="p0">P0 3 / P1 3</span></td><td>证据来自第 17 章台账；不新增功能域，只承接真实用户问题</td></tr>
+        <tr><td>M15 跨平台底座</td><td>三平台构建打包、签名公证、自动更新、平台适配层与文件管理器入口</td><td><span class="p0">P0 4</span></td><td>依据第 16 章；不含移动端；服务面见 M22</td></tr>
+        <tr><td>M16 数据库工作台</td><td>15 类数据库连接、SQL 编辑、结果编辑、结构管理、导入导出、性能面板、危险 SQL 防护</td><td><span class="p0">P0 12</span></td><td>依赖 M17 隧道与统一凭据；不含数据库服务端与云托管</td></tr>
+        <tr><td>M17 SSH/终端/SFTP</td><td>连接管理、多终端与广播、SFTP、远程编辑、隧道/X11、lrzsz、断线重连、危险命令确认</td><td><span class="p0">P0 9</span></td><td>复用凭据库；不含远程桌面与跳板机托管</td></tr>
+        <tr><td>M18 Docker 管理</td><td>本地/远程接入、容器生命周期、日志、终端、文件、镜像仓库、卷/网络/Compose、指标</td><td><span class="p0">P0 8</span></td><td>依赖 Docker Engine API；不做 K8s 与集群编排</td></tr>
+        <tr><td>M19 AI Agent 与 MCP</td><td>BYOK、通用/终端/SQL 三种 Agent、MCP 开放、数据边界与审计</td><td><span class="p0">P0 7</span></td><td>直连用户模型，不经中转；不做托管模型与团队共享额度</td></tr>
+        <tr><td>M20 一体化工作台</td><td>统一资源树、多标签分屏、全局搜索、主题布局、通知中心</td><td><span class="p0">P0 5</span></td><td>只做组织与状态，不替代各模块能力</td></tr>
+        <tr><td>M21 录屏与演示</td><td>屏幕/窗口/区域录制、麦克风与系统音频、MP4/GIF 导出、Git/资源上下文关联；P1 时间线、缩放光标、标注字幕</td><td><span class="p0">P0 6 / P1 4</span></td><td>参照第 19 章 OpenScreen 能力；不引入 Electron，不做云录制与直播</td></tr>
+        <tr><td>M22 服务面</td><td>身份/租户、成员角色、工作区、策略下发、审计、插件分发、许可席位、离线降级</td><td><span class="p0">P0 12</span></td><td>依据第 16.5 节；ABP v10.6.1 + DDD/CQRS；桌面离线优先，服务故障只降团队能力</td></tr>
+      </table>
+    </section>
+
+    <section id="s7">
+      <h2><span class="num">07</span>详细需求</h2>
+      <p class="lead">每条需求按“谁在什么前提下触发 → 系统做什么 → 用户看见什么 → 规则与异常如何收口”描述。P0 项在第 12 节都有对应的成功与失败验收场景；P1/P2 项在进入开发前补齐同等粒度的验收。</p>
+
+      <h3 id="s71">7.1 M1 仓库接入与工作区</h3>
+      <p>目标：让“打开一个仓库”这件事在 1 次交互内完成，并且永远知道打开的是哪个工作区、处于什么状态。</p>
+      <table>
+        <tr><th style="width:102px">ID</th><th style="width:128px">需求</th><th>触发与系统行为</th><th>规则与异常</th><th style="width:56px">优先级</th></tr>
+        <tr><td><b>REPO-01</b></td><td>打开本地仓库</td><td>用户选择目录 → 从该目录向上查找 <span class="code">.git</span>（含 worktree 的 <span class="code">.git</span> 文件形式与 submodule）→ 校验仓库有效性 → 载入并定位到当前分支 HEAD。</td><td>仅接受绝对路径；支持 UNC、长路径（&gt;260）；符号链接按真实路径解析但保留用户别名。非 Git 目录提示“不是仓库，是否在此初始化”；权限不足进入只读模式并说明原因；<span class="code">safe.directory</span> 不匹配给出可复制的修复命令；仓库损坏进入诊断入口而非白屏。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>REPO-02</b></td><td>克隆仓库</td><td>输入 URL → 解析协议与主机 → 选择目录、分支、深度、是否递归子模块、是否启用 LFS → 后台执行并分阶段显示进度（枚举对象 / 接收 / 解析增量 / 检出）。</td><td>目标目录非空则阻止（空目录除外）；中断/失败保留半成品目录并写 <span class="code">.desk-clone-state</span>，下次可续传或一键清理；取消后不留部分引用；磁盘空间不足在开始前预检；认证失败只弹一次凭据并要求重新输入，不循环弹窗。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>REPO-03</b></td><td>初始化新仓库</td><td>选择空目录 → 设定默认分支名 → 选择 .gitignore 模板（按语言/框架多选）→ 可选创建首次提交并签名。</td><td>默认分支名全局可配（main / master / 自定义）；已存在 <span class="code">.git</span> 时转为“打开”；目录不可写直接提示不进入流程；模板库内置常见语言，允许自定义模板目录；不擅自添加 LICENSE。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>REPO-04</b></td><td>最近仓库列表</td><td>启动时展示最近打开的仓库：名称、路径、最后打开时间、当前分支与同步状态（可异步补全）。</td><td>路径失效标记为“不可用”并提供“重新定位”；支持从列表移除但不删除磁盘内容；同一仓库按真实路径去重；列表长度可配（默认 20）。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>REPO-05</b></td><td>仪表盘与收藏</td><td>收藏仓库分组展示；每个仓库显示当前分支、ahead/behind、未提交变更数、最后一次 fetch 时间；支持一键打开与批量 fetch。</td><td>状态读取失败不阻塞列表渲染，显示“状态未知”并可重试；批量 fetch 并发上限可配（默认 4），失败项单独列出；不上传任何仓库信息。</td><td><span class="p1">P1</span></td></tr>
+        <tr><td><b>REPO-06</b></td><td>多仓标签与会话恢复</td><td>同一窗口以标签页承载多个仓库；重启后恢复上次打开的仓库、选中提交、当前过滤条件与窗口布局。</td><td>标签过多时提供“仅保留最近 5 个”的清理策略；单仓库也可“在新窗口打开”；恢复失败时降级为空白首页并提示，不阻塞启动。</td><td><span class="p1">P1</span></td></tr>
+        <tr><td><b>REPO-07</b></td><td>仓库设置总览</td><td>集中入口查看/修改：仓库级 git 配置、hooks 列表与样本、子模块状态、worktree 列表、LFS 状态、忽略规则入口。</td><td>危险项（hooks 启用、子模块移除）标红并二次确认；所有修改展示等效命令；不含全局配置（归 SET-03）。</td><td><span class="p1">P1</span></td></tr>
+      </table>
+
+      <h3 id="s72">7.2 M2 历史浏览与检索</h3>
+      <p>目标：把“仓库现在是什么状态、这行代码怎么来的”变成 3 秒内能回答的问题。这是本产品的主战场，性能要求最严格。</p>
+      <table>
+        <tr><th style="width:104px">ID</th><th style="width:132px">需求</th><th>触发与系统行为</th><th>规则与异常</th><th style="width:56px">优先级</th></tr>
+        <tr><td><b>HIST-01</b></td><td>提交网格与版本图</td><td>打开仓库后首屏加载最近 200 条提交并渲染版本图；滚动到底部增量加载；图线按分支着色，ref 徽标区分本地、远程、标签、HEAD。</td><td>虚拟滚动，行数不设上限；同一提交多 ref 时徽标折叠；合并提交显示双亲连线；图线超过 30 条时提供“简化图”开关；加载中显示骨架而非空白。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>HIST-02</b></td><td>提交详情</td><td>选中提交 → 右侧展示提交信息、作者/提交者与时间、哈希、父提交、签名状态、关联 PR/issue 链接（可解析时）、变更文件树与统计（+/- 行数）。</td><td>签名状态区分“已验证 / 未知密钥 / 签名无效 / 未签名”；超长提交信息可折叠；父提交可点击跳转；合并提交需分别对比各父。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>HIST-03</b></td><td>差异查看器</td><td>展示工作区、提交间、提交与父提交的差异：并排/内联两种模式、语法高亮、行号、可折叠上下文、词级高亮。</td><td>二进制文件显示“不支持预览”并提供导出；图片显示前后对比与尺寸；文件重命名按 rename 展示而非删除+新增；末尾换行变化单独标注；单文件超过 2 MB 或 5 万行时降级为摘要并提供“仍要打开”。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>HIST-04</b></td><td>搜索与过滤</td><td>按提交信息、作者、日期区间、路径、内容（pickaxe/grep）过滤；支持组合条件、正则开关、结果计数。</td><td>内容搜索在后台执行并可取消；过滤后版本图简化为线性结果并明确提示“图已简化”；空结果给出“清除条件”入口；搜索历史保留最近 10 条。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>HIST-05</b></td><td>快速定位与跳转</td><td>支持输入哈希前缀、ref 名、相对位置（HEAD~3）跳转；在详情中点击父提交/文件跳转；键盘上一条/下一条。</td><td>无效输入就地提示不弹窗；跳转到未加载区间时按需加载并保持滚动位置；返回上一位置可用 Alt+←。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>HIST-06</b></td><td>文件历史（重命名跟踪）</td><td>选择文件 → 展示该文件的历史提交，自动跟随重命名与移动；可切换“含重命名 / 仅本路径”。</td><td>说明局限：跨合并的重命名追踪不保证完整；文件已删除时展示删除提交并可回溯；二进制文件只显示提交元信息。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>HIST-07</b></td><td>Blame 与钻取</td><td>按行展示最后修改的提交、作者、时间；双击某行打开对应提交并允许继续查看该提交中的其他文件；支持忽略空白变更与 <span class="code">.git-blame-ignore-revs</span>。</td><td>大文件（&gt; 2 万行）需显式确认后再计算；blame 进行中可取消；文件在工作区有未提交改动时明确提示“blame 基于 HEAD”。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>HIST-08</b></td><td>Reflog 视图</td><td>以独立视图展示 HEAD 与分支的 reflog：时间、操作类型、命令、目标哈希；支持搜索、过滤、恢复到该状态。</td><td>恢复动作等同于 reset，必须走 BRANCH-08 的安全流程；reflog 过期（gc.reflogExpire）导致记录缺失时给出说明；不得默认清理用户 reflog。</td><td><span class="p1">P1</span></td></tr>
+        <tr><td><b>HIST-09</b></td><td>大仓库浏览模式</td><td>针对 &gt; 50 万提交或 &gt; 20 万文件的仓库，启用索引缓存、按需加载、后台预取与图简化。</td><td>首次建立索引显示进度且可跳过；索引只存元数据不存文件内容；索引损坏自动重建；模式切换不影响任何写操作的正确性。</td><td><span class="p2">P2</span></td></tr>
+      </table>
+
+      <h3 id="s73">7.3 M3 提交工作流</h3>
+      <p>目标：让“我只想提交这几行”成为一次点击的事，并且提交前该拦住的都拦住、该保留的都保留。</p>
+      <table>
+        <tr><th style="width:104px">ID</th><th style="width:132px">需求</th><th>触发与系统行为</th><th>规则与异常</th><th style="width:56px">优先级</th></tr>
+        <tr><td><b>COMMIT-01</b></td><td>变更与暂存视图</td><td>把工作区分组为“已暂存 / 未暂存 / 未跟踪 / 冲突”四类，显示文件状态图标、增删行数、重命名标识与子模块状态。</td><td>状态刷新去抖（默认 400 ms）避免频繁扫描；超大工作区显示“部分结果 + 继续扫描”；忽略文件不展示但提供“查看被忽略文件”入口。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>COMMIT-02</b></td><td>行级 / 块级暂存</td><td>在差异视图中选择整块（hunk）或单行 → 暂存选中部分 → 未选部分保留在工作区；支持反向操作（取消暂存）。</td><td>部分行暂存会导致后续 hunk 行号漂移，必须重新计算并提示；空白字符差异可选忽略；二进制文件不支持行级暂存并禁用入口；暂存失败（如权限/磁盘）回滚到操作前状态。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>COMMIT-03</b></td><td>放弃与清理</td><td>放弃单个文件/全部改动；删除未跟踪文件；清理未跟踪目录。</td><td>删除未跟踪文件默认走回收站（可在设置改为永久删除）；批量放弃需列出将丢失的文件数；操作前生成“可恢复快照”（stash 形式）并在操作历史中保留 7 天。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>COMMIT-04</b></td><td>提交信息编辑</td><td>主题与正文分离输入；提供模板、最近 20 条历史消息、上一条消息回填；支持 co-author 与 issue 引用；实时显示主题长度与规则校验结果。</td><td>主题为空禁止提交；超过配置长度（默认 72 字符）给警告不阻断；模板来自仓库 <span class="code">.gitmessage</span> 或全局设置；粘贴多行自动拆分主题/正文并可撤销。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>COMMIT-05</b></td><td>提交前校验与 hook</td><td>提交前执行 pre-commit / commit-msg / pre-commit-msg 等 hook，输出实时展示在弹层内；失败时阻止提交。</td><td>hook 失败后暂存区与提交信息必须完整保留，用户可直接重试；hook 输出保留完整原始日志并可复制；hook 超时可配（默认 5 分钟）并可终止；非交互式 hook 需要输入时明确提示在终端执行。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>COMMIT-06</b></td><td>amend 修改上一次提交</td><td>勾选“修改上一次提交”后，提交将替换 HEAD：可改信息、可加入新暂存内容。</td><td>仅 HEAD 可 amend；已推送提示“需要强推”并给出影响范围；作者与提交者时间默认保持原值，可显式重置；amend 失败不改变原提交。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>COMMIT-07</b></td><td>提交签名</td><td>支持 GPG 与 SSH 签名；展示签名状态与验证结果；密钥缺失时给出配置指引。</td><td>签名失败不得产生提交；密钥口令弹窗只出现一次并支持会话缓存；未配置签名时默认关闭且不打扰。</td><td><span class="p1">P1</span></td></tr>
+        <tr><td><b>COMMIT-08</b></td><td>空提交与误提交保护</td><td>默认禁止空提交；显式勾选“允许空提交”后才放行；提交前若检测到未暂存变更，提示“仅提交已暂存内容”。</td><td>存在未解决的冲突文件时禁止提交并定位到冲突视图；检测到 <span class="code">.git/MERGE_HEAD</span> 等状态时提示当前处于合并/变基中。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>COMMIT-09</b></td><td>提交后反馈与撤销</td><td>提交成功后刷新网格、定位到新提交、状态栏提示；操作历史记录等效命令与结果。</td><td>提供“撤销这次提交（保留改动）”动作，等价 <span class="code">reset --soft HEAD~1</span>；撤销已推送提交需二次确认。</td><td><span class="p0">P0</span></td></tr>
+      </table>
+
+      <h3 id="s74">7.4 M4 分支、合并与变基</h3>
+      <p>目标：让分支操作“看得见后果”。任何会移动 HEAD、改写历史或删除分支的动作，都必须先告诉用户会发生什么，事后能回去。</p>
+      <table>
+        <tr><th style="width:104px">ID</th><th style="width:132px">需求</th><th>触发与系统行为</th><th>规则与异常</th><th style="width:56px">优先级</th></tr>
+        <tr><td><b>BRANCH-01</b></td><td>分支与引用视图</td><td>左侧树展示本地分支、远程分支、标签、Stash、Worktree；每项显示最后提交时间与 ahead/behind。</td><td>上游分支已删除时标注“已失效”并提供清理；ref 名过长中间省略且悬停显示全名；过滤框支持模糊匹配；右键菜单按“读 / 写 / 危险”分组。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>BRANCH-02</b></td><td>创建与切换分支</td><td>从当前 HEAD、指定提交或远程分支创建；可选是否自动设置 upstream、是否切换过去。</td><td>名称校验按 <span class="code">git check-ref-format</span> 规则实时提示；工作区有未提交改动时给出三选一（携带 / stash 后切换 / 取消），默认不丢失改动；切换后刷新子模块状态。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>BRANCH-03</b></td><td>删除与重命名分支</td><td>删除本地/远程分支；重命名本地分支并可选同步上游。</td><td>未合并分支必须二次确认并展示未合并提交列表；当前分支不可删除；删除远程分支需显式勾选“同时删除远端”；重命名后提示协作者需重新拉取。</td><td><span class="p1">P1</span></td></tr>
+        <tr><td><b>BRANCH-04</b></td><td>合并分支</td><td>选择目标分支 → 选择策略（ff-only / no-ff / squash）→ 预演冲突文件列表 → 执行合并。</td><td>预演只读计算，不改变工作区；冲突则停留在合并状态进入 M6，不得自动中止；合并提交信息可编辑；成功后提示可删除已合并分支。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>BRANCH-05</b></td><td>变基（基础）</td><td>把当前分支变基到目标分支或提交；逐提交重放，冲突时暂停。</td><td>开始前自动创建备份 ref 并检查工作区是否干净；已推送分支给出强推警告；冲突时提供 continue / skip / abort；中止后完整恢复到变基前状态。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>BRANCH-06</b></td><td>交互式变基</td><td>选择基点 → 展示 todo 列表（pick / reword / edit / squash / fixup / drop / exec）→ 支持拖拽排序 → 执行并逐步展示进度。</td><td>执行前展示“将改写 N 个提交、影响 M 个分支”的摘要；squash/fixup 必须能编辑合并后的提交信息；执行中可 abort；已推送分支默认二次确认并自动备份。</td><td><span class="p1">P1</span></td></tr>
+        <tr><td><b>BRANCH-07</b></td><td>Cherry-pick / Revert</td><td>选择一个或多个提交（支持区间）应用到当前分支，或反向生成撤销提交。</td><td>合并提交需指定主线父（<span class="code">-m</span>）；冲突进入 M6 并可 continue/abort；revert 生成新提交而非改写历史；批量操作先展示将处理的提交数。</td><td><span class="p1">P1</span></td></tr>
+        <tr><td><b>BRANCH-08</b></td><td>Reset（soft / mixed / hard）</td><td>把当前分支重置到指定提交，按模式决定工作区与暂存区是否保留。</td><td>hard 必须二次确认、展示将丢失的文件与提交、强制创建备份 ref；已推送提交额外警告；执行后在操作历史提供“回到重置前”。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>BRANCH-09</b></td><td>标签管理</td><td>创建轻量/附注/签名标签，推送到远端或删除，检出标签。</td><td>检出标签进入 detached HEAD 并明确提示“提交不会归属任何分支”；附注标签必须填写说明；批量推送标签前展示清单。</td><td><span class="p1">P1</span></td></tr>
+        <tr><td><b>BRANCH-10</b></td><td>Bisect 向导</td><td>图形化标记 good/bad 提交，自动二分并展示剩余范围与预计步数。</td><td>结束时提示清理 bisect 状态；支持自动执行测试脚本并采集退出码；中途退出可恢复或重置。</td><td><span class="p2">P2</span></td></tr>
+      </table>
+
+      <h3 id="s75">7.5 M5 远程、网络与认证</h3>
+      <p>目标：把“推不上去”的原因说清楚，并把“强推”变成一件有护栏的事。</p>
+      <table>
+        <tr><th style="width:104px">ID</th><th style="width:132px">需求</th><th>触发与系统行为</th><th>规则与异常</th><th style="width:56px">优先级</th></tr>
+        <tr><td><b>REMOTE-01</b></td><td>远程仓库管理</td><td>新增、编辑、重命名、删除 remote；fetch 与 push 使用不同 URL 时可分别配置。</td><td>URL 保存前做格式校验但允许自定义协议；删除 remote 不删除本地分支与追踪关系，需提示影响；重命名 remote 时同步更新所有追踪分支。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>REMOTE-02</b></td><td>Fetch</td><td>单个或全部 remote 拉取；可选 prune、是否拉取标签、是否只拉指定分支。</td><td>进度分阶段展示并可取消；prune 前展示将被删除的远程追踪分支清单；fetch 失败不影响本地引用一致性。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>REMOTE-03</b></td><td>Pull 策略</td><td>按仓库/全局配置选择 merge、rebase 或 ff-only；脏工作区时提供 stash-then-pull 选项。</td><td>策略在首次 pull 前显式确认，不静默套用默认；ff-only 不满足时明确提示“需要 rebase 或 merge”，不自动降级；autostash 恢复冲突时给出处理指引。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>REMOTE-04</b></td><td>Push 与安全护栏</td><td>推送当前分支或指定分支；推送前展示“将推送 N 个提交、涉及 M 个文件”；非快进时提供 force-with-lease 选项。</td><td>禁止裸 <span class="code">--force</span>（仅专家模式且需二次确认）；force-with-lease 失败时展示远端新提交并禁止静默重试；推送标签需单独确认；推送成功后可一键创建 PR 链接（托管平台已配置时）。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>REMOTE-05</b></td><td>认证与凭据</td><td>HTTPS 走系统凭据管理器（GCM）；支持用户名/口令与个人访问令牌；凭据失效时引导更新。</td><td>凭据只存系统凭据库，不写配置文件、不落日志；失败按“认证 / 权限 / 网络 / 证书”分类提示；同一凭据失败 3 次后停止重试，避免企业环境被锁账号。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>REMOTE-06</b></td><td>SSH、代理与证书</td><td>支持 OpenSSH 与 PuTTY（Pageant）；支持 HTTP/HTTPS 代理与自签名证书例外；覆盖 WSL 路径仓库的密钥会话复用。</td><td>密钥口令会话内缓存（可配时长），避免每次操作弹窗；自签名证书例外必须逐主机确认；代理配置与系统代理冲突时以显式配置优先并提示。</td><td><span class="p1">P1</span></td></tr>
+        <tr><td><b>REMOTE-07</b></td><td>网络异常与恢复</td><td>超时、断线、部分传输失败时给出可操作建议（重试 / 切换协议 / 检查代理），并允许后台重试。</td><td>任何失败不得留下锁文件或半完成引用；重试幂等；连续失败提供“导出诊断包”；离线状态明确标注，不假装成功。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>REMOTE-08</b></td><td>Git LFS</td><td>检测仓库中的 LFS 指针与 <span class="code">.gitattributes</span>；未安装 LFS 时提示并给安装指引；clone/fetch/pull/push 自动携带 LFS 数据。</td><td>LFS 未安装时明确说明“文件内容不完整”，不显示损坏二进制；LFS 上传失败不阻塞普通对象推送但需明确告警与重试入口；支持查看 LFS 文件列表与体积。</td><td><span class="p1">P1</span></td></tr>
+      </table>
+
+      <h3 id="s76">7.6 M6 冲突解决</h3>
+      <p>目标：把 Git 里最让人害怕的一步，做成一个有明确进度、明确出口的流程。冲突不是错误，是一次需要工具支持的编辑任务。</p>
+      <table>
+        <tr><th style="width:104px">ID</th><th style="width:132px">需求</th><th>触发与系统行为</th><th>规则与异常</th><th style="width:56px">优先级</th></tr>
+        <tr><td><b>CONFLICT-01</b></td><td>冲突总览</td><td>进入冲突状态后，顶部固定显示“正在合并 / 变基 / cherry-pick / revert”，列出冲突文件、类型（内容 / 删除 / 重命名 / 二进制 / 子模块）与已解决进度。</td><td>状态来源以仓库实际状态文件为准；切换分支或关闭应用后重开，必须恢复同一冲突状态；冲突文件按目录聚合，支持批量选择。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>CONFLICT-02</b></td><td>三方合并编辑器</td><td>三栏（我方 / 对方 / 基线）+ 结果栏；逐块接受我方/对方/两者，支持手动编辑与语法高亮；保存即标记已解决（可配置为需手动标记）。</td><td>撤销（Ctrl+Z）必须覆盖接受块与手动编辑；保存失败（文件被占用）不得标记解决；二进制冲突只提供“选我方 / 选对方 / 保持删除”并提示需外部工具。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>CONFLICT-03</b></td><td>批量解决策略</td><td>按文件或按目录选择“全部取我方 / 全部取对方”；批量标记已解决。</td><td>批量策略必须二次确认并列出影响文件；不允许在未查看差异时静默批量解决（可配置例外）；执行后可撤销。</td><td><span class="p1">P1</span></td></tr>
+        <tr><td><b>CONFLICT-04</b></td><td>rerere 辅助</td><td>检测仓库是否启用 rerere；展示曾记录过的解决方案并支持一键复用；解决后自动记录。</td><td>复用前展示“本次冲突与历史记录是否一致”的判断依据；rerere 记录可清除；不得替代人工确认解决结果。</td><td><span class="p1">P1</span></td></tr>
+        <tr><td><b>CONFLICT-05</b></td><td>继续与中止</td><td>提供与当前状态匹配的 continue / skip / abort；执行前校验是否仍有未解决文件。</td><td>有未解决文件时 continue 禁用并说明原因；abort 必须恢复到操作前状态且保留备份；执行 skip 时提示会丢弃哪些提交。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>CONFLICT-06</b></td><td>完成校验</td><td>冲突全部标记解决后，检查文件内是否残留冲突标记、是否有空文件、是否仍有 MERGE_HEAD 等状态。</td><td>残留标记默认阻止继续并定位到行号；校验规则可扩展（正则列表）；校验通过后仍需执行 hook 才提交。</td><td><span class="p0">P0</span></td></tr>
+      </table>
+
+      <h3 id="s77">7.7 M7 历史改写与恢复</h3>
+      <p>目标：改写历史是高级操作，但“改写后能回去”必须是默认能力。本模块的 P0 部分不是编辑器，而是护栏。</p>
+      <table>
+        <tr><th style="width:104px">ID</th><th style="width:132px">需求</th><th>触发与系统行为</th><th>规则与异常</th><th style="width:56px">优先级</th></tr>
+        <tr><td><b>HISTEDIT-01</b></td><td>改写历史提交</td><td>对选中的提交执行 reword / squash / drop / edit；对连续区间执行压缩或删除。</td><td>统一走交互式 rebase 内核，不另造一套逻辑；跨合并提交改写需显式确认；改写后更新所有指向被改写提交的本地分支引用并提示。</td><td><span class="p1">P1</span></td></tr>
+        <tr><td><b>HISTEDIT-02</b></td><td>Autosquash</td><td>识别 <span class="code">fixup!</span> / <span class="code">squash!</span> 提交并在交互式变基中自动排列。</td><td>预览中标注“自动生成”的 todo 行；自动排列结果可手工调整；无匹配目标时提示而不是静默跳过。</td><td><span class="p1">P1</span></td></tr>
+        <tr><td><b>HISTEDIT-03</b></td><td>改写保护与备份</td><td>任何 rebase / reset --hard / amend 已推送提交 / 删除分支前，自动创建 <span class="code">refs/desk/backup/&lt;操作&gt;-&lt;时间戳&gt;</span>。</td><td>备份失败则阻止操作（宁可不让做，也不能无备份地做）；备份 ref 不出现在普通分支列表中，可在“恢复中心”查看；保留策略默认 30 天，可配。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>HISTEDIT-04</b></td><td>一键撤销与恢复中心</td><td>操作历史记录每次写操作的等效命令、结果与前后 HEAD；提供“回到操作前”与“恢复某次备份”。</td><td>撤销本身也记录为一次操作，可再次撤销；恢复前展示将移动哪些分支、是否覆盖未推送提交；跨仓库不互通；恢复动作要求工作区干净或自动 stash。</td><td><span class="p0">P0</span></td></tr>
+      </table>
+
+      <h3 id="s78">7.8 M8 补丁、暂存、工作树与子模块</h3>
+      <p>目标：覆盖“不进主分支也要保存工作”的所有现实手段，让用户不必在命令行里记 <span class="code">stash</span> / <span class="code">worktree</span> / <span class="code">submodule</span> 的参数。</p>
+      <table>
+        <tr><th style="width:104px">ID</th><th style="width:132px">需求</th><th>触发与系统行为</th><th>规则与异常</th><th style="width:56px">优先级</th></tr>
+        <tr><td><b>WORK-01</b></td><td>补丁创建与应用</td><td>把单提交、提交区间或工作区差异导出为补丁文件；支持应用本地补丁或粘贴补丁内容。</td><td>应用前做 <span class="code">--check</span> 预检并展示冲突文件；支持 3-way 应用；补丁编码与换行不做隐式转换；失败不留半应用状态。</td><td><span class="p1">P1</span></td></tr>
+        <tr><td><b>WORK-02</b></td><td>Stash 基础</td><td>暂存当前改动（可填说明）、列出 stash 并预览差异、apply / pop / drop。</td><td>apply 冲突时保留 stash 不删除；pop 成功后删除，失败则保留并提示；stash 列表按分支过滤可选；空 stash 禁止创建。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>WORK-03</b></td><td>Stash 进阶</td><td>支持包含未跟踪文件、指定文件、部分改动入 stash；支持从 stash 恢复单个文件。</td><td>包含未跟踪文件的 stash 恢复时需处理同名文件冲突；drop 前展示该 stash 涉及文件；stash 不是备份，界面需明示“仍建议提交或备份”。</td><td><span class="p1">P1</span></td></tr>
+        <tr><td><b>WORK-04</b></td><td>Worktree 管理</td><td>列出所有 worktree（路径、分支、状态）；新增（新分支/已有分支/detached）；删除；在新窗口打开。</td><td>同一分支不可在两个 worktree 同时检出；删除脏 worktree 必须阻止并提示；路径失效的 worktree 提供 prune 入口。</td><td><span class="p1">P1</span></td></tr>
+        <tr><td><b>WORK-05</b></td><td>子模块管理</td><td>展示子模块列表与状态（未初始化 / 已同步 / 有本地修改 / 提交不一致）；init、update（可选递归）、sync、add、remove。</td><td>递归操作展示每个子模块的进度与失败项；remove 前提示将删除工作区文件；子模块内的提交需在子模块仓库上下文中完成，主仓库只显示指针变化。</td><td><span class="p1">P1</span></td></tr>
+        <tr><td><b>WORK-06</b></td><td>忽略规则管理</td><td>编辑 <span class="code">.gitignore</span>、<span class="code">.git/info/exclude</span>、全局 excludes；支持按文件快速生成规则。</td><td>语法即时校验并标出无效行；对已跟踪文件添加忽略时提示“需先取消跟踪”；修改后立即刷新状态。</td><td><span class="p1">P1</span></td></tr>
+        <tr><td><b>WORK-07</b></td><td>大文件与体积分析</td><td>扫描历史中的大对象，按体积排序展示路径、提交、是否在 LFS；给出清理建议。</td><td>只读扫描，绝不自动改写历史；清理建议指向 <span class="code">filter-repo</span> 等外部工具并明确风险；扫描可中断并保留部分结果。</td><td><span class="p1">P1</span></td></tr>
+      </table>
+
+      <h3 id="s79">7.9 M9 维护与修复</h3>
+      <table>
+        <tr><th style="width:104px">ID</th><th style="width:132px">需求</th><th>触发与系统行为</th><th>规则与异常</th><th style="width:56px">优先级</th></tr>
+        <tr><td><b>MAINT-01</b></td><td>日志与诊断包</td><td>本地分级日志（错误 / 警告 / 信息 / 调试）；一键导出诊断包：版本、Git 版本与路径、仓库状态摘要、最近操作、脱敏后的日志。</td><td>导出前展示将包含哪些内容并允许勾选；默认脱敏用户名、远程 URL 中的凭据、绝对路径中的用户目录；日志按大小轮转（默认 20 MB × 5）。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>MAINT-02</b></td><td>压缩与垃圾回收</td><td>执行 <span class="code">git gc</span> / 重新打包，展示对象数与体积变化。</td><td>后台执行并可取消；执行期间禁止并发写操作；失败不影响仓库可用性并给出原因。</td><td><span class="p1">P1</span></td></tr>
+        <tr><td><b>MAINT-03</b></td><td>完整性检查与对象恢复</td><td>执行 <span class="code">fsck</span> 只读报告；对悬挂/丢失对象提供查看与恢复为分支或标签的入口。</td><td>不自动删除任何对象；恢复动作生成新 ref 并记录；报告可导出与复制。</td><td><span class="p1">P1</span></td></tr>
+        <tr><td><b>MAINT-04</b></td><td>修正作者信息</td><td>修改当前仓库 user.name / user.email；对历史提交通过 mailmap 修正显示；提供批量改写向导（高风险）。</td><td>mailmap 只改显示不改历史，必须明确说明；批量改写属于历史重写，走 HISTEDIT-03 的备份与确认流程。</td><td><span class="p1">P1</span></td></tr>
+        <tr><td><b>MAINT-05</b></td><td>仓库健康面板</td><td>汇总展示体积、对象数、松散对象、最大文件、悬挂提交、LFS 占用、子模块状态，并给出一键优化入口。</td><td>所有建议标注“只读 / 可逆 / 不可逆”；不可逆操作默认折叠；健康分数不制造精确感，只给分级。</td><td><span class="p2">P2</span></td></tr>
+      </table>
+
+      <h3 id="s710">7.10 M10 设置与个性化</h3>
+      <p>目标：功能越多，设置越要能“搜得到、看得懂、改得回”。上游设置项长期被要求重排（#1707），本模块把设置当产品界面设计，而不是配置堆栈。</p>
+      <table>
+        <tr><th style="width:104px">ID</th><th style="width:132px">需求</th><th>触发与系统行为</th><th>规则与异常</th><th style="width:56px">优先级</th></tr>
+        <tr><td><b>SET-01</b></td><td>Git 路径与版本</td><td>自动探测系统 Git 与内置 Git；展示版本、架构、路径；低于最低版本时阻止启动核心功能并给出安装指引。</td><td>支持手动指定路径并校验可执行性；多版本共存时显示实际生效版本；不允许指向非 git 可执行文件。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>SET-02</b></td><td>设置搜索与分组</td><td>设置首页按“常用 / 仓库 / 外观 / 网络 / 集成 / 高级”分组；顶部搜索框支持按名称与说明检索，命中项高亮。</td><td>搜索无结果时提示可搜索的关键词；最近修改的 5 项置顶；高级项默认折叠但可搜索到。</td><td><span class="p1">P1</span></td></tr>
+        <tr><td><b>SET-03</b></td><td>Git 配置编辑</td><td>分系统 / 全局 / 仓库三级；常用项表单化（user、core、credential、alias、pull 策略）；提供原始文本模式与保存前语法校验。</td><td>同一键在多层冲突时展示生效值与来源层；保存前展示等效 <span class="code">git config</span> 命令；非法值就地报错，不写入。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>SET-04</b></td><td>外观与高 DPI</td><td>深色 / 浅色 / 跟随系统；主题包；字体与字号；差异配色方案；125%–200% 缩放适配。</td><td>高 DPI 下图标与网格不错位；主题切换不丢失当前选择与滚动位置；自定义配色需通过对比度检查（低对比度给警告）。</td><td><span class="p1">P1</span></td></tr>
+        <tr><td><b>SET-05</b></td><td>界面语言</td><td>内置简体中文与英文，支持语言包扩展与即时切换（重启后可完全生效）。</td><td>缺失翻译键回退英文并记录；不翻译 Git 原始输出但可附中文解释；日期与数字格式跟随系统区域。</td><td><span class="p1">P1</span></td></tr>
+        <tr><td><b>SET-06</b></td><td>快捷键</td><td>查看全部命令与默认键位；支持自定义、冲突检测、恢复默认、导出键位表。</td><td>系统级组合键（如 Ctrl+Alt+Del 相关）禁止绑定；冲突时阻止保存并指出冲突项；按上下文（主窗口 / 差异视图 / 合并编辑器）分组。</td><td><span class="p1">P1</span></td></tr>
+        <tr><td><b>SET-07</b></td><td>自定义命令与外部工具</td><td>定义在仓库上下文执行的脚本/命令，支持参数占位（仓库路径、分支、选中提交），输出在控制台面板展示。</td><td>首次执行前展示完整命令并要求确认；命令以参数数组形式传递，不经 shell 拼接；超时与退出码明确展示；可设为工具栏按钮。</td><td><span class="p1">P1</span></td></tr>
+        <tr><td><b>SET-08</b></td><td>确认策略与操作日志</td><td>按风险等级配置确认行为（每次确认 / 仅危险操作 / 从不）；“从不”需二次开启并持续显示风险标识；操作日志可查看、筛选、导出。</td><td>即使用户关闭确认，备份 ref 仍然强制生成；确认弹窗默认焦点在“取消”；日志不记录凭据与文件内容。</td><td><span class="p0">P0</span></td></tr>
+      </table>
+
+      <h3 id="s711">7.11 M11 系统与平台集成</h3>
+      <table>
+        <tr><th style="width:104px">ID</th><th style="width:132px">需求</th><th>触发与系统行为</th><th>规则与异常</th><th style="width:56px">优先级</th></tr>
+        <tr><td><b>INTEG-01</b></td><td>Explorer 集成</td><td>右键菜单提供打开仓库、查看文件历史、Blame、提交、拉取推送等可配置项；兼容 Win10 与 Win11 一级/二级菜单。</td><td>菜单加载耗时 &lt; 300 ms，超时则降级为单入口；注册与注销不残留注册表项；卸载时完整清理；非仓库目录只显示“在此初始化/克隆”。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>INTEG-02</b></td><td>命令行入口</td><td>提供 <span class="code">desk open &lt;path&gt;</span>、<span class="code">desk log</span>、<span class="code">desk --version</span> 等命令；支持脚本调用并返回明确退出码。</td><td>已开实例时复用窗口而非重复启动；无 GUI 场景返回文本；错误输出到 stderr 且退出码非 0；不修改用户 PATH 之外的环境。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>INTEG-03</b></td><td>IDE 扩展</td><td>Visual Studio 2022+ 与 VS Code 扩展：打开当前解决方案/工作区对应仓库、查看文件历史与 Blame。</td><td>扩展安装失败不影响主程序；以“打开”为主，不在 IDE 内重复实现完整客户端；版本不匹配时提示升级而非报错退出。</td><td><span class="p1">P1</span></td></tr>
+        <tr><td><b>INTEG-04</b></td><td>托管平台集成</td><td>GitHub、GitLab、Gitee、Bitbucket：登录授权、克隆私有库、提交与 PR/MR 跳转、创建 PR 入口；支持自建实例域名（含 GitHub Enterprise）。</td><td>令牌只存凭据库；未登录时功能入口可见但点击引导登录；跳转使用系统浏览器；平台不可达时不影响本地功能。</td><td><span class="p1">P1</span></td></tr>
+        <tr><td><b>INTEG-05</b></td><td>深链接与协议处理</td><td>支持 <span class="code">desk://open?repo=...&amp;commit=...</span> 从浏览器或 IM 直接定位到提交。</td><td>未知协议参数忽略并提示；路径不存在时引导重新定位；不自动执行任何写操作。</td><td><span class="p2">P2</span></td></tr>
+      </table>
+
+      <h3 id="s712">7.12 M12 插件体系</h3>
+      <p>目标：保留上游“可扩展”的优点，但把插件从“能装就行”升级为“可控、可隔离、可审计”。</p>
+      <table>
+        <tr><th style="width:104px">ID</th><th style="width:132px">需求</th><th>触发与系统行为</th><th>规则与异常</th><th style="width:56px">优先级</th></tr>
+        <tr><td><b>PLUGIN-01</b></td><td>插件宿主与 API</td><td>定义插件清单（id、版本、作者、入口、依赖、所需权限）；提供仓库读取、UI 扩展点、后台任务、设置存储四类 API。</td><td>API 版本不兼容时拒绝加载并说明；插件启用/禁用立即生效；插件设置跟随主程序导入导出。</td><td><span class="p1">P1</span></td></tr>
+        <tr><td><b>PLUGIN-02</b></td><td>隔离、权限与降级</td><td>插件异常被捕获并禁用该插件，主程序继续运行；高风险权限（执行命令、网络、写仓库）在安装时声明。</td><td>未声明权限的调用直接拒绝并记录；插件崩溃后提示“已禁用，可查看日志”；核心功能不得依赖任何插件。</td><td><span class="p1">P1</span></td></tr>
+        <tr><td><b>PLUGIN-03</b></td><td>内置插件集</td><td>随主程序提供：GitFlow、Statistics、Release Notes、Gource、Gerrit、Jira、Build server、Proxy switcher、Periodic fetch、Auto compile。</td><td>默认仅启用 GitFlow 与 Statistics 的入口；其余按需启用；内置插件同样遵守权限声明；不影响启动时间（延迟加载）。</td><td><span class="p1">P1</span></td></tr>
+        <tr><td><b>PLUGIN-04</b></td><td>插件分发与签名</td><td>插件包签名校验、更新检查、卸载与回滚。</td><td>未签名插件需显式允许并持续警示；更新前保留旧版本以便回滚；分发服务不可用不影响已安装插件。</td><td><span class="p2">P2</span></td></tr>
+      </table>
+
+      <h3 id="s713">7.13 M13 企业增强</h3>
+      <p>目标：把“团队规范”从评审意见变成提交前就能被看见的约束，同时不夺走开发者的最终决定权。</p>
+      <table>
+        <tr><th style="width:104px">ID</th><th style="width:132px">需求</th><th>触发与系统行为</th><th>规则与异常</th><th style="width:56px">优先级</th></tr>
+        <tr><td><b>ENT-01</b></td><td>团队策略包</td><td>支持分支命名规则、提交信息格式（正则/模板）、保护分支禁止直推、必须签名；在提交与推送前本地预检。</td><td>策略来自仓库内配置文件，可纳入版本管理；命中后阻断并说明具体规则；允许“带理由绕过”并记录；策略缺失或损坏时降级为不校验并告警，不阻塞工作。</td><td><span class="p2">P2</span></td></tr>
+        <tr><td><b>ENT-02</b></td><td>审计与留痕</td><td>对 reset --hard、force push、历史改写、删除分支、批量操作记录本地审计日志（时间、仓库、操作、前后引用、操作者）。</td><td>日志可导出 CSV/JSON 供审计；不记录文件内容；用户可关闭本地记录但组织策略可强制；日志完整性可校验。</td><td><span class="p2">P2</span></td></tr>
+        <tr><td><b>ENT-03</b></td><td>批量多仓操作</td><td>对收藏/分组内多个仓库批量 fetch、pull、状态检查；结果以清单呈现成功/失败/需人工处理。</td><td>并发上限可配；单仓失败不影响其他仓库；任何写操作批量化前必须逐仓展示将执行的命令；禁止批量 reset 类破坏性操作。</td><td><span class="p2">P2</span></td></tr>
+        <tr><td><b>ENT-04</b></td><td>团队配置分发</td><td>从指定 URL 或共享目录读取团队配置（策略、模板、默认设置），支持版本与校验和。</td><td>配置来源必须显式授权；签名校验失败拒绝应用；本地用户设置优先级高于团队默认值（策略除外）。</td><td><span class="p2">P2</span></td></tr>
+      </table>
+
+      <h3 id="s714">7.14 M14 缺陷修复与体验优化（来自真实 Issue）</h3>
+      <p>目标：把上游已被用户反复报告、但长期未修的问题，变成本产品必须通过的验收项。本模块不新增功能域，只处理“功能已有但用起来仍然痛”的部分；每个修复项都在第 17 章对应到具体 issue 与用户场景。</p>
+      <table>
+        <tr><th style="width:104px">ID</th><th style="width:132px">修复项</th><th>触发与系统行为</th><th>规则与异常</th><th style="width:56px">优先级</th></tr>
+        <tr><td><b>FIX-01</b></td><td>任务完成不抢焦点</td><td>任何后台任务（fetch/pull/push/clone/索引）完成时，若主窗口不在前台：只更新状态栏、任务栏进度与托盘角标，不调用前台激活。只有需要用户输入（凭据、冲突、确认）时才允许把窗口带到前台，并聚焦到具体控件。</td><td>用户可选择完成提醒方式（角标 / 声音 / 不提醒），默认角标；远程桌面与多显示器下不得把窗口移出屏幕；系统级弹窗（UAC、通知中心）导致的置顶需记录但不重复激活；同一任务批量完成时合并为一条提示。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>FIX-02</b></td><td>界面冻结看门狗</td><td>UI 线程连续阻塞超过 1 秒即采样一次堆栈与最近执行的 git 命令；超过 5 秒自动生成诊断文件，并在界面提供“复制诊断包”。所有 git 调用必须可取消、带超时，且不在 UI 线程执行。</td><td>采样必须是低开销、独立线程，不得加重卡顿；连续 3 次冻结自动进入安全模式（禁用第三方插件、只读启动）并说明原因；诊断文件默认脱敏路径与 URL 凭据；用户可关闭采样但不能关闭超时与取消。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>FIX-03</b></td><td>刷新与重绘崩溃防护</td><td>版本图刷新、状态轮询、切换仓库、主题切换等高频路径，异常隔离在视图级：捕获后恢复到最后一致快照，写崩溃报告（最近操作、仓库、视图状态），并允许“安全启动”。</td><td>同一错误连续 3 次自动把该仓库降级为只读并提示；单个仓库损坏不得导致其他仓库或首页不可用；崩溃报告不含文件内容；重启后提供“恢复上次会话 / 安全启动”两个明确选项。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>FIX-04</b></td><td>设置即时生效与回滚</td><td>主题、字体、差异配色、快捷键的修改即时预览；“取消”恢复修改前的值；确实需要重启的项明确标注，并提供“保存并在下次启动生效”。</td><td>导入配置文件前展示将改变的项目与冲突项；即时预览失败时回滚到上一个可用值并说明；不允许出现“改了但界面没变、也不知道为什么”的状态。</td><td><span class="p1">P1</span></td></tr>
+        <tr><td><b>FIX-05</b></td><td>多 DPI 与本地化布局回归</td><td>在 100% / 125% / 150% / 200% 缩放与中英文最长文案下，对主窗口、设置页、提交对话框、合并编辑器建立截图基线；布局不得截断、重叠或出现非预期横向滚动。</td><td>基线随版本更新并纳入回归；新增控件必须同时验证四种缩放；发现错位时以“先修复基线、再允许发布”为门槛，不以“用户可用就行”结案。</td><td><span class="p1">P1</span></td></tr>
+        <tr><td><b>FIX-06</b></td><td>Issue 回归用例集</td><td>第 17 章 A 级 issue 每条至少一条自动化或手工回归用例；版本发布前全量执行并留存结果。</td><td>新增 issue 必须先登记台账、再修复、再补用例，禁止只写“参考 #xxxx”就结案；用例失败时阻断发布；B 级 issue 补证后才允许进入迭代。</td><td><span class="p1">P1</span></td></tr>
+      </table>
+      <p class="note"><b>为什么不把每个 issue 都新建一条需求</b>多数 issue 已被既有需求承接（如 #1707→SET-02、#5939→HIST-08、#2968→REMOTE-08、#6485→REPO-05）。重复建条目会让需求清单虚胖，也会让测试无法判断以哪条为准。本模块只对<b>现有需求没有覆盖、且必须验收</b>的行为建 FIX 条目；其余统一在第 17 章做映射与验收锚点。</p>
+    </section>
+
+    <section id="s715">
+      <h3 id="s715h">7.15 M15 跨平台底座（Windows / Linux / macOS）</h3>
+      <p class="lead">目标：让同一份产品代码在三平台产出可安装、可签名、可更新、可回滚的桌面应用。M15 不是功能域，而是交付底座；依据与平台差异矩阵见第 16 章。四条均为 P0——没有产物就没有“跨平台”这件事。</p>
+      <table>
+        <tr><th style="width:78px">ID</th><th style="width:190px">需求</th><th>验收口径（行为 + 失败场景）</th><th style="width:240px">规则与异常</th><th style="width:52px">优先级</th></tr>
+        <tr><td><b>PLAT-01</b></td><td>三平台构建与发布产物</td><td>CI 在 Windows、macOS、Linux 各自构建并跑冒烟，产出 Windows 安装版 + 便携 zip、macOS dmg（arm64 / x64）、Linux AppImage / deb / rpm / tar.gz；产物内含版本号、提交哈希与构建时间。任一平台构建失败时阻断发布，不允许“先发能发的平台、其余以后补”。</td><td>不允许只靠交叉编译产出三平台包，必须在目标系统验证启动与核心流程；未签名产物只能进内测通道，并在关于页标注“未签名”。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>PLAT-02</b></td><td>平台适配层与降级</td><td>凭据存储、文件监视、Git 探测、路径与大小写、通知、菜单六类能力经统一契约访问；三平台各跑契约测试；业务层代码不出现平台分支。Secret Service 不可用时回退加密文件（0600）并提示；文件监视不可用时退化为 ≥2 秒轮询；Git 缺失时阻断仓库操作并给出该平台安装指引。</td><td>降级必须“可用且说明原因”，不允许静默失败；凭据读取失败不得回退明文；路径解析按真实大小写敏感度处理，不假设 Windows 规则。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>PLAT-03</b></td><td>签名、公证与自动更新</td><td>Windows 用 Authenticode（含时间戳）；macOS 用 Developer ID 签名并通过公证（hardened runtime）；Linux 提供 GPG 校验和。更新清单与安装包双重签名，支持差分包、失败回滚到上一版本、可关闭检查、离线可安装。</td><td>签名或公证失败一律禁止发版；更新包校验失败拒绝安装并提示手动下载；更新中断不得让应用处于“打不开”的状态；不提供未签名的自动更新通道。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>PLAT-04</b></td><td>文件管理器与命令行集成</td><td>Windows 提供 Explorer 右键入口；macOS 提供 Finder 服务 / Quick Action；Linux 提供 Nautilus 脚本或等价入口；同时提供 <span class="code">gitdesk</span> CLI 与 URL scheme。入口可在安装时选择、可单独卸载，卸载后不留残留注册项。</td><td>系统不支持或权限不足时隐藏入口并说明原因，不得报错弹窗；集成组件故障不得导致主程序无法启动；集成入口只做“打开仓库/查看历史”，不在右键菜单里执行危险写操作。</td><td><span class="p0">P0</span></td></tr>
+      </table>
+      <p class="note"><b>为什么 M15 全是 P0</b>跨平台是本期交付前提，不是增强项。打包、签名、更新任一缺失，用户就装不上或不敢装；平台适配层缺失，则三平台会各写一套分支，后续每次改动都要付三倍回归成本。移动端仍不在本期范围。</p>
+    </section>
+
+    <section id="s716">
+      <h3 id="s716h">7.16 M16 数据库工作台（全部 P0）</h3>
+      <p class="lead">目标：在一个窗口里完成“连库 → 写 SQL → 看结果 → 改数据 → 导结构/导数据”，覆盖 HexHub 公开支持的关系型、缓存、文档与分析型数据库。数据库是外部资源，产品不自建数据库服务。</p>
+      <table class="req">
+        <tr><th style="width:88px">ID</th><th style="width:112px">能力</th><th>行为与验收</th><th style="width:214px">规则与异常</th><th style="width:54px">优先</th></tr>
+        <tr><td><b>DB-01</b></td><td>多数据库连接</td><td>支持 MySQL / MariaDB / PostgreSQL / SQLite / SQL Server / Oracle / Redis / MongoDB / ClickHouse / DuckDB / StarRocks / 达梦 / 人大金仓 / OpenGauss / OceanBase；连接测试显示实际版本与驱动；15 类引擎在对应平台上均可建立至少一条连接并执行一条查询。</td><td>连接失败按“网络 / 认证 / SSL / 库不存在 / 驱动缺失”分类提示；不支持的引擎或版本必须明说，不静默降级；连接配置不含明文密码。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>DB-02</b></td><td>SSH 隧道与代理接入</td><td>数据库连接可复用 M17 的 SSH 会话作为隧道，支持跳板机、SOCKS5、HTTP/HTTPS 代理；隧道断开时明确提示并可一键重连，已打开的查询不返回错误结果。</td><td>隧道建立失败不自动改直连；代理凭据走统一凭据库；重连期间禁止提交写操作。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>DB-03</b></td><td>SQL 编辑器</td><td>语法高亮、表/字段补全、格式化、多语句执行、选中执行；10 万字符脚本输入不卡顿；执行结果与所选语句严格对应。</td><td>补全信息来自当前库元数据，元数据读取失败时退化为关键字补全；不自动改写用户 SQL（格式化需显式触发）。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>DB-04</b></td><td>流式查询与执行分析</td><td>大结果集流式加载，首屏 1000 行 ≤ 1 s；查询可取消；展示耗时、扫描行数、返回行数，支持 EXPLAIN；超时默认 30 s 可调。</td><td>取消后必须真正终止查询（按引擎能力），不能只停止渲染；超时不等于失败，保留已返回结果并标注“未完成”。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>DB-05</b></td><td>结果集编辑与导出</td><td>单元格可编辑并生成 UPDATE 预览；支持 CSV / XLSX / SQL 导出；NULL、二进制、时区、长文本正确往返；导出 100 万行不中断。</td><td>无主键表默认只读并说明原因；编辑需显式提交，关闭结果页时提示未提交改动；导出不包含连接密码。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>DB-06</b></td><td>表结构浏览与编辑</td><td>字段、类型、默认值、注释、索引、外键可视化；结构变更先生成 DDL 预览，确认后执行；支持新增/修改/删除字段与索引。</td><td>删除字段、改类型、删索引需二次确认并提示数据风险；执行失败回滚到变更前状态；不静默丢弃注释。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>DB-07</b></td><td>数据字典导出</td><td>单表或整库导出 Markdown / HTML / Excel，包含字段、类型、注释、索引、外键；导出内容与当前库结构一致。</td><td>无注释字段标注为空而不是猜测；大库导出分批读取，避免锁表。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>DB-08</b></td><td>数据导入</td><td>支持 SQL、CSV、XLSX 导入；字段映射可调整，编码可选；批量写入使用事务；失败行生成报告并可重试。</td><td>导入前展示目标表与预计影响行数；类型不匹配不猜测转换；失败不得留下半张表的数据。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>DB-09</b></td><td>实时性能面板</td><td>展示连接数、QPS、慢查询、缓存命中率等引擎可提供指标；5 s 刷新，可暂停；只读采集，不影响业务库。</td><td>引擎不提供的指标显示“不支持”，不编造数据；采集语句失败时降级为仅展示连接状态。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>DB-10</b></td><td>危险 SQL 防护</td><td>无 WHERE 的 UPDATE/DELETE、DROP/TRUNCATE、批量更新需二次确认；确认框展示 SQL、目标库表、预计影响行数；连接可设为“只读”。</td><td>只读连接在驱动层拒绝写语句，而不是只靠界面隐藏按钮；确认记录写入操作历史，可追溯。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>DB-11</b></td><td>查询历史与多结果集</td><td>历史可搜索、收藏、复制、重跑；多结果集以标签展示，可分别导出；历史按连接隔离。</td><td>历史不记录结果集全文，只存 SQL 与元信息；清除历史需二次确认。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>DB-12</b></td><td>凭据与连接隔离</td><td>所有数据库凭据进入统一凭据库；测试连接与失败日志不出现明文密码；导出连接配置默认脱敏，可选择包含密码但需显式确认。</td><td>凭据读取失败时要求重新输入，不回退明文文件；不同连接的同名库互不串数据。</td><td><span class="p0">P0</span></td></tr>
+      </table>
+    </section>
+
+    <section id="s717">
+      <h3 id="s717h">7.17 M17 SSH / 终端 / SFTP（全部 P0）</h3>
+      <p class="lead">目标：服务器连接、命令行操作、文件传输与隧道在一个工作台里完成，并复用同一套凭据与安全确认，避免再装一个 Xshell。</p>
+      <table class="req">
+        <tr><th style="width:88px">ID</th><th style="width:112px">能力</th><th>行为与验收</th><th style="width:214px">规则与异常</th><th style="width:54px">优先</th></tr>
+        <tr><td><b>SSH-01</b></td><td>连接管理</td><td>支持密码、私钥、ssh-agent、跳板机、SOCKS5/HTTP 代理；保存常用连接并可分组；首次连接展示 host key 指纹，变更时告警。</td><td>host key 变更默认拒绝连接，需用户显式信任；私钥不复制到应用目录，只记录路径；连接失败按网络/认证/密钥格式分类。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>SSH-02</b></td><td>多终端与命令广播</td><td>多标签与分屏终端；可将命令广播到选中的多个会话；广播前显示目标会话列表；每台主机回显独立。</td><td>广播包含危险命令时额外确认；广播失败逐台标注，不整体判成功；不允许默认全选广播。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>SSH-03</b></td><td>终端与状态监控</td><td>xterm 兼容的渲染、复制粘贴、搜索、字号调整；状态栏展示 CPU、内存、磁盘、网络（依赖远端命令）；输入延迟 &lt; 50 ms（同城网络）。</td><td>远端缺少采集命令时该指标显示“不可用”；断线时保留滚动缓冲并标注“已断开”，不伪装在线。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>SSH-04</b></td><td>SFTP 双栏浏览与传输</td><td>本地/远程双栏，展示权限、大小、修改时间；拖拽上传下载；目录可刷新与跳转；支持断点续传。</td><td>覆盖已存在文件需确认；传输失败保留临时文件并说明；远程路径穿越（../）被拒绝。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>SSH-05</b></td><td>远程文件直接编辑</td><td>双击远程文件下载到临时目录并用内置编辑器打开，保存时回传；回传前检测远端 mtime/大小是否变化，冲突则提示另存。</td><td>保存失败不覆盖远端原文件；二进制或超大文件（&gt; 10 MB）改为下载查看，不提供在线编辑。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>SSH-06</b></td><td>端口转发、X11 与代理</td><td>支持本地转发、远程转发、动态 SOCKS5、HTTP/HTTPS 代理；X11 转发在本地有 X server 时可用；转发规则可保存并随连接启动。</td><td>X11 在无 X server 的平台提示安装方式，不静默失败；端口被占用时给出占用进程提示；转发断开不自动重试无限次。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>SSH-07</b></td><td>lrzsz 传输</td><td>在终端内触发 sz/rz，检测远端是否安装；传输显示进度、可取消；完成后文件落在当前目录。</td><td>远端未安装时给出对应发行版安装命令，不自动执行安装；取消后清理半截文件。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>SSH-08</b></td><td>会话保持与断线重连</td><td>可配置 keepalive；断线后一键重连并恢复标签、工作目录提示；滚动缓冲保留但标注断线区间。</td><td>重连不自动重放断线期间的命令；连续失败按指数退避，最多 3 次后停止。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>SSH-09</b></td><td>危险命令确认与审计</td><td>识别 rm -rf、mkfs、dd、shutdown、chmod -R 等高风险命令，执行前展示命令与目标；历史命令本地记录、可搜索、可导出。</td><td>确认只对当前会话生效，不提供“永久不再提示”给危险命令；命令历史默认不上传，导出需用户触发。</td><td><span class="p0">P0</span></td></tr>
+      </table>
+    </section>
+
+    <section id="s718">
+      <h3 id="s718h">7.18 M18 Docker 管理（全部 P0）</h3>
+      <p class="lead">目标：把 HexHub 的容器面板能力补齐——本地与远程 Docker 的容器、镜像、卷、网络、Compose、日志、终端与指标，不要求用户再开 Portainer。</p>
+      <table class="req">
+        <tr><th style="width:88px">ID</th><th style="width:112px">能力</th><th>行为与验收</th><th style="width:214px">规则与异常</th><th style="width:54px">优先</th></tr>
+        <tr><td><b>DOCKER-01</b></td><td>Docker 连接</td><td>支持本地 socket、远程 SSH、TCP+TLS 三种接入；可保存多个端点并显示版本与权限；连接失败给出“未运行 / 无权限 / TLS 证书”分类。</td><td>Linux 无 docker 组权限时给出加组指引，不自动提权；远程 TLS 证书校验失败拒绝连接。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>DOCKER-02</b></td><td>容器列表与生命周期</td><td>列表展示状态、镜像、端口、创建时间；支持启动、停止、重启、删除、批量操作；删除前展示挂载卷与端口。</td><td>删除运行中的容器需二次确认；批量操作逐项显示结果；失败不回滚已成功的项，并列出失败原因。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>DOCKER-03</b></td><td>容器日志</td><td>实时 tail、关键字搜索、暂停/继续、下载；支持时间范围过滤；10 万行日志滚动不卡顿。</td><td>日志过大时分块加载并提示；下载不含 ANSI 控制符；容器不存在时给出明确提示。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>DOCKER-04</b></td><td>容器终端</td><td>一键进入容器 shell，自动探测 sh/bash；支持复制粘贴与窗口调整；退出后回到原标签。</td><td>容器无 shell 时提示改用日志或文件浏览，不反复重试；exec 失败保留错误输出。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>DOCKER-05</b></td><td>容器文件管理</td><td>浏览容器内文件、上传、下载、删除；显示权限与大小；支持从容器复制到本地或另一容器。</td><td>删除需确认；路径穿越被拒绝；容器停止时明确提示不可操作。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>DOCKER-06</b></td><td>镜像与仓库</td><td>本地镜像列表、pull、push、删除、导入/导出；支持自定义 registry 与凭据；显示镜像摘要与大小。</td><td>push 前显示目标仓库与标签，需确认；registry 凭据入统一凭据库；删除镜像前提示被哪些容器使用。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>DOCKER-07</b></td><td>卷、网络与 Compose</td><td>查看与删除卷/网络；Compose 项目列表与启停；显示项目包含的服务与端口。</td><td>删除卷需展示关联容器并二次确认；不直接编辑宿主机 compose 文件，除非用户显式打开。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>DOCKER-08</b></td><td>容器指标趋势</td><td>CPU、内存、网络、磁盘 IO 曲线；5 s 采样，保留 24 h；可对比多容器。</td><td>容器停止后停止采集并标注；采样失败降级为最近一次值并提示。</td><td><span class="p0">P0</span></td></tr>
+      </table>
+    </section>
+
+    <section id="s719">
+      <h3 id="s719h">7.19 M19 AI Agent 与 MCP（全部 P0）</h3>
+      <p class="lead">目标：复刻 HexHub 的三种 Agent（通用、终端增强、SQL）与 MCP 对外开放能力，但把“数据出境”和“自动执行破坏性操作”做成硬约束。默认 BYOK，不自建模型服务。</p>
+      <table class="req">
+        <tr><th style="width:88px">ID</th><th style="width:112px">能力</th><th>行为与验收</th><th style="width:214px">规则与异常</th><th style="width:54px">优先</th></tr>
+        <tr><td><b>AI-01</b></td><td>BYOK 与模型配置</td><td>支持 OpenAI 兼容端点、自定义 Base URL、模型名与密钥；支持本地模型（Ollama 等）；可保存多套配置并切换；连通性可测试。</td><td>API Key 存统一凭据库，不写入配置文件；不默认共享或上传密钥；端点不可达时明确报错，不静默换模型。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>AI-02</b></td><td>通用对话 Agent</td><td>可读取当前上下文（仓库、连接、容器、当前文件/查询），回答“这是什么、为什么失败、下一步怎么做”；回答中引用具体对象名与命令。</td><td>不自动执行任何操作；上下文超限时先摘要并告知；不得把未选择的文件内容发送出去。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>AI-03</b></td><td>终端增强 Agent</td><td>根据自然语言生成命令、解释终端输出、给出排错步骤；生成结果可一键填入终端，但执行前必须展示命令与风险等级并确认。</td><td>高危命令（rm -rf、mkfs、dd 等）默认只解释不提供一键执行；执行记录进入 SSH-09 审计。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>AI-04</b></td><td>SQL Agent</td><td>生成、解释、优化 SQL；可基于当前库结构补全表名字段；默认只读，写语句仅生成不执行。</td><td>执行写语句必须经过 DB-10 的确认与影响行数提示；AI 不持有独立数据库凭据。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>AI-05</b></td><td>MCP 能力开放</td><td>以 MCP Server 暴露本地仓库、SSH 会话、数据库、Docker 的能力；外部 AI 工具可按工具粒度授权；令牌可查看、撤销、轮换。</td><td>默认关闭；未授权工具不出现在列表；只读与写工具分开授权；撤销令牌立即生效。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>AI-06</b></td><td>数据边界与脱敏</td><td>每次请求前展示“将发送的内容”预览；可对密码、密钥、主机名、路径、表名启用脱敏；可按连接/仓库关闭 AI；关闭后不发起任何外部请求。</td><td>默认不发送完整文件与结果集；脱敏规则不可被模型覆盖；预览确认前不发送。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>AI-07</b></td><td>审计与可回滚</td><td>记录请求时间、模型、上下文摘要、建议动作与是否执行；AI 建议触发的写操作先创建备份（Git 备份 ref / DB 事务 / 容器配置快照），可一键回滚。</td><td>破坏性操作不允许 AI 自动执行；失败不重试破坏性命令；审计导出不含密钥与全文。</td><td><span class="p0">P0</span></td></tr>
+      </table>
+    </section>
+
+    <section id="s720">
+      <h3 id="s720h">7.20 M20 一体化工作台（全部 P0）</h3>
+      <p class="lead">目标：把仓库、数据库、服务器、容器四类资源放在同一套导航与标签体系里，解决“工具切来切去”的问题；这一层只做组织与状态，不替代各模块自己的能力。</p>
+      <table class="req">
+        <tr><th style="width:88px">ID</th><th style="width:112px">能力</th><th>行为与验收</th><th style="width:214px">规则与异常</th><th style="width:54px">优先</th></tr>
+        <tr><td><b>HUB-01</b></td><td>统一资源树</td><td>左侧资源树按“仓库 / 数据库 / 服务器 / 容器”分组，支持最近使用、收藏、搜索、折叠；双击打开对应工作区。</td><td>资源不可达时保留条目并标注状态；删除连接需确认；不同项目可独立分组。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>HUB-02</b></td><td>多标签与分屏</td><td>仓库、查询、终端、容器详情均以标签打开；支持拖拽分屏、标签恢复、会话状态保持；关闭有未保存改动时提示。</td><td>标签数量上限可配置；恢复会话不重放危险命令；崩溃后恢复只恢复布局与只读内容。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>HUB-03</b></td><td>全局搜索与命令面板</td><td>跨资源搜索仓库名、连接名、容器名、表名；命令面板可执行高频动作（打开仓库、新建连接、执行查询、进入容器）。</td><td>搜索结果标注来源与类型；命令面板不提供未授权动作；模糊匹配不改变排序稳定性。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>HUB-04</b></td><td>主题与布局</td><td>浅色、深色、跟随系统；面板宽度与分屏布局保存到本地；三平台视觉一致，快捷键按平台显示 ⌘/Ctrl。</td><td>切换主题不重建会话、不丢失未保存内容；布局文件损坏时回退默认布局并提示。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>HUB-05</b></td><td>状态与通知中心</td><td>长任务、连接断开、AI 完成、传输完成统一进入通知中心；可筛选与清除；完成通知不抢焦点，需输入才允许激活窗口。</td><td>通知不包含密码、密钥与结果集内容；同一任务批量完成合并为一条；系统通知被禁用时退化为应用内提示。</td><td><span class="p0">P0</span></td></tr>
+      </table>
+    </section>
+
+    <section id="s721">
+      <h3 id="s721h">7.21 M21 录屏与演示（P0 录制 / P1 编辑）</h3>
+      <p class="lead">目标：把“复现一个问题、演示一次改动、录一段操作”变成工作台内的一个动作，而不是再装一个录屏软件。参照 OpenScreen 的公开能力，但只把<strong>录制、音频、导出、上下文关联</strong>放进 P0；剪辑、缩放、光标美化、标注与离线字幕放 P1。理由见第 19.6 节：录制管线可以独立交付，编辑器是另一个产品级工程，同时进 P0 会让 97 条 P0 的交付风险再上一个量级。</p>
+      <table class="req">
+        <tr><th style="width:88px">ID</th><th style="width:112px">能力</th><th>行为与验收</th><th style="width:214px">规则与异常</th><th style="width:54px">优先</th></tr>
+        <tr><td><b>REC-01</b></td><td>录制范围</td><td>支持整个屏幕、指定窗口、自定义区域三种模式；多显示器分别列出并可选择；录制前 3 秒倒计时；窗口模式在窗口被遮挡或最小化时明确提示“仍在录制该窗口”。</td><td>窗口关闭或显示器拔出时停止并保留已录部分；HiDPI 与缩放 100%–200% 下输出不变形；不允许在用户不知情时录制。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>REC-02</b></td><td>音频采集</td><td>麦克风与系统音频可分别开关，显示实时电平；支持设备热插拔后继续录制；三平台能力差异在界面明示（macOS 系统音频需 13+、Linux 需 PipeWire、Windows 原生支持）。</td><td>系统音频不可用时降级为仅麦克风并提示，不静默丢失音轨；采样率不一致时统一重采样；无麦克风权限时不启动录制。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>REC-03</b></td><td>录制控制</td><td>开始 / 暂停 / 恢复 / 停止；全局快捷键可自定义；录制中托盘与主窗口均显示状态与已录时长；停止后 3 秒内生成可播放文件。</td><td>崩溃或断电后重新启动可恢复临时分片并提示“上次录制未正常结束”；恢复失败不删除分片；录制期间主界面操作不被阻塞。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>REC-04</b></td><td>权限与可见性</td><td>首次录制引导授予屏幕录制与辅助功能权限；录制中始终显示红点与边框；提供“暂停并遮蔽画面”入口；Wayland 下走系统门户选择源。</td><td>权限被拒绝时给出系统设置入口，不循环弹窗；不允许后台静默录制；用户取消授权则录制不开始。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>REC-05</b></td><td>编码与导出</td><td>默认导出 MP4（H.264 + AAC，faststart）；可选 GIF；可选分辨率与帧率；导出前显示预计体积与时长；文件名默认含仓库、分支与时间。</td><td>导出中断保留工程/分片并可重试；GIF 超过 30 秒提示体积风险；不使用强制水印；显卡编码不可用时回退软件编码并提示。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>REC-06</b></td><td>上下文关联</td><td>录制时记录当前仓库、分支、HEAD、工作区是否干净、关联的数据库连接/SSH 主机/容器（仅名称，不含凭据）；生成同名 sidecar 文件；可一键复制“录像 + 上下文”引用到提交说明、Issue 或 PR 描述。</td><td>不自动上传任何视频；sidecar 不含密码、令牌与完整连接串；仓库为公开远端时提示视频可能含敏感信息；上下文缺失时仍可单独导出视频。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>REC-07</b></td><td>时间线编辑</td><td>裁剪、分割、删除片段、分段变速；音频波形辅助对齐；时间线吸附；编辑不破坏原始素材，可随时还原。</td><td>关闭未保存工程时提示；素材被移动或删除时标明缺失片段，不静默替换。</td><td><span class="p1">P1</span></td></tr>
+        <tr><td><b>REC-08</b></td><td>视觉增强</td><td>自动/手动缩放（深度、时长、缓动、位置），自动跟随光标；光标放大、平滑与点击效果；背景（纯色/渐变/壁纸/自定义图）、圆角与阴影、运动模糊。</td><td>自动缩放只依据光标位置，不推断用户意图；手动关键帧可逐段关闭；预览与最终渲染一致。</td><td><span class="p1">P1</span></td></tr>
+        <tr><td><b>REC-09</b></td><td>标注与字幕</td><td>文本、箭头、图片标注与文字动画预设；离线自动字幕（不上传音频），可编辑时间轴与文本；中英双语识别。</td><td>字幕识别失败时保留音轨并可手动录入；离线模型缺失时提示下载，不把音频发到云端。</td><td><span class="p1">P1</span></td></tr>
+        <tr><td><b>REC-10</b></td><td>工程与多比例导出</td><td>保存可复用的工程文件（时间线、素材引用、标注）；一次导出 16:9 / 9:16 / 1:1 多种比例与多档分辨率；提供“演示 / 社交 / 文档嵌入”预设。</td><td>工程文件不内嵌视频本体，迁移时提示素材路径；缺失素材不允许静默用占位图替代。</td><td><span class="p1">P1</span></td></tr>
+      </table>
+      <p class="note"><b>与现有能力的边界</b>录屏不是“视频剪辑软件”：P0 只保证录得下、播得动、带得到上下文；P1 也只做演示级剪辑，不做多轨、调色、特效与音频混音。需要专业剪辑时导出 MP4 交给专业工具，避免把产品拖进另一个赛道。</p>
+    </section>
+    
+    <section id="s722">
+      <h3 id="s722h">7.22 M22 服务面（ABP v10.6.1，P0 12）</h3>
+      <p class="lead">目标：把团队能力从“本地文件 + 人工汇总”升级为可集中管理、可审计、可离线降级的 P0 服务面。桌面端仍以本地 Git 闭环为第一优先级；服务面只承载身份、工作区、策略、审计、插件与许可，不托管仓库内容。</p>
+      <table>
+        <tr><th style="width:76px">ID</th><th style="width:128px">需求</th><th>触发与系统行为</th><th>规则与异常</th><th style="width:50px">优先级</th></tr>
+        <tr><td><b>SRV-01</b></td><td>身份与租户登录</td><td>桌面端通过 OIDC PKCE / 设备码登录；登录后选择租户；令牌安全存储并支持刷新与登出。</td><td>登录失败只阻断团队能力，不阻断本地 Git；令牌不进日志、argv 或明文配置；刷新令牌可撤销；断网时进入离线宽限。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>SRV-02</b></td><td>成员、角色与邀请</td><td>管理员邀请成员、分配角色、移除成员；成员可查看自己的租户与权限。</td><td>邀请有时效与一次性令牌；角色最小权限；移除成员立即撤销其会话；所有变更写审计。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>SRV-03</b></td><td>工作区与资源注册</td><td>创建团队工作区，注册仓库、数据库、SSH 主机、Docker 端点的元数据、标签与归属。</td><td>只上传元数据，不上传仓库内容、SQL 结果、终端输出与凭据明文；跨租户不可见；资源归属变更留痕。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>SRV-04</b></td><td>策略模板、版本与分配</td><td>管理员创建分支命名、提交信息、保护分支、签名等策略模板；按租户/工作区分配并发布版本。</td><td>策略版本不可变；发布需签名；客户端按版本拉取；冲突时保留上一版并提示，不静默覆盖。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>SRV-05</b></td><td>策略同步、冲突与离线</td><td>桌面端启动/刷新时拉取策略；与仓库内配置冲突时给出合并建议；断网使用本地缓存。</td><td>服务端策略优先于仓库默认值；本地用户设置可覆盖非强制项；冲突必须显式提示；缓存带版本与校验和。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>SRV-06</b></td><td>审计事件采集</td><td>桌面端把 reset、force push、历史改写、删除分支、批量操作等事件批量上报；服务端按租户入库。</td><td>事件不含文件内容与凭据；客户端断网先写本地 Outbox，恢复后幂等补传；服务端按幂等键去重。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>SRV-07</b></td><td>审计查询、导出与留存</td><td>按租户/成员/仓库/时间/操作类型查询；导出 CSV/JSON；按策略保留与清理。</td><td>导出需权限；跨租户零命中；哈希链可校验；清理前提示影响范围；导出内容与查询结果一致。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>SRV-08</b></td><td>插件包上传、签名与版本</td><td>开发者上传插件包与元数据；服务端校验签名、兼容版本与权限声明，生成可分发版本。</td><td>未签名/签名失败拒绝入库；权限声明超出白名单拒绝；版本不可覆盖；隔离区与下架可追溯。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>SRV-09</b></td><td>插件索引、撤回与离线</td><td>客户端搜索/拉取插件索引；管理员撤回问题版本；客户端离线使用缓存索引。</td><td>撤回即时生效；已安装版本明确提示；离线索引带签名与过期时间；不静默安装未签名包。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>SRV-10</b></td><td>许可计划、席位与权益</td><td>定义计划、席位与功能权益；分配/回收席位；客户端查询权益。</td><td>席位不超卖；回收有宽限；权益变更可追溯；离线许可带签名与到期时间。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>SRV-11</b></td><td>激活、离线许可与宽限</td><td>客户端在线激活或导入离线许可；到期/超限进入宽限；恢复后自动续期。</td><td>宽限期内不锁本地 Git；只降团队能力；过期提示可操作；降级不删除本地数据。</td><td><span class="p0">P0</span></td></tr>
+        <tr><td><b>SRV-12</b></td><td>服务不可用与本地优先</td><td>服务 5xx/超时/断网时，桌面端使用缓存策略、离线许可与本地审计；恢复后补传。</td><td>本地 Git 闭环不受影响；团队能力明示不可用；补传幂等；不把服务错误伪装成本地成功。</td><td><span class="p0">P0</span></td></tr>
+      </table>
+
+      <p class="note"><b>接口约束：</b>SRV-01～SRV-12 全部通过 16.5.1 的 RESTful API 暴露；桌面端只经 OpenAPI 3.1 生成的类型化客户端调用，不直连数据库、不直接调用 Handler、不手写 URL。</p>
+      <h4 style="font:600 14px var(--sans);margin:18px 0 6px">M22 的场景验收（GWT 26–32）</h4>
+      <table class="gwt">
+        <tr><th style="width:36px">#</th><th style="width:142px">场景</th><th>Given 前置</th><th>When 触发</th><th>Then 可观察结果</th></tr>
+        <tr><td>26</td><td>首次登录与租户切换</td><td>新用户已注册两个租户，桌面端无令牌</td><td>登录并切换租户</td><td>登录成功；租户列表正确；切换后资源树与策略刷新；令牌不落日志；断网重开仍可进入本地 Git</td></tr>
+        <tr><td>27</td><td>策略离线冲突</td><td>服务端策略要求保护分支，仓库内配置允许直推</td><td>断网后尝试直推</td><td>使用最近缓存策略阻断直推；提示服务端策略优先；联网后刷新版本；不静默放行</td></tr>
+        <tr><td>28</td><td>审计断网补传</td><td>断网期间执行 3 次历史改写，本地已记录</td><td>恢复网络</td><td>3 条事件按幂等键补传；服务端无重复；本地 Outbox 清空；失败可重试</td></tr>
+        <tr><td>29</td><td>插件签名失败与撤回</td><td>插件包签名被篡改；另一版本已被管理员撤回</td><td>安装两个插件</td><td>篡改包拒绝安装并说明原因；撤回版本不可安装；已安装版本提示升级/停用；离线索引仍可校验</td></tr>
+        <tr><td>30</td><td>席位超限与宽限</td><td>计划 5 席，已用 5 席；第 6 人尝试登录</td><td>第 6 人登录并断网重开</td><td>在线时拒绝并提示席位；离线宽限只降团队能力；本地 Git 可用；回收席位后可恢复</td></tr>
+        <tr><td>31</td><td>跨租户越权与服务 503</td><td>租户 A 用户持有租户 B 的资源 ID；服务返回 503</td><td>查询 B 资源并打开桌面端</td><td>查询零命中并返回 403/404；503 时桌面端进入降级；不显示他人资源；不把 503 当成本地成功</td></tr>
+        <tr><td>32</td><td>RESTful 契约与错误映射</td><td>桌面端使用 OpenAPI 3.1 生成的客户端；服务端提供 <span class="code">/api/v1</span> 资源端点</td><td>执行创建、读取、更新、删除、游标分页、冲突、限流与 503</td><td>方法/状态码/错误码符合 16.5.1；201 带 Location；304/412 生效；429 带 Retry-After；桌面端不解析 HTML/堆栈</td></tr>
+      </table>
+    </section>
+
+<section id="s8">
+      <h2><span class="num">08</span>关键流程</h2>
+      <p class="lead">图只画“会出错的地方”和“必须给出口的地方”。正常路径一句话即可，异常路径才是产品设计。</p>
+
+      <h3>8.1 提交流程：失败必须保留现场</h3>
+      <svg viewBox="0 0 860 470" width="100%" role="img" aria-label="提交流程图">
+        <defs><marker id="ar1" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#98a2b3"/></marker></defs>
+        <g font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="13.5" fill="#101828">
+          <rect x="40" y="8" width="260" height="52" rx="8" fill="#f0fdfa" stroke="#99f6e4"/>
+          <text x="170" y="40" text-anchor="middle">工作区有变更（已暂存 / 未暂存）</text>
+          <rect x="40" y="92" width="260" height="52" rx="8" fill="#f0fdfa" stroke="#99f6e4"/>
+          <text x="170" y="124" text-anchor="middle">选择文件 / 行 / 块 → 暂存</text>
+          <rect x="40" y="176" width="260" height="52" rx="8" fill="#f0fdfa" stroke="#99f6e4"/>
+          <text x="170" y="208" text-anchor="middle">填写提交信息 + 规则校验</text>
+          <rect x="40" y="260" width="260" height="52" rx="8" fill="#f0fdfa" stroke="#99f6e4"/>
+          <text x="170" y="292" text-anchor="middle">执行 pre-commit / commit-msg</text>
+          <rect x="40" y="344" width="260" height="52" rx="8" fill="#ecfdf5" stroke="#6ee7b7"/>
+          <text x="170" y="376" text-anchor="middle">提交完成 · 记录等效命令 · 可撤销</text>
+
+          <rect x="400" y="176" width="420" height="52" rx="8" fill="#fffbeb" stroke="#fde68a"/>
+          <text x="610" y="208" text-anchor="middle">校验不通过：就地提示，不吞掉已输入内容</text>
+          <rect x="400" y="260" width="420" height="52" rx="8" fill="#fef3f2" stroke="#fecdca"/>
+          <text x="610" y="286" text-anchor="middle">hook 失败：阻止提交，</text>
+          <text x="610" y="303" text-anchor="middle">暂存区与提交信息完整保留，可直接重试</text>
+
+          <line x1="170" y1="60" x2="170" y2="88" stroke="#98a2b3" stroke-width="1.6" marker-end="url(#ar1)"/>
+          <line x1="170" y1="144" x2="170" y2="172" stroke="#98a2b3" stroke-width="1.6" marker-end="url(#ar1)"/>
+          <line x1="170" y1="228" x2="170" y2="256" stroke="#98a2b3" stroke-width="1.6" marker-end="url(#ar1)"/>
+          <line x1="170" y1="312" x2="170" y2="340" stroke="#98a2b3" stroke-width="1.6" marker-end="url(#ar1)"/>
+          <line x1="300" y1="202" x2="396" y2="202" stroke="#d97706" stroke-width="1.6" marker-end="url(#ar1)"/>
+          <line x1="300" y1="286" x2="396" y2="286" stroke="#b42318" stroke-width="1.6" marker-end="url(#ar1)"/>
+          <line x1="400" y1="286" x2="304" y2="286" stroke="#b42318" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#ar1)"/>
+        </g>
+      </svg>
+      <figcaption>图 2　提交闭环。虚线表示失败后回到同一上下文重试，而不是重新走一遍流程。</figcaption>
+
+      <h3>8.2 同步与冲突：先预演，再动手</h3>
+      <svg viewBox="0 0 900 500" width="100%" role="img" aria-label="同步与冲突处理流程图">
+        <defs><marker id="ar2" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#98a2b3"/></marker></defs>
+        <g font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="13.5" fill="#101828">
+          <rect x="40" y="16" width="260" height="52" rx="8" fill="#f0fdfa" stroke="#99f6e4"/>
+          <text x="170" y="48" text-anchor="middle">fetch：只更新远端引用</text>
+          <rect x="40" y="96" width="260" height="52" rx="8" fill="#f0fdfa" stroke="#99f6e4"/>
+          <text x="170" y="128" text-anchor="middle">计算 ahead / behind</text>
+          <rect x="40" y="176" width="260" height="52" rx="8" fill="#fffbeb" stroke="#fde68a"/>
+          <text x="170" y="208" text-anchor="middle">本地落后还是已分叉？</text>
+          <rect x="40" y="256" width="260" height="52" rx="8" fill="#f0fdfa" stroke="#99f6e4"/>
+          <text x="170" y="288" text-anchor="middle">push 前预览：提交数 / 文件数</text>
+          <rect x="40" y="336" width="260" height="52" rx="8" fill="#ecfdf5" stroke="#6ee7b7"/>
+          <text x="170" y="368" text-anchor="middle">push（默认 force-with-lease）</text>
+
+          <rect x="440" y="176" width="300" height="52" rx="8" fill="#fffbeb" stroke="#fde68a"/>
+          <text x="590" y="208" text-anchor="middle">冲突预演：列出将冲突的文件</text>
+          <rect x="440" y="256" width="300" height="52" rx="8" fill="#fef3f2" stroke="#fecdca"/>
+          <text x="590" y="288" text-anchor="middle">进入冲突解决视图（M6）</text>
+          <rect x="440" y="336" width="140" height="52" rx="8" fill="#f0fdfa" stroke="#99f6e4"/>
+          <text x="510" y="368" text-anchor="middle">continue</text>
+          <rect x="600" y="336" width="140" height="52" rx="8" fill="#eef2f6" stroke="#d0d5dd"/>
+          <text x="670" y="368" text-anchor="middle">abort 恢复原状</text>
+
+          <line x1="170" y1="68" x2="170" y2="92" stroke="#98a2b3" stroke-width="1.6" marker-end="url(#ar2)"/>
+          <line x1="170" y1="148" x2="170" y2="172" stroke="#98a2b3" stroke-width="1.6" marker-end="url(#ar2)"/>
+          <line x1="170" y1="228" x2="170" y2="252" stroke="#98a2b3" stroke-width="1.6" marker-end="url(#ar2)"/>
+          <text x="182" y="246" font-size="11" fill="#667085">无分叉且可快进</text>
+          <line x1="170" y1="308" x2="170" y2="332" stroke="#98a2b3" stroke-width="1.6" marker-end="url(#ar2)"/>
+          <line x1="300" y1="202" x2="436" y2="202" stroke="#d97706" stroke-width="1.6" marker-end="url(#ar2)"/>
+          <text x="310" y="196" font-size="11" fill="#b45309">已分叉 / 需合并</text>
+          <line x1="590" y1="228" x2="590" y2="252" stroke="#98a2b3" stroke-width="1.6" marker-end="url(#ar2)"/>
+          <line x1="590" y1="308" x2="530" y2="332" stroke="#98a2b3" stroke-width="1.6" marker-end="url(#ar2)"/>
+          <line x1="590" y1="308" x2="648" y2="332" stroke="#98a2b3" stroke-width="1.6" marker-end="url(#ar2)"/>
+        </g>
+      </svg>
+      <figcaption>图 3　同步与冲突。冲突预演只读执行，让用户在动手前就知道会撞上哪些文件。</figcaption>
+
+      <h3>8.3 交互式变基：每一步都有出口</h3>
+      <svg viewBox="0 0 860 460" width="100%" role="img" aria-label="交互式变基流程图">
+        <defs><marker id="ar3" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#98a2b3"/></marker></defs>
+        <g font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="13.5" fill="#101828">
+          <rect x="40" y="8" width="340" height="52" rx="8" fill="#f0fdfa" stroke="#99f6e4"/>
+          <text x="210" y="40" text-anchor="middle">选择基点 · 预览将改写 N 个提交</text>
+          <rect x="40" y="88" width="340" height="52" rx="8" fill="#f0fdfa" stroke="#99f6e4"/>
+          <text x="210" y="120" text-anchor="middle">生成 todo 列表（可拖拽排序）</text>
+          <rect x="40" y="168" width="340" height="52" rx="8" fill="#f0fdfa" stroke="#99f6e4"/>
+          <text x="210" y="200" text-anchor="middle">逐条重放：pick / reword / squash / fixup / drop</text>
+          <rect x="40" y="248" width="340" height="52" rx="8" fill="#fffbeb" stroke="#fde68a"/>
+          <text x="210" y="280" text-anchor="middle">出现冲突 → 暂停并保留当前步骤</text>
+          <rect x="40" y="328" width="340" height="52" rx="8" fill="#ecfdf5" stroke="#6ee7b7"/>
+          <text x="210" y="360" text-anchor="middle">完成：更新引用 · 自动备份 ref · 写 reflog</text>
+          <rect x="470" y="168" width="300" height="52" rx="8" fill="#f0fdfa" stroke="#99f6e4"/>
+          <text x="620" y="200" text-anchor="middle">解决冲突后 continue / skip</text>
+          <rect x="470" y="248" width="300" height="52" rx="8" fill="#eef2f6" stroke="#d0d5dd"/>
+          <text x="620" y="280" text-anchor="middle">abort：完整恢复到变基前状态</text>
+
+          <line x1="210" y1="60" x2="210" y2="84" stroke="#98a2b3" stroke-width="1.6" marker-end="url(#ar3)"/>
+          <line x1="210" y1="140" x2="210" y2="164" stroke="#98a2b3" stroke-width="1.6" marker-end="url(#ar3)"/>
+          <line x1="210" y1="220" x2="210" y2="244" stroke="#98a2b3" stroke-width="1.6" marker-end="url(#ar3)"/>
+          <line x1="210" y1="300" x2="210" y2="324" stroke="#98a2b3" stroke-width="1.6" marker-end="url(#ar3)"/>
+          <line x1="380" y1="194" x2="466" y2="194" stroke="#98a2b3" stroke-width="1.6" marker-end="url(#ar3)"/>
+          <line x1="620" y1="220" x2="620" y2="244" stroke="#98a2b3" stroke-width="1.6" marker-end="url(#ar3)"/>
+          <text x="392" y="188" font-size="11" fill="#667085">冲突时</text>
+          <text x="632" y="238" font-size="11" fill="#667085">放弃</text>
+        </g>
+      </svg>
+      <figcaption>图 4　交互式变基。abort 不是“尽力恢复”，而是必须回到操作前的确切状态。</figcaption>
+
+      <h3>8.4 三个必须写清的边界</h3>
+      <table>
+        <tr><th style="width:180px">边界</th><th>规则</th><th>失败时的唯一正确行为</th></tr>
+        <tr><td>Hook 执行</td><td>提交前同步执行，输出实时回显；超时默认 5 分钟，可终止</td><td>阻止提交，完整保留暂存内容与提交信息，不做任何清理</td></tr>
+        <tr><td>冲突状态</td><td>以仓库状态文件（MERGE_HEAD / rebase-merge 等）为唯一真相</td><td>应用重启后必须恢复同一状态；状态无法识别时进入只读诊断，不允许写</td></tr>
+        <tr><td>长任务</td><td>后台执行、可取消、完成不抢焦点</td><td>取消后回滚到任务开始前；回滚失败则保留现状并明确告警，不假装成功</td></tr>
+      </table>
+
+      <h3>8.5 资源操作流程：连接、确认、执行、可追溯</h3>
+      <p>数据库、服务器、容器与 AI 的操作共用同一条骨架；差异只在“连接方式”和“风险确认”的具体内容，不允许各模块各写一套绕过凭据库或审计的流程。</p>
+      <svg viewBox="0 0 860 190" width="100%" role="img" aria-label="资源操作通用流程图">
+        <defs><marker id="ar4" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#98a2b3"/></marker></defs>
+        <g font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="13" fill="#101828">
+          <rect x="10" y="30" width="148" height="58" rx="8" fill="#f0fdfa" stroke="#99f6e4"/>
+          <text x="30" y="55">选择资源</text><text x="30" y="74" font-size="11" fill="#667085">仓库 / 连接 / 容器</text>
+          <rect x="186" y="30" width="148" height="58" rx="8" fill="#f0fdfa" stroke="#99f6e4"/>
+          <text x="206" y="55">建立连接</text><text x="206" y="74" font-size="11" fill="#667085">凭据库 / 隧道 / TLS</text>
+          <rect x="362" y="30" width="148" height="58" rx="8" fill="#f0fdfa" stroke="#99f6e4"/>
+          <text x="382" y="55">执行操作</text><text x="382" y="74" font-size="11" fill="#667085">查询 / 命令 / 容器动作</text>
+          <rect x="538" y="30" width="148" height="58" rx="8" fill="#fffbeb" stroke="#fde68a"/>
+          <text x="558" y="55">风险确认</text><text x="558" y="74" font-size="11" fill="#b45309">写 / 删 / 提权 / 发送</text>
+          <rect x="714" y="30" width="136" height="58" rx="8" fill="#f0fdf4" stroke="#bbf7d0"/>
+          <text x="734" y="55">结果与审计</text><text x="734" y="74" font-size="11" fill="#15803d">本地记录，可追溯</text>
+          <line x1="158" y1="59" x2="180" y2="59" stroke="#98a2b3" stroke-width="1.6" marker-end="url(#ar4)"/>
+          <line x1="334" y1="59" x2="356" y2="59" stroke="#98a2b3" stroke-width="1.6" marker-end="url(#ar4)"/>
+          <line x1="510" y1="59" x2="532" y2="59" stroke="#98a2b3" stroke-width="1.6" marker-end="url(#ar4)"/>
+          <line x1="686" y1="59" x2="708" y2="59" stroke="#98a2b3" stroke-width="1.6" marker-end="url(#ar4)"/>
+          <rect x="186" y="126" width="324" height="46" rx="8" fill="#fef2f2" stroke="#fecaca"/>
+          <text x="204" y="154" font-size="12" fill="#b42318">失败：分类提示 → 保留现场 → 可重试（写操作不自动重放）</text>
+          <line x1="260" y1="88" x2="260" y2="120" stroke="#f04438" stroke-width="1.6" marker-end="url(#ar4)"/>
+          <text x="270" y="112" font-size="11" fill="#b42318">连接/执行失败</text>
+        </g>
+      </svg>
+      <figcaption>图 5　资源操作通用流程。AI 只到“建议”为止，任何执行都回到这张图的确认与审计环节。</figcaption>
+      <table>
+        <tr><th style="width:130px">环节</th><th>必须成立的规则</th><th style="width:250px">不成立时</th></tr>
+        <tr><td>连接</td><td>凭据只来自统一凭据库；数据库可复用 SSH 隧道；Docker 远程优先 TLS；主机指纹变化必须拒绝</td><td>不回退到明文密码、不静默改直连、不忽略指纹变化</td></tr>
+        <tr><td>执行</td><td>可取消；超时保留已返回结果并标注“未完成”；同一连接上的写操作串行确认</td><td>取消后不得继续在后台改数据；无法终止时明确告警</td></tr>
+        <tr><td>确认</td><td>危险 SQL、容器删除、批量命令、AI 发送四类必须二次确认，并展示影响面</td><td>确认信息不全时默认拒绝，不提供“一键跳过”</td></tr>
+        <tr><td>审计</td><td>记录操作类型、目标、结果与耗时；不含凭据、SQL 结果全文与终端输出</td><td>审计写入失败时阻止高风险操作，而不是静默继续</td></tr>
+      </table>
+    </section>
+
+    <section id="s9">
+      <h2><span class="num">09</span>非功能需求</h2>
+      <p class="lead">以下不是“最好能做到”，而是 P0 发布的门槛；任一不达标则不对外内测。</p>
+      <table>
+        <tr><th style="width:140px">类别</th><th>要求</th><th style="width:220px">验收方式</th></tr>
+        <tr><td><b>性能</b></td><td>冷启动到可交互 ≤ 1.5 s（不加载仓库）；10 万提交仓库首屏 ≤ 2 s、完整网格 ≤ 6 s；5 万文件工作区状态扫描 ≤ 3 s；任何 UI 阻塞 &gt; 200 ms 视为缺陷。</td><td>固定基准仓库压测（本地 SSD / 网络盘各一组），记录 P50/P95</td></tr>
+        <tr><td><b>可靠性</b></td><td>异常退出后工作区不得损坏；写操作失败必须可重试且幂等；破坏性操作前备份 ref 成功率 100%。</td><td>故障注入：杀进程、断网、磁盘满、文件占用</td></tr>
+        <tr><td><b>资源性能</b></td><td>数据库查询首屏 1000 行 ≤ 1 s、取消响应 ≤ 300 ms；SSH 终端输入延迟 ≤ 50 ms（同城网络）；SFTP 传输显示实时速率且不影响终端输入；容器日志 10 万行滚动不卡顿；AI 首字返回 ≤ 3 s（依赖用户端点，超时需提示）。</td><td>固定测试库/测试机；弱网（100 ms RTT、1% 丢包）复测；AI 端点用本地模型与公网模型各一组</td></tr>
+        <tr><td><b>录屏性能</b></td><td>1080p30 录制期间工作台 UI 阻塞 ≤ 200 ms、掉帧率 ≤ 5%；停止后 3 s 内生成可播放文件；按当前码率估算剩余可录时长，磁盘不足前提示；4K 仅在硬件编码可用时提供。</td><td>录制同时执行 fetch、查询与终端命令；固定 10 分钟录制统计帧数；小容量磁盘与断电故障注入</td></tr>
+        <tr><td><b>安全</b></td><td>命令参数逐个传递，禁止 shell 字符串拼接；凭据仅存系统凭据库；日志不含令牌、口令、文件内容；URL 中的凭据在展示时掩码；数据库危险语句与容器删除有二次确认；AI 请求前可预览发送内容。</td><td>代码审计 + 注入用例 + 日志抽检 + 危险操作演练</td></tr>
+        <tr><td><b>兼容</b></td><td>Git 2.30+（建议 2.40+）；Windows 10 1809+ / Windows 11；macOS 11+（Apple 芯片 / Intel）；Linux glibc 2.31+（基线 Ubuntu 22.04 / Fedora 38）；缩放 100%–200% 与 Retina；Windows 长路径、UNC、WSL 路径（<span class="code">\\wsl$</span>）可打开；POSIX 大小写敏感仓库与符号链接正确处理；数据库/SSH/Docker 版本矩阵按第 18.1 节清单验收。</td><td>版本与平台矩阵测试；WSL 场景专项（仅 Windows）；macOS arm64 冒烟；每类外部资源至少一条真实链路</td></tr>
+        <tr><td><b>可访问性</b></td><td>核心流程全键盘可达；控件有可读名称；文字对比度符合 WCAG AA；不依赖颜色单独传达状态。</td><td>键盘走查 + 屏幕阅读器抽测</td></tr>
+        <tr><td><b>国际化</b></td><td>中英双语，语言包可扩展；日期/数字/排序跟随系统区域；Git 原始输出不翻译但可附解释。</td><td>切换语言后全界面走查</td></tr>
+        <tr><td><b>可诊断</b></td><td>日志分级与轮转；一键导出脱敏诊断包；崩溃生成可定位的堆栈与最近操作。</td><td>模拟崩溃后按诊断包复现</td></tr>
+        <tr><td><b>隐私</b></td><td>默认不上传任何仓库路径、分支名、提交信息、查询结果、终端输出；AI 请求必须用户确认且可脱敏；匿名统计需显式同意且可随时关闭。</td><td>网络抓包核验；AI 请求预览核验；设置项核验</td></tr>
+      </table>
+    </section>
+
+    <section id="s10">
+      <h2><span class="num">10</span>指标、埋点与“不要测什么”</h2>
+      <p class="lead">指标只服务于三个决定：能不能发布、哪里最该优化、差异化是否成立。基线未知前只定义口径，不承诺提升幅度。</p>
+      <table>
+        <tr><th style="width:150px">指标</th><th>定义与口径</th><th style="width:150px">采集方式</th><th style="width:110px">初始目标</th><th style="width:180px">用于什么决定</th></tr>
+        <tr><td>首次闭环达成率</td><td>新用户 7 日内完成“克隆→提交→推送”各至少 1 次</td><td>本地匿名事件（可关闭）</td><td>≥ 60%</td><td>判断 P0 主路径是否真的零学习成本</td></tr>
+        <tr><td>核心操作耗时</td><td>打开仓库 / 提交 / 切换分支 / 打开 diff 的端到端耗时 P50、P95</td><td>本地性能埋点</td><td>见第 9 节</td><td>判断是否发布、定位性能退化</td></tr>
+        <tr><td>Git 操作失败率</td><td>失败次数 / 总执行次数，按错误分类（认证 / 网络 / 冲突 / 权限 / 未知）</td><td>执行器统计</td><td>基线建立后再定</td><td>决定错误提示与重试策略优先级</td></tr>
+        <tr><td>恢复能力</td><td>破坏性操作次数、备份生成成功率、恢复成功率</td><td>审计日志（本地）</td><td>3 项均 100%</td><td>安全承诺是否兑现，一票否决</td></tr>
+        <tr><td>崩溃率</td><td>发生未处理异常的会话 / 总会话</td><td>崩溃上报（需同意）</td><td>≤ 0.1%</td><td>发布门槛</td></tr>
+        <tr><td>功能回退率</td><td>用户在使用本产品后 5 分钟内又打开命令行的会话占比（仅知情同意用户抽样）</td><td>可选、需显式同意</td><td>定性观察</td><td>判断 P1 是否补齐到位</td></tr>
+      </table>
+      <div class="warn"><b>不要测什么</b>不采集仓库名、分支名、提交信息、文件路径、代码内容；不做用户画像；不做“使用时长”这类无法指导决定的虚荣指标。任何上报默认关闭，开启时逐项说明。</div>
+    </section>
+
+    <section id="s11">
+      <h2><span class="num">11</span>版本路线图与进入 / 退出条件</h2>
+      <p class="lead">这里只给阶段与门槛，<b>不给工期</b>。工作量、人力与排期需研发在技术评审后给出，本稿不替代排期承诺。</p>
+
+      <div class="cards">
+        <div class="card">
+          <h4>P0 · 内测版</h4>
+          <p><b>范围：</b>M1（01–04）、M2（01–07）、M3（全部 P0）、M4（01/02/04/05/08）、M5（01–05/07）、M6（01/02/05/06）、M7（03/04）、M8（02）、M9（01）、M10（01/03/08）、M11（01/02）。<br>
+          <b>目标：</b>单一闭环跑通，敢给同事用。</p>
+        </div>
+        <div class="card">
+          <h4>P1 · 功能对齐版</h4>
+          <p><b>范围：</b>补齐交互式变基、历史改写、补丁、worktree、子模块、LFS、reflog、主题/语言/快捷键、IDE 与托管平台集成、插件宿主与内置插件。<br>
+          <b>目标：</b>日常操作不再需要回到命令行。</p>
+        </div>
+        <div class="card">
+          <h4>P2 · 企业版</h4>
+          <p><b>范围：</b>策略包、审计、批量多仓、团队配置分发、大仓库模式、插件市场。<br>
+          <b>目标：</b>让团队规范可执行、可审计。</p>
+        </div>
+      </div>
+
+      <table>
+        <tr><th style="width:96px">阶段</th><th>进入条件</th><th>退出条件（缺一不可）</th><th style="width:210px">主要风险</th></tr>
+        <tr><td><b>P0</b></td><td>本 PRD 通过评审；执行层与状态机技术方案确认；三平台构建链路与签名证书就绪；数据库/SSH/Docker/AI 的测试资源与测试账号就绪；录屏所需的 macOS 权限设备、Linux Wayland/PipeWire 环境与 Windows 基准机就绪；基准仓库与压测环境就绪</td><td>① 第 12 节中与 P0 范围相关的验收项全部通过；② 第 9 节性能与安全门槛达标；③ 破坏性操作恢复演练 100% 成功；④ 5/6 名目标用户可用性测试独立完成闭环；⑤ 诊断包可在无开发介入下复现 3 类真实故障；⑥ Windows / macOS / Linux 三平台签名产物均可安装启动并通过冒烟；⑦ Git、数据库、SSH/SFTP、Docker、AI、录屏六类在三个平台各跑通一条真实链路</td><td>Git 输出解析在不同版本间差异；大仓库首次加载性能不达标；macOS 公证或 Linux 打包阻塞；录屏权限/采集 API 在目标发行版不可用；外部资源（测试库/服务器/容器）不可用</td></tr>
+        <tr><td><b>P1</b></td><td>P0 退出且内测无 P0 级阻断；交互式变基的 todo 语义与冲突状态机评审通过</td><td>① 附录对照表中 P1 项全部可用；② 交互式变基在含冲突、含 squash 的 10 组真实场景零数据丢失；③ 插件崩溃不影响主程序；④ LFS 仓库克隆/提交/推送全链路通过；⑤ i18n 走查无截断与错位</td><td>插件 API 过早定型；LFS 与大文件仓库叠加导致性能崩塌</td></tr>
+        <tr><td><b>P2</b></td><td>P1 稳定；策略文件格式与审计字段经安全/合规评审</td><td>① 策略命中与绕过均可解释、可追溯；② 审计日志可导出并通过完整性校验；③ 批量操作无跨仓误伤；④ 大仓库模式在 100 万提交仓库仍满足首屏门槛</td><td>策略过严导致用户绕过工具；审计涉及个人信息边界</td></tr>
+      </table>
+      <p class="note"><b>调整触发器</b>若 P0 期间大仓库首屏无法稳定进入 2 s，则把“索引缓存 + 图简化”从 P2 提前到 P0，并相应压缩 M10 个性化范围；若某平台（如 Linux 某发行版）阻塞发版，允许其余平台先发，但该平台仍保留 P0 门槛且不得从范围中删除；若 macOS 公证或 Windows 签名证书申请周期超出预期，先发未签名内测包并同步压缩外部测试范围。</p>
+    </section>
+
+    <section id="s12">
+      <h2><span class="num">12</span>验收清单（Given–When–Then）</h2>
+      <p class="lead">只覆盖真实风险，不凑用例数量。每条都要求可观察结果，而不是“功能存在”。</p>
+      <table class="gwt">
+        <tr><th style="width:36px">#</th><th style="width:130px">场景</th><th>Given 前置</th><th>When 触发</th><th>Then 可观察结果</th></tr>
+        <tr><td>1</td><td>部分暂存</td><td>一个文件有 3 处改动，均未暂存</td><td>只暂存第 2 处并提交</td><td>提交只包含第 2 处；第 1、3 处仍在工作区；第 3 处行号已重算且差异显示正确；等效命令可复制</td></tr>
+        <tr><td>2</td><td>hook 失败</td><td>pre-commit 返回非 0</td><td>点击提交</td><td>不产生提交；暂存区、提交信息完整保留；hook 原始输出可见可复制；重试无需重新暂存</td></tr>
+        <tr><td>3</td><td>脏工作区切分支</td><td>有未提交改动</td><td>切换到另一分支</td><td>弹出三选一且默认“取消”；选择 stash 后切换成功且可恢复；选择携带时冲突则不改动工作区</td></tr>
+        <tr><td>4</td><td>reset --hard</td><td>有 3 个未推送提交与未提交改动</td><td>执行 hard reset 到更早提交</td><td>二次确认列出将丢失内容；自动生成备份 ref；可从“恢复中心”一键回到重置前，且文件内容逐字节一致</td></tr>
+        <tr><td>5</td><td>克隆中断</td><td>克隆 2 GB 仓库中途断网</td><td>关闭应用后重开</td><td>目标目录被标记为未完成；可选择续传或安全清理；清理后目录为空且无残留锁文件</td></tr>
+        <tr><td>6</td><td>合并冲突</td><td>两分支修改同一文件同一区域</td><td>执行合并</td><td>预演已列出该文件；进入冲突视图；解决后残留标记检测通过；continue 后产生合并提交；abort 后完全恢复</td></tr>
+        <tr><td>7</td><td>认证失败</td><td>令牌已过期</td><td>push</td><td>提示“认证失败”而非“网络错误”；引导更新凭据；3 次失败后停止重试；不产生任何引用变更</td></tr>
+        <tr><td>8</td><td>强推保护</td><td>远端有新提交，本地已改写历史</td><td>push</td><td>默认拒绝并展示远端新提交；force 入口需二次确认；force-with-lease 失败后不静默重试</td></tr>
+        <tr><td>9</td><td>大仓库打开</td><td>10 万提交、2 万文件仓库</td><td>打开仓库</td><td>2 s 内首屏可交互；滚动加载不白屏；期间任意菜单操作有响应；完整加载 ≤ 6 s</td></tr>
+        <tr><td>10</td><td>长任务焦点</td><td>后台执行 fetch 耗时 30 s</td><td>用户在编辑提交信息</td><td>完成时窗口不弹到最前、不打断输入；仅在任务栏/状态栏提示；点击提示才切换</td></tr>
+        <tr><td>11</td><td>插件故障</td><td>启用一个会抛异常的第三方插件</td><td>打开插件面板</td><td>主程序正常运行；插件被禁用并提示查看日志；核心功能不受影响</td></tr>
+        <tr><td>12</td><td>只读与权限</td><td>仓库位于只读网络盘或 safe.directory 不匹配</td><td>打开仓库并尝试提交</td><td>以只读模式打开并说明原因；写操作入口禁用并给出修复命令；不产生半完成操作</td></tr>
+        <tr><td>13</td><td>语言与高 DPI</td><td>系统 150% 缩放、切换英文</td><td>打开主窗口与冲突编辑器</td><td>图标与网格不错位、文字不截断；日期格式随区域变化；Git 原文保留英文</td></tr>
+        <tr><td>14</td><td>诊断可复现</td><td>用户报告“刷新崩溃”</td><td>导出诊断包并提供给研发</td><td>包含崩溃堆栈、最近 50 条操作、Git 版本与环境；无令牌与文件内容；研发可据此复现</td></tr>
+        <tr><td>15</td><td>三平台安装启动</td><td>三台干净系统：Windows 11、macOS 14（Apple 芯片）、Ubuntu 22.04</td><td>分别安装签名安装包并打开同一仓库</td><td>均无“未知发布者 / 已损坏”拦截；启动到可交互 ≤ 3 s；关于页版本号与提交哈希一致；核心闭环可用</td></tr>
+        <tr><td>16</td><td>凭据存储降级</td><td>Linux 环境无 Secret Service / keyring</td><td>保存 HTTPS 凭据并重启应用后 push</td><td>凭据写入 0600 加密文件并提示降级；重启后仍可认证；任何位置都不出现明文凭据</td></tr>
+        <tr><td>17</td><td>危险 SQL 拦截</td><td>连接为只读；表中有 10 万行</td><td>执行无 WHERE 的 DELETE 与 DROP TABLE</td><td>只读连接在驱动层拒绝，不产生任何数据变更；若改为读写，需二次确认并显示目标表与预计影响行数；执行记录进入审计</td></tr>
+        <tr><td>18</td><td>SSH 主机指纹变更</td><td>已保存该主机指纹，服务端密钥被替换</td><td>再次连接同一主机</td><td>默认拒绝连接并展示旧/新指纹；需显式信任才能继续；拒绝后不发送任何凭据</td></tr>
+        <tr><td>19</td><td>删除容器卷</td><td>卷被 2 个容器挂载</td><td>在 Docker 面板删除该卷</td><td>确认框列出关联容器；未确认不删除；删除后刷新列表并提示受影响容器</td></tr>
+        <tr><td>20</td><td>AI 数据预览</td><td>当前查询结果含手机号，AI 默认脱敏开启</td><td>请求“解释这条查询为什么慢”</td><td>预览中手机号被掩码；不包含连接密码；取消预览则不发起任何网络请求</td></tr>
+        <tr><td>21</td><td>SFTP 覆盖与续传</td><td>远端已存在同名文件，传输中断</td><td>重新上传同一文件</td><td>覆盖前确认并显示大小/时间差异；中断后可续传；失败保留临时文件且不破坏远端原文件</td></tr>
+        <tr><td>22</td><td>多资源并发</td><td>同时打开 1 个查询、2 个终端、1 个容器日志与 1 个仓库</td><td>并行执行查询、命令广播、日志滚动与 fetch</td><td>UI 无 &gt; 200 ms 阻塞；各任务进度与取消互不干扰；单类资源失败不影响其他三类</td></tr>
+        <tr><td>23</td><td>录屏权限拒绝</td><td>macOS 首次安装，尚未授予屏幕录制权限</td><td>点击开始录制并拒绝授权</td><td>明确提示缺少哪项权限并给系统设置入口；不开始录制、不产生空文件；重复点击不循环弹窗；主程序不崩溃</td></tr>
+        <tr><td>24</td><td>录制中断恢复</td><td>已录制 10 分钟，录制进程被系统杀死</td><td>重新启动工作台</td><td>检测到未完成分片并提示恢复；可导出已录部分或明确告知不可恢复；分片在用户确认前不被删除</td></tr>
+        <tr><td>25</td><td>录像上下文脱敏</td><td>录制时连接了生产库与 SSH 主机</td><td>停止录制并生成上下文关联</td><td>sidecar 只含资源名称、仓库、分支与 HEAD；不含密码、令牌、连接串；复制到 Issue/PR 的文本同样脱敏</td></tr>
+        <tr><td>26</td><td>首次登录与租户切换</td><td>新用户已注册两个租户，桌面端无令牌</td><td>登录并切换租户</td><td>登录成功；租户列表正确；切换后资源树与策略刷新；令牌不落日志；断网重开仍可进入本地 Git</td></tr>
+        <tr><td>27</td><td>策略离线冲突</td><td>服务端策略要求保护分支，仓库内配置允许直推</td><td>断网后尝试直推</td><td>使用最近缓存策略阻断直推；提示服务端策略优先；联网后刷新版本；不静默放行</td></tr>
+        <tr><td>28</td><td>审计断网补传</td><td>断网期间执行 3 次历史改写，本地已记录</td><td>恢复网络</td><td>3 条事件按幂等键补传；服务端无重复；本地 Outbox 清空；失败可重试</td></tr>
+        <tr><td>29</td><td>插件签名失败与撤回</td><td>插件包签名被篡改；另一版本已被管理员撤回</td><td>安装两个插件</td><td>篡改包拒绝安装并说明原因；撤回版本不可安装；已安装版本提示升级/停用；离线索引仍可校验</td></tr>
+        <tr><td>30</td><td>席位超限与宽限</td><td>计划 5 席，已用 5 席；第 6 人尝试登录</td><td>第 6 人登录并断网重开</td><td>在线时拒绝并提示席位；离线宽限只降团队能力；本地 Git 可用；回收席位后可恢复</td></tr>
+        <tr><td>31</td><td>跨租户越权与服务 503</td><td>租户 A 用户持有租户 B 的资源 ID；服务返回 503</td><td>查询 B 资源并打开桌面端</td><td>查询零命中并返回 403/404；503 时桌面端进入降级；不显示他人资源；不把 503 当成本地成功</td></tr>
+
+      </table>
+    </section>
+
+    <section id="s13">
+      <h2><span class="num">13</span>依赖、风险与必须确认的问题</h2>
+
+      <h3>13.1 依赖</h3>
+      <table>
+        <tr><th style="width:150px">依赖</th><th>用途</th><th style="width:200px">缺失时的降级</th></tr>
+        <tr><td>Git 2.30+ 命令行</td><td>全部写操作与大部分读操作</td><td>低于最低版本时禁用写功能并引导升级，只保留只读浏览</td></tr>
+        <tr><td>平台凭据存储（Credential Manager / Keychain / Secret Service）</td><td>HTTPS 认证</td><td>退化为会话内输入并明确提示；Secret Service 不可用时用 0600 加密文件，不回退明文</td></tr>
+        <tr><td>OpenSSH / PuTTY</td><td>SSH 认证</td><td>仅支持 HTTPS，提示安装</td></tr>
+        <tr><td>代码签名证书</td><td>安装包与可执行文件签名</td><td>未签名版本仅限内测，不对外分发</td></tr>
+        <tr><td>托管平台 OAuth/API</td><td>私有库克隆、PR 跳转</td><td>仅保留纯 URL 操作，功能入口隐藏</td></tr>
+        <tr><td>平台采集 API 与 FFmpeg</td><td>录屏画面/音频采集与编码</td><td>采集 API 不可用时禁用录制并说明；硬件编码不可用时回退软件编码</td></tr>
+      </table>
+
+      <h3>13.2 风险</h3>
+      <table>
+        <tr><th style="width:170px">风险</th><th>影响</th><th style="width:90px">等级</th><th>应对</th></tr>
+        <tr><td>上游代码许可义务</td><td>若直接复用代码/插件，可能触发传染性开源义务，影响商业化</td><td>高</td><td>立项即做许可评审；只参考能力与交互，代码自研；建立第三方依赖清单与许可证扫描</td></tr>
+        <tr><td>Git 版本输出差异</td><td>解析失败导致状态显示错误，是最伤信任的缺陷</td><td>高</td><td>能力探测 + 多版本回归矩阵；解析失败降级为原文展示而非猜测；关键状态以状态文件为准</td></tr>
+        <tr><td>大仓库性能</td><td>首屏不达标直接失去目标用户</td><td>高</td><td>P0 即建基准仓库与压测门槛；索引缓存与图简化可作为提前项</td></tr>
+        <tr><td>破坏性操作事故</td><td>一次数据丢失足以终结产品口碑</td><td>高</td><td>备份 ref 强制化、恢复中心、故障注入演练；宁可阻止操作也不无备份执行</td></tr>
+        <tr><td>功能范围过大</td><td>21 个模块、六类资源同时推进，任一类拖期都会阻塞整体</td><td>高</td><td>按模块设独立退出条件；分波次内测但对外发布仍以 P0 全通过为准；每周核对一次范围与剩余工作量，超阈值触发让步顺序（第 18.7 节）；录屏 P0 只保留录制+导出+关联，编辑器留 P1</td></tr>
+        <tr><td>录屏管线跨平台差异</td><td>Linux Wayland 光标/系统音频缺失、macOS 权限变更，导致“同一功能三平台不一致”</td><td>高</td><td>能力矩阵前置写清；缺失能力明示而非静默降级；录制 helper 独立进程可单独回滚</td></tr>
+        <tr><td>录屏内容泄露</td><td>录制画面包含密钥、客户数据或生产库结果，视频被贴到公开 Issue</td><td>高</td><td>默认窗口录制 + 录制中红点 + 暂停遮蔽；不自动上传；公开远端关联前提示；sidecar 严格脱敏</td></tr>
+        <tr><td>凭据集中风险</td><td>DB/SSH/Docker/AI 密钥集中在一个入口，泄露即全失守</td><td>高</td><td>统一凭据库 + 最小暴露 + 不落日志；导出默认脱敏；启动时校验凭据库权限</td></tr>
+        <tr><td>AI 数据出境</td><td>查询结果、日志、配置被发送到第三方模型，触发合规与泄密</td><td>高</td><td>发送前预览 + 默认脱敏 + 按连接关闭；默认不发送文件与结果集全文；审计可追溯</td></tr>
+        <tr><td>Docker 高权限</td><td>docker socket 近似 root，误删容器/卷影响业务</td><td>高</td><td>默认只读浏览；写操作逐次确认并展示挂载卷；远程优先 TLS；不自动提权</td></tr>
+        <tr><td>数据库驱动矩阵</td><td>15 类引擎、版本与平台组合过多，测试覆盖不足</td><td>中</td><td>每类锁定一个基线版本；容器化测试矩阵；不支持版本明说，不静默降级</td></tr>
+        <tr><td>插件生态冷启动</td><td>插件体系投入大但无第三方参与</td><td>中</td><td>先做内置插件验证模型；API 在 P1 后再对外开放；不把插件市场作为 P0/P1 成功标准</td></tr>
+        <tr><td>企业策略引发抵触</td><td>过严校验导致用户绕过工具</td><td>中</td><td>默认只警告不阻断；阻断需组织显式开启；提供带理由绕过并留痕</td></tr>
+        <tr><td>隐私与遥测质疑</td><td>企业环境禁止任何外联</td><td>中</td><td>默认全关、可完全离线、提供“零外联”部署说明</td></tr>
+      </table>
+
+      <h3>13.3 尚需确认（会改变方案的问题）</h3>
+      <table>
+        <tr><th style="width:36px">#</th><th>问题</th><th>当前暂定</th><th style="width:230px">若答案不同，需要改什么</th></tr>
+        <tr><td>1</td><td>Linux 首发覆盖到什么程度？</td><td>Ubuntu 22.04 / Fedora 38 + AppImage / deb / rpm</td><td>三平台同版是已确认前提；残留问题是发行版与 CPU 架构覆盖：Linux ARM64、Windows ARM64 是否首发，用 AppImage 兜底其他发行版是否可接受</td></tr>
+        <tr><td>2</td><td>是否需要商业化（付费/企业授权）？</td><td>未定；PRD 按“可免费内测、能力可分层”设计</td><td>若商业化：许可策略、更新通道、插件市场与遥测合规需前置</td></tr>
+        <tr><td>3</td><td>是否允许参考/复用上游代码或插件？</td><td>只参考能力与交互，代码自研</td><td>若允许复用：整体改为 GPL 兼容路线，商业化路径受限</td></tr>
+        <tr><td>4</td><td>首个发布面向个人还是企业团队？</td><td>先个人开发者与小组内测，企业能力放 P2</td><td>若先企业：策略、审计、集中部署需提前到 P0/P1</td></tr>
+        <tr><td>5</td><td>Git Notes 是否纳入范围？</td><td>本期未细化，列为已知缺口</td><td>若需要：在 M2 增加 Notes 查看/编辑，并在附录对照表补一行</td></tr>
+        <tr><td>6</td><td>录屏是否要像 HexHub 一样全部进 P0？</td><td>当前按“录制+导出+Git 关联 P0，剪辑/缩放/标注/字幕 P1”设计</td><td>若全进 P0：REC-07～10 升 P0，P0 由 97 增至 101，交付判定需增加编辑器链路，录制 helper 与编辑器必须拆成两个独立里程碑</td></tr>
+      </table>
+      <div class="note"><b>已知缺口（本稿未覆盖，需在 P1 评审补齐）</b>Git Notes 的查看与编辑、Gource 类可视化插件的具体交互、托管平台 PR 创建的表单细节、自动更新通道与回滚策略。这些不阻塞 P0，但不能在 P1 验收时“以为已经写过”。</div>
+    </section>
+
+    <section id="s14">
+      <h2><span class="num">14</span>附录：GitExtensions 能力对照表</h2>
+      <p class="lead">左侧为上游在线手册的功能条目（2026-11-17 读取），右侧为本产品承接模块与优先级。此表是“是否漏功能”的检查清单，不是开发排期表。</p>
+      <table>
+        <tr><th style="width:250px">上游能力</th><th style="width:150px">承接模块</th><th style="width:70px">优先级</th><th>差异说明</th></tr>
+        <tr><td>安装 / 便携版 / 首次设置</td><td>M1 · M10</td><td><span class="p0">P0</span></td><td>安装即用，不做“先配置 Git 路径才能用”的强制门槛；便携版保留</td></tr>
+        <tr><td>仪表盘（Dashboard）</td><td>REPO-05</td><td><span class="p1">P1</span></td><td>增加 ahead/behind、未提交数、批量 fetch（对应上游 #4377/#6485）</td></tr>
+        <tr><td>新建 / 打开 / 克隆仓库</td><td>REPO-01～03</td><td><span class="p0">P0</span></td><td>克隆失败可续传；目标目录保护；认证失败不循环弹窗</td></tr>
+        <tr><td>克隆 GitHub 仓库</td><td>REPO-02 + INTEG-04</td><td><span class="p1">P1</span></td><td>统一到托管平台登录，不单独做 GitHub 专用流程</td></tr>
+        <tr><td>设置：常规 / 外观 / 颜色 / 字体 / 修订链接 / 构建服务器 / 脚本 / 热键 / Shell 扩展 / 高级 / 确认</td><td>M10</td><td><span class="p0">P0 基础</span></td><td>全部设置可搜索、分组、导入导出（对应 #1707）</td></tr>
+        <tr><td>仓库浏览：版本图 / 搜索 / 过滤 / 快速搜索 / 跳转提交</td><td>M2</td><td><span class="p0">P0</span></td><td>虚拟滚动 + 增量加载；过滤时明确提示“图已简化”</td></tr>
+        <tr><td>文件历史（自动跟踪重命名）</td><td>HIST-06</td><td><span class="p0">P0</span></td><td>明确说明跨合并追踪的局限，不夸大能力</td></tr>
+        <tr><td>提交详情 / 差异查看 / Blame</td><td>HIST-02/03/07</td><td><span class="p0">P0</span></td><td>大文件与二进制降级策略；词级 diff；Blame 钻取</td></tr>
+        <tr><td>提交 / 暂存 / 行级暂存 / 撤销改动 / Stash</td><td>M3 · WORK-02</td><td><span class="p0">P0</span></td><td>行号漂移处理；放弃改动走回收站 + 快照</td></tr>
+        <tr><td>Amend 提交</td><td>COMMIT-06</td><td><span class="p0">P0</span></td><td>已推送时明确强推影响</td></tr>
+        <tr><td>标签 / 分支 / 孤儿分支 / 检出 / 合并 / 变基 / 交互式变基 / 删除分支</td><td>M4</td><td><span class="p0">P0 基础</span></td><td>合并前冲突预演；变基全程可 abort；合并提交父选择</td></tr>
+        <tr><td>补丁：创建 / 应用</td><td>WORK-01</td><td><span class="p1">P1</span></td><td>应用前 --check；支持 3-way</td></tr>
+        <tr><td>远程管理 / GCM / SSH 密钥 / PuTTY / OpenSSH</td><td>M5</td><td><span class="p0">P0 主体</span></td><td>错误分类；凭据失败限次；WSL 路径会话复用（对应 #11839）</td></tr>
+        <tr><td>拉取 / 推送</td><td>REMOTE-03/04</td><td><span class="p0">P0</span></td><td>推送前预览；禁止裸 force；force-with-lease 失败不静默重试</td></tr>
+        <tr><td>合并冲突处理</td><td>M6</td><td><span class="p0">P0</span></td><td>三方合并编辑器 + 残留标记校验 + 状态可恢复</td></tr>
+        <tr><td>修改历史：cherry-pick / revert / 修改最后提交 / 修改旧提交 / autosquash / reword</td><td>M7</td><td><span class="p1">P1</span></td><td>统一走 rebase 内核；改写前强制备份 ref</td></tr>
+        <tr><td>Notes（Git 附注）</td><td>未列入</td><td><span class="p2">P2</span></td><td><b>已知缺口</b>：需在 P1 评审时补齐查看/编辑需求</td></tr>
+        <tr><td>子模块：管理 / 添加 / 删除</td><td>WORK-05</td><td><span class="p1">P1</span></td><td>递归进度与失败清单；移除前提示删除工作区文件</td></tr>
+        <tr><td>Worktree 管理</td><td>WORK-04</td><td><span class="p1">P1</span></td><td>同分支不可双检出；脏工作树删除保护</td></tr>
+        <tr><td>维护：压缩数据库 / 恢复丢失对象 / 修正用户名</td><td>M9</td><td><span class="p1">P1</span></td><td>只读优先；不自动删除任何对象</td></tr>
+        <tr><td>忽略文件</td><td>WORK-06</td><td><span class="p1">P1</span></td><td>三处 ignore 统一入口；已跟踪文件提示先取消跟踪</td></tr>
+        <tr><td>翻译 / 切换语言</td><td>SET-05</td><td><span class="p1">P1</span></td><td>中英内置；语言包可扩展；Git 原文不译</td></tr>
+        <tr><td>平台文件管理器入口（Explorer / Finder / Nautilus）</td><td>INTEG-01</td><td><span class="p0">P0</span></td><td>入口加载 &lt; 300 ms；Explorer 适配 Win11 一级菜单；Finder / Nautilus 入口可用；不可用时隐藏；卸载无残留</td></tr>
+        <tr><td>Visual Studio 集成 / 命令行</td><td>INTEG-02/03</td><td><span class="p0">CLI·P0</span></td><td>CLI 先行；VS 扩展 P1；均以“打开与查看”为主</td></tr>
+        <tr><td>插件：AutoCompile / SubModules / Bitbucket Server / 创建本地跟踪 / 删除过期分支 / 查找大文件 / Gerrit / GitHub / GitFlow / Gource / Impact Graph / Jira / Commit Hint / 周期性 fetch / 代理切换 / Release Notes / Statistics</td><td>M12 · WORK-07</td><td><span class="p1">P1</span></td><td>内置插件延迟加载、权限声明、崩溃隔离；GitHub Enterprise 支持（对应上游缺口）</td></tr>
+        <tr><td>多平台运行（Windows / macOS / Linux）</td><td>PLAT-01～04</td><td><span class="p0">P0</span></td><td>本期即三平台同版交付（对标 HexHub 形态）；跨平台是前提，不再作为 P2 评估项</td></tr>
+        <tr><td>Git 速查表（Cheat Sheet）</td><td>—</td><td>不做</td><td>以“等效命令 + 上下文帮助”替代静态速查表</td></tr>
+      </table>
+      <p class="note"><b>对照结论</b>27 组上游能力中，P0 承接 15 组（原 P2 的多平台运行已提前到 P0，由 PLAT-01～04 承接）、P1 承接 10 组、P2 承接 1 组、明确不做 1 组；唯一实质缺口是 Git Notes。这意味着“功能类似”的目标可以通过分期达成，而不需要在一个版本里硬塞全部能力。</p>
+    </section>
+
+    <section id="s15">
+      <h2><span class="num">15</span>UI 设计规范：用 unslop 的九轮审查把“AI 味”挡在门外</h2>
+      <p class="lead">本章不是另起一套视觉方案，而是给第 7 章的需求加一层<strong>可逐项打勾的界面约束</strong>。方法来自 unslop（Damir Sokolovsky，CC BY 4.0），已按其要求保留署名；以下规则是针对跨平台 Git 桌面客户端（Windows / macOS / Linux）做的改编，不是原文照搬。平台差异只在窗口装饰、字体回退、快捷键符号与菜单位置，版式与组件规则三平台一致。</p>
+
+      <div class="note"><b>为什么 Git 客户端最容易“AI 味”</b>Git 工具的信息密度天然很高：分支、提交、差异、状态、快捷键同时出现。模型生成界面时最常用的补救办法就是加渐变、发光、胶囊、emoji 和居中大标题——这恰好会把“看懂仓库状态”这件正事遮住。九轮审查的顺序（间距 → 颜色 → 图标 → 文案 → 字体 → 布局 → 细节 → 视觉 → 动效）本质上是“先让信息站直，再谈好看”。</div>
+
+      <h3>15.1 先定方向：五行，写完再动手</h3>
+      <table>
+        <tr><th style="width:110px">项</th><th>本产品的答案</th><th style="width:280px">它约束了什么</th></tr>
+        <tr><td><b>Product</b></td><td>给跨平台开发者的 Git 客户端：一眼看懂历史，安全地改写历史，少开一次命令行。三平台同一套信息架构，不因操作系统改变操作路径。</td><td>所有界面首先服务“理解状态”，其次才是“执行操作”</td></tr>
+        <tr><td><b>Character</b></td><td><b>精确、克制、有一点温度</b></td><td>禁用“简洁 / 现代 / 高级 / 轻奢”这类放之四海皆准的词；温度体现在文案与空态，不体现在发光</td></tr>
+        <tr><td><b>World</b></td><td>制图工作台与仪表：石墨、细刻线、黄铜标记、纸面留白</td><td>中性色向石墨偏冷；点缀色取黄铜，不进背景与表面</td></tr>
+        <tr><td><b>Moments</b></td><td>① 版本图（唯一允许高色彩密度的区域，分支色必须可区分且有意义）② 差异视图的语义色（增 / 删 / 词级高亮）</td><td>彩色只活在这两处；其余界面一律静默</td></tr>
+        <tr><td><b>Signature</b></td><td><b>键帽式提示</b>：快捷键、等效命令、可复制片段统一用小键帽呈现</td><td>只在开发者相关处出现；成为“只有这个产品会有”的细节</td></tr>
+      </table>
+      <p class="note"><b>模板检验（每轮评审都问一次）</b>把产品名换成别的 Git 客户端，这套界面还成立吗？如果成立，说明版本图的表达、键帽提示、等效命令面板这三处“签名”还不够强，方向要再推一步。</p>
+
+      <h3>15.2 九轮审查：顺序不可变，每轮全屏过一遍</h3>
+      <table>
+        <tr><th style="width:76px">轮次</th><th>本产品规则</th><th style="width:220px">明确禁止</th><th style="width:200px">验收（可观察）</th></tr>
+        <tr><td><b>1 间距</b></td><td>全部落在 4px 网格；引用树 240–280 宽、行高 32–36、行间 2–4；面板内边距 16，卡片 20–24，页面边缘 24–32；图标一列对齐，数字右对齐。</td><td>13px、11px 这类一次性魔法值；同一列表行高不一；靠负 margin 硬凑对齐</td><td>遮住颜色只看灰度截图，仍能看出分组与层级</td></tr>
+        <tr><td><b>2 颜色</b></td><td>一条石墨中性 ramp；三个文字角色（主 / 次 / 弱）；界面点缀色只有一个黄铜色，且只用于主操作、当前选中、唯一关键数字；语义色（绿增 / 红删）只表意、降饱和；边框为 6–10% 透明度发丝线；深色主题靠表面层级而非阴影。</td><td>紫色/蓝色渐变、渐变文字、彩色发光与彩色阴影、霓虹边框、背景色块、多套“淡紫”文字</td><td>截图中除版本图与差异视图外，彩色像素占比极低；点缀色与文字对比度实测 ≥ 4.5:1</td></tr>
+        <tr><td><b>3 图标</b></td><td>单一线性图标集（优先系统 Fluent 图标，其次 Lucide）；16 或 18px、1.5 描边；图标列固定宽度，图标与文字间距 8–10；状态用 6px 圆点，不用彩色图标。</td><td>emoji 当图标或标签装饰；同一界面混用两套图标；图标各自染色</td><td>任意列表截图中，图标左边缘在同一条竖线上</td></tr>
+        <tr><td><b>4 文案</b></td><td>短标签（“搜索”，不是“搜索任何内容…”）；按钮以动词开头；错误提示三段式：发生了什么 → 为什么 → 下一步（可复制命令）；数字统一格式且用等宽；空态写“为什么空、怎么开始”。</td><td>感叹号、“欢迎回来 👋”、夸大词（极速 / 无缝 / 魔法）、编造的统计与假数据</td><td>把所有按钮文案单独抄出来，能看出每个动作的结果</td></tr>
+        <tr><td><b>5 字体</b></td><td>界面按平台回退链取系统 UI 字体：Windows Segoe UI Variable、macOS SF Pro、Linux Noto Sans / 发行版默认，不内嵌商用字体；字号 12 / 13 / 14 / 16 / 20 / 24 六级；字重 400 / 500，600 仅用于极少数强调；哈希、计数用等宽（Windows Cascadia Mono / macOS SF Mono / Linux JetBrains Mono 或系统等宽）并启用等宽数字。</td><td>全大写宽字距小标题、斜体强调、小字号负字距、700 以上大标题、渐变文字；在控件内写死某一平台的字体名</td><td>字号阶梯全屏不超过 6 级；三平台行高与字号必须一致，只允许字体族按平台替换；哈希在任何列表中都等宽对齐</td></tr>
+        <tr><td><b>6 布局</b></td><td>三栏：引用树 240–280 / 提交网格自适应 / 详情 320–420；窗口最小 1024×640；面板可拖拽且有最小宽度；首屏无空白带；工具栏只放高频动作。</td><td>窄居中单列、为“高级感”留大片空白、把主操作藏进二级菜单、卡片式仪表盘堆砌</td><td>1024 宽下三栏仍可用；1440 宽下网格不出现拉伸变形</td></tr>
+        <tr><td><b>7 细节</b></td><td>嵌套圆角：控件 8 / 卡片 12 / 面板 14，内圆角 = 外圆角 − 间距且不小于 4；计数与元信息用静默等宽文本；快捷键一律键帽；表格四种行状态（表头 / 当前使用值 / 选中 / 键盘焦点）必须可区分；焦点环始终可见。</td><td>胶囊化一切、发光计数徽标、用颜色单独区分状态、无焦点环</td><td>只用键盘走完提交主流程，任何一步都能看出“焦点在哪”</td></tr>
+        <tr><td><b>8 视觉</b></td><td>应用内不生成装饰插画；空态用产品真实内容（最近仓库、示例差异）或极简线性示意；版本图与差异视图承担全部“丰富度”。</td><td>玻璃拟态、噪点、光球、3D 悬浮物、机器人插画、AI 生成大图当空态</td><td>空态截图里没有任何与 Git 无关的装饰元素</td></tr>
+        <tr><td><b>9 动效</b></td><td>反馈 120–160ms、入场 200–240ms，全产品一条缓动曲线；只动颜色、透明度、位移；列表刷新用淡入而非整块重绘；尊重系统“减少动效”。</td><td>循环 pulse / 呼吸光、视差、卡片 hover 放大、弹跳弹簧、动画宽高与边距</td><td>开启“减少动效”后，所有界面仍可完整操作且无闪烁</td></tr>
+      </table>
+
+      <h3>15.3 设计 token（初始值，需在真实主题下实测对比度）</h3>
+      <table>
+        <tr><th style="width:120px">类别</th><th>浅色</th><th>深色</th><th style="width:210px">用法</th></tr>
+        <tr><td>背景 / 表面</td><td><span class="code">#F7F8FA</span> / <span class="code">#FFFFFF</span></td><td><span class="code">#15171B</span> / <span class="code">#1B1E23</span></td><td>深色主题的层级只靠表面差与发丝线，不加阴影</td></tr>
+        <tr><td>文字三档</td><td><span class="code">#101828</span> / <span class="code">#475467</span> / <span class="code">#98A2B3</span></td><td><span class="code">#E6E8EB</span> / <span class="code">#A8B0BA</span> / <span class="code">#6B7480</span></td><td>主文字、次文字、元信息三档，不再增加第四档</td></tr>
+        <tr><td>点缀（黄铜）</td><td><span class="code">#8A5A22</span></td><td><span class="code">#C08A4A</span></td><td>主操作、当前选中、唯一关键数字；不用于大面积填充</td></tr>
+        <tr><td>语义</td><td>增 <span class="code">#3E7A52</span> / 删 <span class="code">#A0483F</span></td><td>增 <span class="code">#6FA57F</span> / 删 <span class="code">#C97C72</span></td><td>只用于差异与状态；不延伸到按钮与标题</td></tr>
+        <tr><td>圆角</td><td colspan="2">控件 8 / 卡片 12 / 面板 14</td><td>胶囊只用于状态点与标签，不用于按钮</td></tr>
+        <tr><td>间距</td><td colspan="2">4 / 8 / 12 / 16 / 20 / 24 / 32 / 40 / 48</td><td>不在名单里的值需在设计评审中说明理由</td></tr>
+      </table>
+
+      <h3>15.4 关键组件规则</h3>
+      <table>
+        <tr><th style="width:130px">组件</th><th>必须</th><th style="width:250px">禁止</th></tr>
+        <tr><td>主按钮</td><td>每个视图最多一个；文案为动词（提交、推送、继续）；危险动作用语义红且需二次确认</td><td>同一行两个实心主按钮；把“取消”做成实心主按钮</td></tr>
+        <tr><td>提交网格</td><td>行高一致、ref 徽标静默、版本图线宽统一、选中态用表面差 + 发丝线</td><td>渐变行背景、发光选中、每行一个彩色图标</td></tr>
+        <tr><td>差异视图</td><td>增删语义色 + 词级高亮；行号等宽右对齐；空白变更可标注</td><td>彩虹配色、发光行、用颜色单独表达“冲突已解决”</td></tr>
+        <tr><td>引用徽标</td><td>本地 / 远程 / 标签三类用文本与形状区分，颜色克制</td><td>用五种彩色胶囊区分五种 ref</td></tr>
+        <tr><td>键帽提示</td><td>快捷键渲染为小键帽，并按平台显示 Ctrl 或 ⌘（如 Ctrl/⌘+K）；出现在菜单、提示、等效命令面板</td><td>把快捷键写进正文句子中间却不加样式；或在 macOS 上仍显示 Ctrl</td></tr>
+        <tr><td>空态</td><td>一句原因 + 一个动作 + 一个可关闭的说明入口</td><td>插画 + 励志文案 + 三个并列按钮</td></tr>
+        <tr><td>错误态</td><td>原因分类（认证 / 网络 / 冲突 / 权限）+ 下一步 + 可复制详情</td><td>只有一个“操作失败，请重试”</td></tr>
+        <tr><td>通知</td><td>任务完成只进状态栏 / 托盘，不抢焦点（对应上游 #6220）</td><td>完成弹窗置顶、闪烁任务栏图标</td></tr>
+        <tr><td>设置页</td><td>分组 + 搜索 + 最近修改置顶；每项一句话说明影响</td><td>把所有开关平铺成一长列</td></tr>
+      </table>
+
+      <h3>15.5 “AI 味”审计清单（上线前逐条排除）</h3>
+      <ul>
+        <li>紫色或蓝紫渐变出现在任何表面、标题或按钮上；发光、彩色阴影、霓虹描边。</li>
+        <li>emoji 作为分支名、标签或按钮图标；标题前的装饰性 emoji。</li>
+        <li>“New ✨ / Beta 🚀 / PRO”这类高亮胶囊，且产品并不真的需要分级。</li>
+        <li>把计数、提交数、ahead/behind 做成发光胶囊或彩虹徽标。</li>
+        <li>卡片 hover 放大、弹跳、循环呼吸光、无意义的骨架循环。</li>
+        <li>每个小标题都配一个图标，且图标颜色各不相同。</li>
+        <li>窄居中单列的应用外壳；为“呼吸感”牺牲信息密度。</li>
+        <li>全大写、宽字距的英文小标题（如 <span class="code">REPOSITORY STATUS</span>）。</li>
+        <li>文案里出现感叹号、夸大词、无法核实的“10 倍更快”。</li>
+        <li>空态使用通用 AI 插画，与 Git 无关。</li>
+      </ul>
+
+      <h3>15.6 它约束了哪些既有需求</h3>
+      <table>
+        <tr><th style="width:150px">受影响需求</th><th>本章追加的约束</th></tr>
+        <tr><td>HIST-01 / HIST-03</td><td>版本图与差异视图是仅有的两个“色彩丰富区”；其余界面静默，且图线颜色必须在色盲模式下仍可区分。</td></tr>
+        <tr><td>COMMIT-01 / COMMIT-02</td><td>暂存与变更列表行高一致；行级选择态不能只靠颜色表达；部分暂存的行号漂移必须可见。</td></tr>
+        <tr><td>CONFLICT-02</td><td>三方合并编辑器用三栏等宽 + 结果栏固定宽度；冲突块用发丝线与标签，不用发光。</td></tr>
+        <tr><td>M10 外观</td><td>主题只提供浅 / 深 / 跟随系统三档；自定义仅限点缀色与字号，不允许自定义渐变与圆角半径。</td></tr>
+        <tr><td>INTEG-01 / 通知</td><td>Explorer 菜单与通知遵循同一套图标、字号与键帽规则，不另造一套视觉。</td></tr>
+      </table>
+      <p class="note"><b>落地方式</b>本章的九轮清单直接作为 UI 评审 checklist：每轮一条结论（通过 / 待修 / 不适用），附截图；组件按 15.4 建一套内部组件库，禁止在业务页面写一次性样式。<b>署名</b>unslop by Damir Sokolovsky，CC BY 4.0，https://github.com/heydamir/unslop。</p>
+    </section>
+
+        <section id="s16">
+      <h2><span class="num">16</span>跨平台桌面架构与 P0 服务面</h2>
+      <p class="lead">P0 服务面按 <b>.NET 10 + ABP v10.6.1</b> 落地，严格五层、CQRS 总线、EF Core 10 与 UnitOfWork 事务边界；桌面端仍以本地 Git 闭环为第一优先级，形态对标 HexHub 这类跨平台开发工具。跨平台不是“以后再说”，而是 P0 的交付前提；服务面不可用时只降团队能力，不锁本地 Git。</p>
+
+      <h3>16.1 交付形态（对标 HexHub 的公开事实）</h3>
+      <table>
+        <tr><th style="width:130px">平台</th><th>系统要求</th><th style="width:300px">产物</th></tr>
+        <tr><td>Windows</td><td>Windows 10+ / Server 2016+</td><td>安装版（每用户安装，不强制管理员权限）+ 便携版；x64 与 arm64</td></tr>
+        <tr><td>macOS</td><td>macOS 11+</td><td><span class="code">.dmg</span>（Apple 芯片 / Intel 双架构）+ <span class="code">.zip</span> 便携包</td></tr>
+        <tr><td>Linux</td><td>主流发行版（glibc 2.31+）</td><td><span class="code">AppImage</span> / <span class="code">deb</span> / <span class="code">rpm</span> / <span class="code">tar.gz</span></td></tr>
+      </table>
+      <p class="note"><b>形态约束</b>三平台同一套功能与同一套快捷键语义（Windows/Linux 用 Ctrl，macOS 用 Command）；单包体积目标 &lt; 200 MB；启动到可交互 &lt; 3 秒（中等仓库）；不要求联网即可使用，更新检查可关闭。</p>
+
+      <h3>16.2 技术选型（替换 WPF 的决定）</h3>
+      <table>
+        <tr><th style="width:120px">维度</th><th style="width:240px">选择</th><th>理由</th><th style="width:250px">替代方案与代价</th></tr>
+        <tr><td>UI 框架</td><td><b>Avalonia 11.x + .NET 10 + MVVM</b>（CommunityToolkit.Mvvm）</td><td>同一套 C#/XAML 产出三平台原生窗口；虚拟化列表与自定义绘制能承载版本图；团队 .NET 能力可直接复用</td><td>WPF 仅 Windows，直接否决；MAUI 无官方 Linux；Electron/Tauri 需引入 JS/Rust 栈，Git 进程管理与内存占用不占优</td></tr>
+        <tr><td>Git 执行</td><td>一律调用系统 <span class="code">git</span> CLI</td><td>三平台行为一致、hook 生效、可解释；避免 libgit2 与 CLI 差异</td><td>全 libgit2 读加速在三平台编译与行为一致性成本高，仅作为可选只读缓存</td></tr>
+        <tr><td>本地数据</td><td>设置用文件；索引、日志、审计用 SQLite</td><td>跨平台单文件、可备份、可导出；不依赖系统服务</td><td>不用注册表（Windows）或 NSUserDefaults（macOS）存业务数据，避免平台分裂</td></tr>
+        <tr><td>打包与更新</td><td>Velopack（.NET 跨平台）或各平台原生打包；更新清单签名</td><td>一套更新逻辑覆盖三平台，支持差分包与回滚</td><td>各平台各写一套更新器，维护成本高且易出现“更新后打不开”</td></tr>
+        <tr><td>进程模型</td><td>主进程 + Git 子进程 + 插件隔离进程</td><td>Git 与插件崩溃不拖垮 UI；跨平台一致</td><td>进程内插件在 macOS 公证与沙箱下更易触发权限问题</td></tr>
+      </table>
+      <div class="warn"><b>这是产品决定，不是事实</b>Avalonia 是本稿推荐，理由是团队栈与三平台交付成本；若研发评审认为大仓库版本图性能不达标，替代顺序为：Avalonia 自绘优化 → 局部原生控件 → 重新评估 Tauri（需接受前端栈切换）。调整需在架构评审记录中说明。</div>
+
+      <h3>16.3 平台差异矩阵（必须抽象，不允许散落在业务代码里）</h3>
+      <table>
+        <tr><th style="width:120px">能力</th><th>Windows</th><th>macOS</th><th>Linux</th><th style="width:210px">统一契约</th></tr>
+        <tr><td>凭据存储</td><td>Credential Manager（DPAPI）</td><td>Keychain</td><td>Secret Service（libsecret），不可用时加密文件 + 0600 权限</td><td><span class="code">ICredentialStore</span>：读/写/删/是否存在；失败不回退到明文</td></tr>
+        <tr><td>文件监视</td><td>ReadDirectoryChangesW</td><td>FSEvents</td><td>inotify</td><td>合并去抖后只发“仓库状态可能变化”，由上层重新校验</td></tr>
+        <tr><td>Git 探测</td><td>Program Files、PATH、注册表安装项</td><td>Homebrew、/usr/bin、Xcode CLT</td><td>/usr/bin、/usr/local/bin、发行版包路径</td><td>展示实际生效版本；缺失时给平台对应的安装指引</td></tr>
+        <tr><td>路径与大小写</td><td>盘符、UNC、长路径；通常不区分大小写</td><td>POSIX；默认不区分大小写（APFS）</td><td>POSIX；区分大小写</td><td>一律按真实路径解析；大小写敏感检测结果写入仓库上下文</td></tr>
+        <tr><td>行尾</td><td>CRLF 常见</td><td>LF</td><td>LF</td><td>以仓库 <span class="code">core.autocrlf</span> 为准，界面只做提示不改写</td></tr>
+        <tr><td>通知</td><td>Toast / 任务栏角标</td><td>通知中心 / Dock 角标</td><td>libnotify / 托盘</td><td>只发“完成/失败/需输入”三类；需输入才允许激活窗口（承接 FIX-01）</td></tr>
+        <tr><td>菜单与快捷键</td><td>窗口菜单 + Ctrl</td><td>全局应用菜单 + Command</td><td>窗口菜单 + Ctrl</td><td>命令 ID 与键位分离；展示时按平台渲染 ⌘ / Ctrl</td></tr>
+        <tr><td>文件管理器</td><td>Explorer 右键菜单</td><td>Finder 服务 / Quick Action</td><td>Nautilus 脚本 / Dolphin 服务菜单</td><td>能力可选安装、可卸载；不可用时隐藏入口而不是报错</td></tr>
+        <tr><td>窗口装饰</td><td>自定义标题栏 + 系统按钮</td><td>保留红黄绿交通灯，标题栏可透明</td><td>CSD 或跟随桌面主题</td><td>不强行统一成一套外观，控件内边距按平台微调</td></tr>
+        <tr><td>字体与缩放</td><td>Segoe UI Variable；125%–200%</td><td>SF Pro；Retina 2x</td><td>Noto Sans / 发行版默认；分数缩放</td><td>字号用逻辑像素；1x/1.25x/1.5x/2x 截图基线（承接 FIX-05）</td></tr>
+      </table>
+
+      <h3>16.4 打包、签名与更新</h3>
+      <table>
+        <tr><th style="width:96px">平台</th><th>产物</th><th>签名 / 信任</th><th style="width:200px">验收</th></tr>
+        <tr><td>Windows</td><td>MSIX 或每用户 EXE 安装器 + 便携 zip</td><td>Authenticode 代码签名（含时间戳）</td><td>无“未知发布者”警告；卸载不留注册表与缓存</td></tr>
+        <tr><td>macOS</td><td>dmg（arm64 / x64 或 universal）+ zip</td><td>Developer ID 签名 + 公证（notarization）+ hardened runtime</td><td>首次打开无“已损坏/无法验证开发者”；Gatekeeper 通过</td></tr>
+        <tr><td>Linux</td><td>AppImage、deb、rpm、tar.gz</td><td>GPG 签名校验和；仓库元数据签名</td><td>AppImage 免安装可运行；deb/rpm 依赖声明完整；无 root 也能跑</td></tr>
+        <tr><td>更新</td><td>分平台更新清单（签名）+ 差分包</td><td>清单与包双重签名；拒绝降级到未签名版本</td><td>更新失败自动回滚到上一版本；可关闭检查；离线可用</td></tr>
+      </table>
+      <p class="note"><b>构建基线</b>CI 必须同时产出三平台产物并在各自系统上跑冒烟（不能只在 Windows 交叉编译）；版本号、Git 提交、构建时间写入“关于”页与诊断包，便于用户报障时定位。</p>
+
+      <h3>16.5 P0 服务面（.NET 10 + ABP v10.6.1）</h3>
+      <p class="lead">服务面是 P0 交付门，不是“以后再说”的商业化附件。它按 ABP v10.6.1 模块化单体交付，严格五层、CQRS 总线、EF Core 10、UnitOfWork 装饰器；桌面端通过 <b>RESTful API + Contracts</b> 接入，断网按缓存与宽限期降级。详细需求见 7.22，REST 规约见 16.5.1，架构基线见《GitDesk-后端架构基线-v1.2.html》。</p>
+      <table>
+        <tr><th style="width:148px">维度</th><th>基线</th><th style="width:250px">硬约束</th></tr>
+        <tr><td>运行时 / 框架</td><td>.NET 10；ABP v10.6.1 模块化单体</td><td>不做微服务、API 网关、消息队列；一个 Host 承载多个 ABP Module。</td></tr>
+        <tr><td>分层</td><td><b>Domain / Application / Contracts / EFCore / HttpApi</b></td><td>依赖单向；Domain 不引用 EF/Http；Controller 不直接引用 DbContext。</td></tr>
+        <tr><td>CQRS</td><td><b>CommandBus / QueryBus + 装饰器</b></td><td>命令经校验、授权、UnitOfWork、Outbox；查询只读、NoTracking、不包事务。</td></tr>
+        <tr><td>持久化</td><td>EF Core 10 + Fluent 映射 + Migration</td><td>禁止 Data Annotation 配表；每模块独立迁移；生产库禁止运行时自动迁移。</td></tr>
+        <tr><td>事务</td><td><b>UnitOfWork 装饰器</b>统一事务边界</td><td>Handler 禁止手动 Begin/Commit；嵌套复用环境事务；异常回滚；Outbox 同事务。</td></tr>
+        <tr><td>认证 / 租户</td><td>ABP Identity + OpenIddict；多租户</td><td>OIDC PKCE/设备码；跨租户零越权；令牌不进日志与明文配置。</td></tr>
+        <tr><td>桌面降级</td><td>本地优先 + 缓存 + 宽限</td><td>服务 5xx/断网不阻断本地 Git；团队能力明示不可用；恢复后幂等补传。</td></tr>
+      </table>
+      <h3>16.5.1 桌面调用服务面的 RESTful API 契约</h3>
+      <p class="lead">服务面对外只提供 <b>RESTful API</b>；桌面端通过 OpenAPI 3.1 生成的类型化客户端访问，不直连数据库、不直接调用 Handler。接口以资源为中心，URL 不放动词，HTTP 方法表达意图，状态码表达结果；RPC 风格端点一律不进入 P0。</p>
+      <table>
+        <tr><th style="width:140px">约束</th><th>基线</th><th style="width:300px">验收 / 硬规则</th></tr>
+        <tr><td>资源化 URL</td><td>统一前缀 <span class="code">/api/v1</span>；资源用复数名词；嵌套不超过两层；动作落为子资源。</td><td>示例：<span class="code">GET /workspaces/{id}/repositories</span>、<span class="code">POST /audit-event-batches</span>、<span class="code">POST /plugins/{id}/releases/{rid}/revocations</span>、<span class="code">POST /licenses/{id}/activations</span>；禁止 <span class="code">/getX</span>、<span class="code">/createX</span>。</td></tr>
+        <tr><td>方法与状态码</td><td>GET 安全无副作用；POST 创建；PUT 全量替换；PATCH 局部更新；DELETE 幂等删除。</td><td>创建 <b>201 + Location</b>；异步 <b>202 + Location</b>；无体 <b>204</b>；缓存 <b>304</b>；冲突 <b>409</b>；前置条件失败 <b>412</b>；校验失败 <b>422</b>；限流 <b>429 + Retry-After</b>；禁止 200 包 <span class="code">success=false</span>。</td></tr>
+        <tr><td>版本与弃用</td><td>URL 主版本 <span class="code">/api/v1</span>；媒体类型 <span class="code">application/vnd.gitdesk.v1+json</span>；Contracts 独立版本。</td><td>破坏性变更升 v2 或新合同版本；弃用返回 <span class="code">Deprecation</span>、<span class="code">Sunset</span>、<span class="code">Link rel="successor-version"</span>；同一 v1 内不得静默改字段语义。</td></tr>
+        <tr><td>分页、过滤与排序</td><td>审计、事件、插件索引用游标分页；默认 50，上限 100。</td><td>参数 <span class="code">page[size]</span> / <span class="code">page[cursor]</span> / <span class="code">filter[field]</span> / <span class="code">sort=field,-other</span>；返回 <span class="code">links.self/next/prev</span>；字段白名单；排序带 ID 兜底。</td></tr>
+        <tr><td>幂等与并发</td><td>创建类 POST/PATCH 支持 <span class="code">Idempotency-Key</span>；单资源 GET 返回 <span class="code">ETag</span>，更新用 <span class="code">If-Match</span>。</td><td>同键同体返回首次结果；同键不同体 <b>409/422</b>；幂等记录至少 24 h；ETag 不匹配 <b>412</b>；领域冲突 <b>409</b>；禁止静默覆盖。</td></tr>
+        <tr><td>错误</td><td>RFC 9457 <span class="code">ProblemDetails</span>：type/title/status/detail/instance/code/traceId/errors。</td><td>不返回堆栈、SQL、令牌、内部路径；401 与 403 分开；404 不泄露他人租户资源是否存在；错误码进 Contracts。</td></tr>
+        <tr><td>长任务与文件</td><td>插件扫描、审计导出用异步操作资源；插件包用 multipart 或预签名 URL。</td><td><b>202 + Location</b> 指向 <span class="code">/operations/{id}</span>；轮询带 <span class="code">Retry-After</span>；上传校验 SHA-256 与大小上限；禁止文件 base64 进 JSON。</td></tr>
+        <tr><td>桌面客户端</td><td>由 OpenAPI 3.1 生成类型化客户端；统一 ApiClient；Bearer + 租户 claim；TLS。</td><td>仅对 GET 与幂等命令重试；408/429/5xx 指数退避 + 抖动；4xx 不自动重试；base URL 走允许列表；断网进本地队列；不解析 HTML/堆栈。</td></tr>
+      </table>
+      <div class="warn"><b>明确不做</b>不托管 Git、不上传仓库内容、不执行服务端 Git、不做云录制/直播、不做模型内容中转。任何“为了团队能力而上传仓库”的提议，都不在本期范围。</div>
+
+      <h3>16.6 验证矩阵</h3>
+      <table>
+        <tr><th style="width:140px">维度</th><th>取值</th><th style="width:240px">必测组合</th></tr>
+        <tr><td>系统</td><td>Windows 10 22H2 / 11；macOS 11、13、14；Ubuntu 22.04、Fedora 38</td><td>每个系统至少 1 台真机或虚拟机</td></tr>
+        <tr><td>架构</td><td>x64、arm64（Apple 芯片必测）</td><td>macOS arm64 与 Windows x64 为发布门槛</td></tr>
+        <tr><td>显示</td><td>100%、125%、150%、200%；Retina 2x；Linux 分数缩放</td><td>截图基线比对（承接 FIX-05）</td></tr>
+        <tr><td>主题</td><td>浅色、深色、跟随系统</td><td>切换不丢状态、不闪烁</td></tr>
+        <tr><td>场景</td><td>克隆 1 GB 仓库、10 万提交仓库、子模块、WSL 路径、网络中断</td><td>三平台各跑一遍冒烟清单</td></tr>
+      </table>
+
+      <h3>16.7 需要改写的既有需求（跨平台带来的直接冲突）</h3>
+      <table>
+        <tr><th style="width:120px">需求</th><th>原假设</th><th>改为</th></tr>
+        <tr><td>REPO-01</td><td>盘符、UNC、长路径</td><td>增加 POSIX 路径、大小写敏感仓库、符号链接；Windows 专属项仅在 Windows 出现</td></tr>
+        <tr><td>REMOTE-05</td><td>Windows 凭据管理器 / GCM</td><td>抽象为凭据存储契约：Credential Manager / Keychain / Secret Service；GCM 仅在 Windows 可用</td></tr>
+        <tr><td>REMOTE-06</td><td>PuTTY / Pageant / WSL 路径</td><td>Windows 保留 PuTTY 与 WSL；macOS/Linux 用 OpenSSH + ssh-agent；界面按平台隐藏不适用项</td></tr>
+        <tr><td>INTEG-01</td><td>Explorer 右键菜单</td><td>改为“平台文件管理器集成”：Explorer / Finder / Nautilus，能力可选安装</td></tr>
+        <tr><td>SET-04</td><td>高 DPI 125%–200%</td><td>三平台缩放与 Retina；字体回退链按系统选择</td></tr>
+        <tr><td>MAINT-01</td><td>日志路径与脱敏</td><td>按平台规范存放（AppData / Library / XDG），脱敏规则同时覆盖 POSIX 与盘符路径</td></tr>
+      </table>
+
+      <h3>16.8 主要风险</h3>
+      <table>
+        <tr><th style="width:190px">风险</th><th>影响</th><th style="width:260px">缓解</th></tr>
+        <tr><td>Avalonia 大仓库版本图性能</td><td>滚动卡顿，直接违背 P0 体验目标</td><td>先做 10 万提交压测原型；不达标则自绘优化或局部原生控件</td></tr>
+        <tr><td>Linux 桌面碎片化</td><td>托盘、字体、缩放表现不一致</td><td>只承诺 Ubuntu/Fedora 两个基线；其他发行版“尽力支持”，用 AppImage 降低依赖差异</td></tr>
+        <tr><td>macOS 公证与权限</td><td>首次打开被拦截，或文件访问被沙箱限制</td><td>提前申请 Developer ID；非沙箱分发；对外部磁盘访问做授权引导</td></tr>
+        <tr><td>三平台构建成本</td><td>CI 与测试人力翻倍</td><td>同一套冒烟脚本；发布门槛只卡 macOS arm64 与 Windows x64，Linux 走容器化冒烟</td></tr>
+        <tr><td>签名证书成本</td><td>Windows 代码签名与 Apple 开发者年费</td><td>纳入发布预算；未签名包只用于内测，且显式警示</td></tr>
+      </table>
+    </section>
+
+    <section id="s17">
+      <h2><span class="num">17</span>Issue 台账：从用户抱怨到可验收项</h2>
+      <p class="lead">本章是 1.2 节与 M14 的底账。每条 issue 必须回答四件事：用户到底遇到什么、证据到什么程度、由哪条需求承接、怎么验收。只写“参考 #xxxx”不算纳入。</p>
+
+      <h3>17.1 取证方法与证据等级</h3>
+      <p>issue 来自上游公开列表（按评论数降序抓取的开放 issue，读取时间 2026-11-17）。为避免“凭标题想象用户场景”，本章把证据分成两级，并在表中逐条标注：</p>
+      <table>
+        <tr><th style="width:96px">等级</th><th>取证标准</th><th style="width:120px">条数</th><th style="width:260px">可用于</th></tr>
+        <tr><td><span class="p0">A</span></td><td>已读 issue 正文与首屏评论，核实了报告版本、复现步骤、当前行为与期望行为</td><td>6 条</td><td>可直接进入需求与验收；可作为 P0/P1 排期依据</td></tr>
+        <tr><td><span class="p1">B</span></td><td>仅核验标题、标签、评论数或点赞数，正文未读</td><td>6 条（另 1 条重复合并）</td><td>只能作为线索；补证前不得排期，见 17.4</td></tr>
+        <tr><td><span class="p2">C</span></td><td>与产品范围无关、非用户问题（如纯开发讨论）或无法核实</td><td>0 条</td><td>不纳入，但需在台账说明理由</td></tr>
+      </table>
+      <div class="warn"><b>一条硬规则</b>本稿不把“标题推测”写成“用户痛点”。B 级条目在正文中明确标注“正文未核验”，不得省略这四个字；补证完成后升级为 A 级并更新本表。</div>
+
+      <h3>17.2 台账（13 条，含 1 条重复合并）</h3>
+      <table>
+        <tr><th style="width:78px">Issue</th><th>用户真实场景（A 级为原文核实，B 级为标题级）</th><th style="width:86px">类型</th><th style="width:150px">处置与承接</th><th style="width:56px">优先级</th><th style="width:230px">验收锚点</th></tr>
+        <tr><td>#6220<br><span class="tag">A</span></td><td>用户发起长时间 pull 后切到其他应用并覆盖 GitExtensions 窗口；任务完成时窗口弹到最前但不获得焦点。报告明确期望“除非需要用户输入，否则不应弹到前台”。2019-02 报告，47 条评论。</td><td>体验缺陷</td><td><b>FIX-01</b> 任务完成不抢焦点</td><td><span class="p0">P0</span></td><td>记事本全屏覆盖下完成 pull：主窗口不出现在前台，托盘有完成标记，当前应用焦点不变</td></tr>
+        <tr><td>#1707<br><span class="tag">A</span></td><td>2013 年提出设置页顺序混乱，建议按 Git Integration / Global Git Settings / Local Git Settings / Performance / UI Options / Hotkeys / Scripts / Shell extension 重排；评论指出“关闭确认”属于危险项，应放在 Advanced 下。</td><td>体验优化</td><td><b>SET-02</b> 设置搜索与分组 + <b>FIX-04</b> 即时生效</td><td><span class="p1">P1</span></td><td>设置首页 6 组内两次点击可达任一常用项；搜索命中高亮；取消修改恢复原值</td></tr>
+        <tr><td>#5939<br><span class="tag">A</span></td><td>reflog 只能通过模态对话框查看，打开期间主窗口不可用，且不能搜索、不能查看提交内容；改用“show reflog references”后，reflog 提交与普通提交混在图里，无法区分、无法只筛 reflog、看不到 @{index} 与 reflog 时间/改写说明。</td><td>体验缺陷</td><td><b>HIST-08</b> Reflog 视图</td><td><span class="p1">P1</span></td><td>reflog 独立视图非模态；可只过滤 reflog；显示 @{index}、时间与操作说明；可打开提交内容</td></tr>
+        <tr><td>#2968<br><span class="tag">A</span></td><td>2015 年提出支持 git-lfs，获得 30+ 👍；用户在大文件仓库中无法正常克隆与拉取，指针文件影响日常使用。</td><td>能力缺口</td><td><b>REMOTE-08</b> Git LFS</td><td><span class="p1">P1</span></td><td>未安装 LFS 时明确提示“文件内容不完整”；安装后 clone 自动拉取；上传失败有告警与重试入口</td></tr>
+        <tr><td>#9409<br><span class="tag">A</span></td><td>2021 年报告“时不时无响应”：使用带子模块的仓库、同时打开主仓与子模块两个窗口，升级到 3.5.1 后出现；用户无法给出稳定复现步骤，只能描述日常点击菜单、按钮后偶发。</td><td>稳定性缺陷</td><td><b>FIX-02</b> 界面冻结看门狗</td><td><span class="p0">P0</span></td><td>人为注入 6 秒 UI 阻塞：自动生成诊断包、可查看最近 git 命令、任务可取消且不二次卡顿</td></tr>
+        <tr><td>#11839<br><span class="tag">A</span></td><td>2024 年报告：仓库位于 WSL2 路径、远端用带口令的 OpenSSH 密钥时，每次 git 操作都要求输入口令。原因是 GitExtensions 固定执行 <span class="code">wsl -d Ubuntu git …</span>，不加载用户 .bashrc 中的 ssh-agent 配置；而在 WSL 终端里操作只需首次输入。</td><td>兼容缺陷</td><td><b>REMOTE-06</b> SSH 与 WSL 会话复用</td><td><span class="p1">P1</span></td><td>WSL2 仓库连续 3 次 fetch 仅首次要求口令；agent 未加载时给出原因与可复制修复命令</td></tr>
+        <tr><td>#6183<br><span class="tag">B</span></td><td>标题级：对话框布局错位（正文未核验）。</td><td>体验缺陷</td><td><b>FIX-05</b> 多 DPI 布局回归</td><td><span class="p1">P1</span></td><td>补证后确定具体对话框与缩放比例，纳入截图基线</td></tr>
+        <tr><td>#7244<br><span class="tag">B</span></td><td>标题级：日志没有落盘，排障时拿不到记录（正文未核验）。</td><td>体验/诊断</td><td><b>MAINT-01</b> 日志与诊断包（已覆盖）</td><td><span class="p0">P0</span></td><td>日志默认落盘并按 20 MB × 5 轮转；诊断包可一键导出</td></tr>
+        <tr><td>#7523<br><span class="tag">B</span></td><td>标题级：控制台无法自定义 shell（正文未核验）。</td><td>体验优化</td><td><b>SET-07</b> 自定义命令与外部工具</td><td><span class="p1">P1</span></td><td>补证后确认是“自定义 shell 路径”还是“命令模板”，再定实现位置</td></tr>
+        <tr><td>#6485<br><span class="tag">B</span></td><td>标题级：收藏仓库缺少管理能力（正文未核验）。</td><td>体验优化</td><td><b>REPO-05</b> 仪表盘与收藏</td><td><span class="p1">P1</span></td><td>收藏可分组、可重命名、可移除；失效路径可重新定位</td></tr>
+        <tr><td>#4377<br><span class="tag">B</span></td><td>标题级：仪表盘看不到 ahead/behind 摘要（正文未核验）。</td><td>体验优化</td><td><b>REPO-05</b> 仪表盘与收藏</td><td><span class="p1">P1</span></td><td>每个仓库显示 ahead/behind、未提交数、最后 fetch 时间</td></tr>
+        <tr><td>#8674<br><span class="tag">B</span></td><td>标题级：刷新时崩溃（正文未核验）。</td><td>稳定性缺陷</td><td><b>FIX-03</b> 刷新与重绘崩溃防护</td><td><span class="p0">P0</span></td><td>补证具体刷新路径后加入故障注入用例；崩溃后其他仓库仍可用</td></tr>
+        <tr><td>#2969<br><span class="tag">B</span></td><td>与 #2968 同为 git-lfs 诉求，属重复报告。</td><td>能力缺口</td><td>合并至 <b>REMOTE-08</b>，不单列需求</td><td><span class="p1">P1</span></td><td>验收随 REMOTE-08，不重复计数</td></tr>
+      </table>
+
+      <h3>17.3 处置规则（写进需求评审流程）</h3>
+      <table>
+        <tr><th style="width:170px">规则</th><th>说明</th><th style="width:220px">违反后果</th></tr>
+        <tr><td>一 issue 一主承接</td><td>每条 issue 必须落到唯一的主需求或 FIX 条目，允许有次要关联，但不能“多处挂名、无人负责”</td><td>测试无法判断以哪条为准，回归覆盖出现空档</td></tr>
+        <tr><td>四类处置</td><td>修复（行为错误）、优化（能用但难用）、能力补齐（缺功能）、不纳入（写明理由与重新观察的条件）</td><td>把“缺功能”伪装成“优化”，工期与验收都会失真</td></tr>
+        <tr><td>优先级不得越级</td><td>issue 的优先级不得高于其承接需求；P0 只给“破坏闭环或违反五条原则”的问题</td><td>P0 被体验项稀释，发布门槛失效</td></tr>
+        <tr><td>修复必须带回归</td><td>每个修复项至少一条回归用例（FIX-06），无用例不算完成</td><td>同类问题在下个版本复发</td></tr>
+        <tr><td>先补证再排期</td><td>B 级 issue 补齐复现步骤与期望行为后才允许进入迭代</td><td>按标题实现，做出用户并不需要的东西</td></tr>
+      </table>
+
+      <h3>17.4 B 级补证清单</h3>
+      <table>
+        <tr><th style="width:78px">Issue</th><th>待补证内容</th><th style="width:140px">负责人</th><th style="width:110px">截止</th></tr>
+        <tr><td>#6183</td><td>哪个对话框、在什么缩放/语言下错位；附截图与版本</td><td>需求负责人（待指派）</td><td>P1 评审前</td></tr>
+        <tr><td>#7244</td><td>期望日志落在哪个路径、是否需要开关、是否含敏感信息</td><td>需求负责人（待指派）</td><td>P0 开发前</td></tr>
+        <tr><td>#7523</td><td>“自定义 shell”指控制台宿主程序还是命令模板；与 SET-07 的边界</td><td>需求负责人（待指派）</td><td>P1 评审前</td></tr>
+        <tr><td>#6485</td><td>缺失的具体操作（重命名/分组/排序/移除）与用户工作流</td><td>需求负责人（待指派）</td><td>P1 评审前</td></tr>
+        <tr><td>#4377</td><td>仪表盘希望展示的字段与刷新频率</td><td>需求负责人（待指派）</td><td>P1 评审前</td></tr>
+        <tr><td>#8674</td><td>可复现的刷新路径、仓库规模、是否与主题/插件相关</td><td>需求负责人（待指派）</td><td>P0 开发前</td></tr>
+      </table>
+
+      <h3>17.5 P0 修复项的验收（Given–When–Then）</h3>
+      <table>
+        <tr><th style="width:78px">ID</th><th>场景</th><th>Given</th><th>When</th><th>Then</th></tr>
+        <tr><td>FIX-01</td><td>成功</td><td>主窗口被其他应用全屏覆盖，已发起一次 fetch</td><td>任务在后台完成</td><td>主窗口不激活、不置顶；托盘出现完成标记；当前应用焦点不变</td></tr>
+        <tr><td>FIX-01</td><td>失败/边界</td><td>任务因认证失败需要输入凭据</td><td>任务暂停等待输入</td><td>允许把窗口带到前台一次，并聚焦到口令输入框；取消后不再重复弹窗</td></tr>
+        <tr><td>FIX-02</td><td>成功</td><td>已开启看门狗，正常打开一个 10 万提交的仓库</td><td>人为让 UI 线程阻塞 6 秒</td><td>自动生成诊断文件；界面可查看最近 git 命令；任务可取消；采样未加重卡顿</td></tr>
+        <tr><td>FIX-02</td><td>失败/边界</td><td>连续 3 次出现冻结，且安装了第三方插件</td><td>第 3 次冻结被记录</td><td>进入安全模式：禁用第三方插件、只读启动，并说明原因与恢复方式</td></tr>
+        <tr><td>FIX-03</td><td>成功</td><td>仓库 A 的版本图刷新会触发异常，仓库 B 正常</td><td>在 A 中连续刷新 3 次</td><td>A 降级为只读并提示；B 与首页仍可正常打开与操作；崩溃报告已生成</td></tr>
+        <tr><td>FIX-03</td><td>失败/边界</td><td>崩溃发生在切换主题时</td><td>重启应用</td><td>提供“恢复上次会话 / 安全启动”两个选项；选择安全启动不加载第三方插件</td></tr>
+      </table>
+      <p class="note"><b>与其他章节的挂接</b>17.2 的 A 级条目已分别映射到 7.x 的需求或 7.14 的 FIX 条目；17.5 只列 P0 修复项，其余按 FIX-06 补回归用例。后续任何新 issue，先在本章登记证据等级与复现步骤，再决定是否进入 M14。</p>
+    </section>
+
+        <section id="s18">
+      <h2><span class="num">18</span>HexHub 能力全景与一体化架构</h2>
+      <p class="lead">本章回答两个问题：HexHub 的公开功能是否都已进入本 PRD；四类资源（数据库、服务器、容器、AI）与 Git 核心放在一起时，架构与安全边界怎么划。功能清单来自 HexHub 官网与其公开介绍（2026-11-17 读取），只作为能力范围参照，不复制其实现。</p>
+
+      <h3>18.1 能力对照（逐项映射到需求）</h3>
+      <table>
+        <tr><th style="width:150px">能力域</th><th>HexHub 公开能力</th><th style="width:190px">本 PRD 承接</th></tr>
+        <tr><td>数据库连接</td><td>MySQL、MariaDB、PostgreSQL、SQLite、SQL Server、Oracle、Redis、MongoDB、ClickHouse、DuckDB、StarRocks，以及达梦、人大金仓、OpenGauss、OceanBase 等国产库；SSH 隧道接入</td><td>DB-01、DB-02</td></tr>
+        <tr><td>SQL 工作台</td><td>智能补全、语法着色、格式化、流式查询、执行分析、多结果集</td><td>DB-03、DB-04、DB-11</td></tr>
+        <tr><td>数据编辑</td><td>结果集内联编辑、表结构编辑、主键/索引/外键管理</td><td>DB-05、DB-06</td></tr>
+        <tr><td>结构文档</td><td>数据字典导出</td><td>DB-07</td></tr>
+        <tr><td>数据流转</td><td>SQL 导入导出、CSV/XLSX 导入导出</td><td>DB-05、DB-08</td></tr>
+        <tr><td>数据库观测</td><td>实时性能面板、慢查询</td><td>DB-09</td></tr>
+        <tr><td>数据库安全</td><td>连接与凭据管理</td><td>DB-10、DB-12</td></tr>
+        <tr><td>SSH 终端</td><td>多终端视图、命令广播、状态监控、隧道、跳板机、SOCKS5/HTTP 代理、X11 转发</td><td>SSH-01～03、SSH-06</td></tr>
+        <tr><td>文件传输</td><td>SFTP 双栏、拖拽上传下载、远程文件直接编辑、lrzsz</td><td>SSH-04、SSH-05、SSH-07</td></tr>
+        <tr><td>会话可靠性</td><td>断线重连、会话保持</td><td>SSH-08、SSH-09</td></tr>
+        <tr><td>容器</td><td>容器列表、启停、日志、终端、容器文件</td><td>DOCKER-02～05</td></tr>
+        <tr><td>镜像与仓库</td><td>镜像导入导出、自定义 registry、pull/push</td><td>DOCKER-06</td></tr>
+        <tr><td>编排资源</td><td>卷、网络、Compose 项目</td><td>DOCKER-07</td></tr>
+        <tr><td>容器观测</td><td>CPU/内存/网络/IO 指标趋势</td><td>DOCKER-08</td></tr>
+        <tr><td>AI 接入</td><td>BYOK、通用 Agent、终端增强 Agent、SQL Agent、MCP 对外开放</td><td>AI-01～05</td></tr>
+        <tr><td>AI 安全</td><td>自带 Key、按需调用</td><td>AI-06、AI-07</td></tr>
+        <tr><td>工作台</td><td>多标签、浅色/深色主题、统一导航</td><td>HUB-01～05</td></tr>
+        <tr><td>交付形态</td><td>Windows 10+/Server 2016+、macOS 11+（Apple/Intel）、Linux（tar.gz/deb/AppImage/rpm）；安装版 + 便携版</td><td>PLAT-01～04</td></tr>
+        <tr><td>移动端</td><td>Android、iPhone/iPad</td><td><b>不纳入</b>（用户已确认仅桌面三平台）</td></tr>
+      </table>
+      <p class="note"><b>结论</b>除移动端外，HexHub 官网列出的功能域已全部落到具体需求条目；没有“只写名字、没有验收”的条目。移动端是明确的范围裁剪，不是遗漏。</p>
+
+      <h3>18.2 架构叠加：Git 内核 + 资源连接层</h3>
+      <table>
+        <tr><th style="width:150px">层</th><th>职责</th><th style="width:240px">不允许做的事</th></tr>
+        <tr><td>展示层</td><td>Avalonia 统一壳：资源树、标签、分屏、通知、主题</td><td>不直接持有数据库连接或 SSH 会话</td></tr>
+        <tr><td>应用服务层</td><td>用例编排、任务队列、取消、确认与审计</td><td>不在 UI 线程做阻塞 IO</td></tr>
+        <tr><td>Git 适配层</td><td>Git CLI 执行、状态机、备份 ref</td><td>不被数据库/容器逻辑复用</td></tr>
+        <tr><td><b>资源连接层（新增）</b></td><td>DB 驱动、SSH 会话、SFTP、Docker Engine API、AI Provider 的统一适配；连接池与重连</td><td>不缓存业务数据；不把凭据写进日志</td></tr>
+        <tr><td>本地数据层</td><td>设置、索引、操作历史、审计（SQLite）</td><td>不存明文密钥与结果集全文</td></tr>
+        <tr><td>平台适配层</td><td>凭据、监视、通知、菜单、文件管理器、打包更新</td><td>不出现平台分支进入业务层</td></tr>
+      </table>
+      <p class="note"><b>为什么单独设资源连接层</b>四类资源的生命周期差异很大（数据库长连接、SSH 会话、Docker 短请求、AI 流式响应），混进 Git 适配层会让超时、取消、重连互相污染。独立一层后，每类资源有自己的池、超时与错误分类，UI 只订阅统一事件。</p>
+
+      <h3>18.3 权限与“爆炸半径”</h3>
+      <table>
+        <tr><th style="width:130px">资源</th><th>默认姿态</th><th>危险动作</th><th style="width:200px">确认与回滚</th></tr>
+        <tr><td>数据库</td><td>默认只读连接（可改为读写）</td><td>DROP/TRUNCATE、无 WHERE 的 UPDATE/DELETE、删字段</td><td>二次确认 + 影响行数估算；结构变更先出 DDL；失败回滚</td></tr>
+        <tr><td>SSH</td><td>命令需用户输入或确认</td><td>rm -rf、mkfs、dd、shutdown、chmod -R</td><td>展示命令与目标；不提供永久免确认；命令历史留存</td></tr>
+        <tr><td>Docker</td><td>只读浏览，写操作逐次确认</td><td>删容器/卷、批量停止、push 镜像</td><td>展示挂载卷与依赖；逐项结果；失败不回滚已成功项</td></tr>
+        <tr><td>AI</td><td>只建议、不执行</td><td>AI 建议的写操作</td><td>必须人工确认；执行前备份；破坏性操作禁止自动执行</td></tr>
+      </table>
+
+      <h3>18.4 AI 数据边界（硬约束）</h3>
+      <ul>
+        <li>默认 BYOK：请求从客户端直连用户配置的模型端点，不经过本产品的任何中转服务。</li>
+        <li>发送前预览：每次请求展示将要发送的上下文，用户确认后才发出；可按连接、仓库、容器分别关闭 AI。</li>
+        <li>默认脱敏：密码、密钥、令牌、连接串、私有路径不进上下文；需要原始内容时必须显式勾选。</li>
+        <li>不自动执行：AI 只能生成建议与命令，执行必须走人工确认与审计；破坏性命令不提供一键执行。</li>
+        <li>可追溯：请求摘要、建议动作、是否执行、执行结果写入本地审计，导出时不包含密钥与全文。</li>
+      </ul>
+
+      <h3>18.5 与既有非目标的冲突裁决</h3>
+      <table>
+        <tr><th style="width:200px">既有非目标</th><th>与新增能力的关系</th><th style="width:260px">裁决</th></tr>
+        <tr><td>不做代码托管 / PR 平台</td><td>数据库、SSH、Docker 都不托管代码</td><td>保持不变；仅保留跳转与登录集成</td></tr>
+        <tr><td>不做 IDE 替代</td><td>SQL 编辑器与终端是“操作工具”，不是完整 IDE</td><td>不做项目级代码索引、调试器、语言服务器</td></tr>
+        <tr><td>服务面只做企业能力</td><td>身份/租户、工作区、策略、审计、插件、许可</td><td>不做 Git 托管、仓库上传、服务端 Git、云录制</td></tr>
+        <tr><td>不做移动端</td><td>HexHub 有 Android/iOS</td><td>按用户确认裁剪，仅桌面三平台</td></tr>
+      </table>
+
+      <h3>18.6 风险（全量 P0 带来的真实压力）</h3>
+      <table>
+        <tr><th style="width:190px">风险</th><th>影响</th><th style="width:270px">缓解</th></tr>
+        <tr><td>范围过大导致 P0 失控</td><td>六类资源同时首发，任一类拖期都会阻塞整体</td><td>按模块设独立退出条件；允许分波次内测，但对外发布仍以全部 P0 通过为准；录屏 P0 只保留录制链路</td></tr>
+        <tr><td>数据库驱动矩阵</td><td>15 类引擎、版本与平台组合极多</td><td>先锁定每类引擎一个基线版本；用容器化测试矩阵；不支持版本明说</td></tr>
+        <tr><td>凭据集中风险</td><td>一个入口可拿到 DB/SSH/Docker/AI 全部密钥</td><td>统一凭据库 + 进程内最小暴露 + 不落日志；导出默认脱敏</td></tr>
+        <tr><td>Docker 高权限</td><td>docker socket 近似 root</td><td>默认只读浏览；写操作逐次确认；远程优先 TLS；不自动提权</td></tr>
+        <tr><td>AI 数据出境</td><td>查询结果、日志、配置被发送到第三方模型</td><td>预览 + 脱敏 + 按连接关闭 + 默认不发送全文</td></tr>
+        <tr><td>三平台 × 六类资源的测试成本</td><td>回归组合爆炸</td><td>冒烟脚本按“资源类型 × 平台”抽样；核心闭环每平台每日跑；录屏按采集 API + 权限组合单列矩阵</td></tr>
+      </table>
+
+      <h3>18.7 交付判定与一句提醒</h3>
+      <p>全量 P0 是用户明确选择，本稿按此冻结范围，不再把数据库、SSH、Docker、AI 标为 P1/P2；录屏按“录制链路 P0、编辑器 P1”执行。对外内测的判定改为：Git 闭环、数据库读写闭环、SSH 会话与传输、容器查看与日志、AI 建议链路、录屏录制与导出，六类在三个平台各跑通至少一条真实链路，且危险操作确认与凭据不落明文两条安全基线全部通过。</p>
+      <div class="warn"><b>必须说清的风险</b>这已不是“一个 Git 客户端加几个功能”，而是六类资源的一体化工作台。按当前 21 个模块、147 条需求、97 条 P0，任何单一团队都很难在常规周期内同时做到“功能齐全 + 三平台稳定 + 安全可审计”。如果后续要保发布节点，建议的让步顺序是：移动端（已砍）→ 录屏编辑器（REC-07～10 留 P1）→ 非主流数据库引擎 → Docker Compose 编辑 → AI 高级编排；<b>不建议</b>让步的是凭据安全、危险操作确认、Git 可恢复性与录屏的“不静默录制”。</div>
+    </section>
+
+        <section id="s19">
+      <h2><span class="num">19</span>录屏能力全景与录制架构</h2>
+      <p class="lead">参照 <a href="https://github.com/siddharthvaddem/openscreen" target="_blank" rel="noopener">siddharthvaddem/openscreen</a>（40k star、3.3k fork、1,083 commits、MIT；原仓库已归档，社区维护版为 <a href="https://github.com/getopenscreen/openscreen" target="_blank" rel="noopener">getopenscreen/openscreen</a>）。它证明“录屏 + 轻剪辑 + 无水印导出”对开发者演示是刚需，但它是 Electron + PixiJS 的独立应用；本产品是 Avalonia/.NET 桌面工作台，因此<strong>参照能力，不照搬技术栈</strong>。</p>
+
+      <h3>19.1 能力对照与档位</h3>
+      <table>
+        <tr><th style="width:150px">OpenScreen 公开能力</th><th style="width:170px">本 PRD 承接</th><th style="width:60px">档位</th><th>差异与说明</th></tr>
+        <tr><td>录制指定窗口 / 整个屏幕</td><td>REC-01 录制范围</td><td><span class="p0">P0</span></td><td>增加自定义区域与多显示器选择，三平台同版</td></tr>
+        <tr><td>麦克风 + 系统音频</td><td>REC-02 音频采集</td><td><span class="p0">P0</span></td><td>沿用其平台差异结论：macOS 13+、Linux PipeWire、Windows 原生</td></tr>
+        <tr><td>录制控制与自定义快捷键</td><td>REC-03 录制控制</td><td><span class="p0">P0</span></td><td>增加崩溃/断电后的分片恢复，这是工作台场景的硬要求</td></tr>
+        <tr><td>屏幕录制 / 辅助功能权限引导</td><td>REC-04 权限与可见性</td><td><span class="p0">P0</span></td><td>增加录制中红点、边框与“暂停并遮蔽”</td></tr>
+        <tr><td>MP4 / GIF 导出、多分辨率</td><td>REC-05 编码与导出</td><td><span class="p0">P0</span></td><td>P0 只做 MP4 + GIF；多比例批导出放 P1</td></tr>
+        <tr><td>—（OpenScreen 无 Git 概念）</td><td>REC-06 上下文关联</td><td><span class="p0">P0</span></td><td><b>本产品的差异化</b>：录像自动带仓库、分支、HEAD 与资源上下文</td></tr>
+        <tr><td>裁剪、分割、分段变速、时间线吸附、波形</td><td>REC-07 时间线编辑</td><td><span class="p1">P1</span></td><td>演示级剪辑，不做多轨与调色</td></tr>
+        <tr><td>自动/手动缩放、光标主题与点击效果、背景、圆角阴影、运动模糊</td><td>REC-08 视觉增强</td><td><span class="p1">P1</span></td><td>P1 一次补齐；Wayland 光标形状受限需明示</td></tr>
+        <tr><td>文本 / 箭头 / 图片标注、文字动画、离线自动字幕</td><td>REC-09 标注与字幕</td><td><span class="p1">P1</span></td><td>字幕必须离线，不上传音频</td></tr>
+        <tr><td>工程保存、多比例 / 多分辨率导出</td><td>REC-10 工程与多比例导出</td><td><span class="p1">P1</span></td><td>工程只存引用，不内嵌视频</td></tr>
+        <tr><td>摄像头画中画（拖动、镜像、形状）</td><td>未单列，归入 19.8 待评估</td><td><span class="p2">P2</span></td><td>开发者录屏以屏幕为主；摄像头占用采集管线，等 P1 数据再决定</td></tr>
+        <tr><td>13 种界面语言</td><td>SET-05 界面语言</td><td><span class="p0">P0</span></td><td>语言包机制复用，录屏模块不单独做一套</td></tr>
+        <tr><td>macOS / Windows / Linux 三平台</td><td>M15 + 第 16 章</td><td><span class="p0">P0</span></td><td>打包、签名、更新复用三平台底座</td></tr>
+      </table>
+      <p class="note"><b>结论</b>OpenScreen 的录制与编辑能力已被逐项映射；P0 承接 6 条（含本产品独有的 Git 上下文），P1 承接 4 条，摄像头画中画留 P2 待评估。没有“只写名字、没有验收”的条目。</p>
+
+      <h3>19.2 录制架构：原生采集 + 独立进程 + FFmpeg</h3>
+      <svg viewBox="0 0 860 210" width="100%" role="img" aria-label="录屏管线架构图">
+        <defs><marker id="ar5" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#98a2b3"/></marker></defs>
+        <g font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="13" fill="#101828">
+          <rect x="10" y="26" width="150" height="64" rx="8" fill="#f0fdfa" stroke="#99f6e4"/>
+          <text x="30" y="52">平台采集</text><text x="30" y="72" font-size="11" fill="#667085">WGC / SCK / PipeWire</text>
+          <rect x="188" y="26" width="150" height="64" rx="8" fill="#f0fdfa" stroke="#99f6e4"/>
+          <text x="208" y="52">音频采集</text><text x="208" y="72" font-size="11" fill="#667085">WASAPI / AVF / PipeWire</text>
+          <rect x="366" y="26" width="150" height="64" rx="8" fill="#eff8ff" stroke="#bfdbfe"/>
+          <text x="386" y="52">编码（FFmpeg）</text><text x="386" y="72" font-size="11" fill="#1d4ed8">硬件优先，软件回退</text>
+          <rect x="544" y="26" width="150" height="64" rx="8" fill="#f0fdf4" stroke="#bbf7d0"/>
+          <text x="564" y="52">分片与工程</text><text x="564" y="72" font-size="11" fill="#15803d">崩溃可恢复</text>
+          <rect x="722" y="26" width="128" height="64" rx="8" fill="#fffbeb" stroke="#fde68a"/>
+          <text x="742" y="52">导出 / 关联</text><text x="742" y="72" font-size="11" fill="#b45309">MP4 / sidecar</text>
+          <line x1="160" y1="58" x2="182" y2="58" stroke="#98a2b3" stroke-width="1.6" marker-end="url(#ar5)"/>
+          <line x1="338" y1="58" x2="360" y2="58" stroke="#98a2b3" stroke-width="1.6" marker-end="url(#ar5)"/>
+          <line x1="516" y1="58" x2="538" y2="58" stroke="#98a2b3" stroke-width="1.6" marker-end="url(#ar5)"/>
+          <line x1="694" y1="58" x2="716" y2="58" stroke="#98a2b3" stroke-width="1.6" marker-end="url(#ar5)"/>
+          <rect x="10" y="126" width="840" height="62" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+          <text x="28" y="150" font-size="12">主进程（Avalonia）：只负责发起、显示状态、读取 sidecar；不接触采集缓冲区，不阻塞 UI 线程。</text>
+          <text x="28" y="172" font-size="12" fill="#667085">录制进程（独立 helper）：采集 → 编码 → 分片；崩溃只影响本次录制，不拖垮工作台。</text>
+        </g>
+      </svg>
+      <figcaption>图 6　录制管线。采集与编码放在独立进程，主程序只做控制和展示；这与第 16 章“高风险能力独立进程”的边界一致。</figcaption>
+      <table>
+        <tr><th style="width:190px">决策</th><th>选择</th><th style="width:300px">理由与代价</th></tr>
+        <tr><td>是否复用 OpenScreen</td><td><b>不复用其 Electron 外壳</b>；只参考采集与交互结论，代码按 MIT 许可可借鉴但需重写</td><td>Electron 会额外增加 100 MB 级体积与第二套运行时，且与 Avalonia 的窗口/权限/更新体系冲突；代价是采集层要自己适配三平台</td></tr>
+        <tr><td>进程模型</td><td><b>独立 helper 进程 + 本地 IPC</b></td><td>编码与采集崩溃不影响主程序；内存与权限可单独限制；代价是 IPC 协议与生命周期要设计</td></tr>
+        <tr><td>编码</td><td><b>FFmpeg：硬件编码优先，软件回退</b></td><td>三平台统一输出；硬件不可用时仍能出片；代价是安装包增加 FFmpeg 体积，需做许可与裁剪</td></tr>
+        <tr><td>编辑器内核（P1）</td><td><b>Avalonia + Skia 预览，渲染与导出一致</b></td><td>避免“预览好看、导出不同”；代价是预览性能需要单独压测</td></tr>
+        <tr><td>临时文件</td><td><b>分片写入 + 启动时清理策略</b></td><td>断电/崩溃可恢复；代价是磁盘占用与清理策略必须可配置、可提示</td></tr>
+      </table>
+
+      <h3>19.3 三平台采集矩阵</h3>
+      <table>
+        <tr><th style="width:110px">平台</th><th>画面采集</th><th>系统音频</th><th>光标</th><th style="width:260px">必须明示的限制</th></tr>
+        <tr><td><b>Windows</b></td><td>Windows Graphics Capture（屏幕 / 窗口 / 区域裁剪）</td><td>WASAPI loopback + 麦克风</td><td>WGC 输出光标，可关闭</td><td>受保护内容（DRM/部分安全窗口）可能黑屏，需提示而非报错</td></tr>
+        <tr><td><b>macOS</b></td><td>ScreenCaptureKit（屏幕 / 窗口，支持排除窗口）</td><td>系统音频需 macOS 13+，麦克风走 AVFoundation</td><td>SCStream 输出光标</td><td>屏幕录制 + 辅助功能双权限；权限变更后需重启录制进程</td></tr>
+        <tr><td><b>Linux</b></td><td>Wayland: XDG Desktop Portal + PipeWire；X11: XShm 回退</td><td>PipeWire monitor；纯 PulseAudio 环境可能只能录麦克风</td><td>X11 可拿光标；Wayland 通常只有位置，无形状</td><td>发行版/桌面环境碎片化；录制源由系统门户决定，应用不能强制指定</td></tr>
+      </table>
+      <p class="note"><b>与 OpenScreen 的一致性</b>上述差异与其 README 的“平台差异”一致：macOS/Windows 走原生管线，Linux 受 Wayland/PipeWire 约束；Linux 光标形状不可得。我们的改进是把这些限制写进验收与界面提示，而不是让用户录完才发现。</p>
+
+      <h3>19.4 隐私与内容边界</h3>
+      <table>
+        <tr><th style="width:180px">风险</th><th>硬规则</th><th style="width:260px">失败时</th></tr>
+        <tr><td>录到密钥/客户数据</td><td>默认“指定窗口”而非全屏；录制中红点常驻；提供暂停并遮蔽；sidecar 只存资源名称，不存连接串</td><td>用户未确认不开始；暂停期间不写入画面</td></tr>
+        <tr><td>视频被自动外传</td><td><b>不自动上传</b>；不自动发送给 AI；复制到提交/Issue/PR 只复制本地引用文本</td><td>任何上传都必须由用户在外部工具中显式完成</td></tr>
+        <tr><td>临时文件残留</td><td>分片与工程目录可配置；退出时提示未完成录制；清理前展示将删除的路径与大小</td><td>清理失败不删除主文件，只告警</td></tr>
+        <tr><td>公开仓库泄露</td><td>检测到公开远端时，关联前提示“视频可能含敏感信息”</td><td>用户取消则只保留本地文件，不生成关联文本</td></tr>
+      </table>
+
+      <h3>19.5 性能与容量</h3>
+      <table>
+        <tr><th style="width:160px">指标</th><th>要求</th><th style="width:240px">验收方式</th></tr>
+        <tr><td>主程序影响</td><td>1080p30 录制期间，工作台 UI 不出现 &gt; 200 ms 阻塞；Git/DB/SSH 操作可用</td><td>录制同时执行一次 fetch、一条查询、一次终端命令，记录帧与响应</td></tr>
+        <tr><td>掉帧</td><td>1080p30 基准机掉帧率 ≤ 5%；超过时界面提示并建议降分辨率/帧率</td><td>固定 10 分钟录制，统计输出帧数与时间戳</td></tr>
+        <tr><td>磁盘</td><td>按当前码率估算剩余可录时长；不足时提示并允许安全停止</td><td>构造小容量磁盘，验证提示与文件完整性</td></tr>
+        <tr><td>4K</td><td>仅硬件编码可用时提供 4K 选项；否则置灰并说明</td><td>三平台各一台基准机验证</td></tr>
+      </table>
+
+      <h3>19.6 范围冲突与风险裁决</h3>
+      <table>
+        <tr><th style="width:190px">冲突/风险</th><th>裁决</th><th style="width:300px">重新考虑的条件</th></tr>
+        <tr><td>“不做专业剪辑软件” vs 参照 OpenScreen</td><td>P0 只做录制与导出；P1 做演示级剪辑；不做多轨、调色、混音、直播</td><td>若 P1 录屏使用率与导出后二次编辑比例足够高，再评估独立编辑器</td></tr>
+        <tr><td>P0 原 91 条，再加录制</td><td>只加 6 条 P0（总 97 条）；录制 helper 独立里程碑，可单独内测</td><td>若录制 P0 拖期，优先保“录制+导出”，把 REC-06 上下文关联降为 P1</td></tr>
+        <tr><td>Linux Wayland 能力缺失</td><td>明示“仅位置、无光标形状”，不承诺像素级与 OpenScreen 一致</td><td>PipeWire 元数据或门户能力补齐后再提升</td></tr>
+        <tr><td>macOS 权限与公证</td><td>权限引导 + 录制进程可重启；签名/公证复用第 16 章</td><td>Apple 政策变化时重评 ScreenCaptureKit 授权方式</td></tr>
+        <tr><td>编码专利与许可</td><td>H.264 通过 FFmpeg 与系统编码器输出；安装包附第三方许可清单</td><td>商业化地区要求变化时切换编码策略</td></tr>
+        <tr><td>摄像头画中画</td><td>P2 待评估，不占 P0 采集管线</td><td>出现明确的“讲解型演示”需求与使用数据后进入 P1</td></tr>
+      </table>
+
+      <h3>19.7 交付判定</h3>
+      <p>P0 录屏链路必须同时满足：① Windows / macOS / Linux 各完成一次“指定窗口 + 麦克风 + 系统音频（平台支持时）→ 停止 → MP4 可播放”；② 权限拒绝、窗口关闭、磁盘不足、录制进程被杀四种失败都能给出明确提示并保留可恢复文件；③ 导出文件在未安装本产品的机器上可正常播放；④ sidecar 中不含密码、令牌与完整连接串；⑤ 录制期间主程序无 &gt; 200 ms 阻塞。以上任一不满足，录屏模块不进入内测。</p>
+      <p class="note"><b>P1 进入条件</b>P0 录制连续两个迭代无数据损坏、无隐私事故，且至少 10 名目标用户实际用录像提交过 Issue/PR，才启动编辑器。否则优先补 Git/DB/SSH 的深水区能力。</p>
+
+      <h3>19.8 待评估（不进入本期范围）</h3>
+      <table>
+        <tr><th style="width:170px">候选能力</th><th>为什么暂不纳入</th><th style="width:240px">重新评估的信号</th></tr>
+        <tr><td>摄像头画中画</td><td>占用采集与合成管线，开发者演示以屏幕为主</td><td>“讲解型”录屏请求占比上升</td></tr>
+        <tr><td>云录制 / 分享链接</td><td>与 P0 服务面边界冲突，服务面不做媒体存储与分享</td><td>出现明确的团队分享付费意愿</td></tr>
+        <tr><td>直播推流</td><td>另一条产品线，实时性与平台合规成本高</td><td>不评估，除非定位改变</td></tr>
+        <tr><td>AI 视频摘要 / 自动剪辑</td><td>依赖视频上传模型，与 19.4 的数据边界冲突</td><td>本地视频模型成熟且可离线运行</td></tr>
+      </table>
+    </section>
+
+    <div class="footer">
+      <p><b>来源与时间：</b>GitExtensions 仓库主页与 README（2026-11-17 读取）；GitExtensions 在线手册目录（3.3 版，2026-11-17 读取）；上游开放 issue 列表与评论数（2026-11-17 读取）；gitextensions.github.io 功能页。竞品能力为公开信息与行业常见认知，已在正文标注为推断。</p>
+      <p><b>设计方法来源：</b>unslop，作者 Damir Sokolovsky，许可 CC BY 4.0，https://github.com/heydamir/unslop。第 15 章为该方法的桌面客户端改编，保留署名；对外分发本稿或据此产出的界面规范时，须一并保留该署名与许可说明。</p>
+      <p><b>跨平台形态参考：</b>HexHub 官网（https://www.hexhub.cn/，2026-11-17 读取）公开的交付形态为 Windows 10+/Server 2016+（安装版 + 便携版）、macOS 11+（Apple 芯片 / Intel）、Linux（tar.gz / deb / AppImage / rpm）；本稿据此确定“三平台同版、桌面本地优先 + P0 服务面、安装版与便携版并行”的形态，不复制其功能集。技术选型参考 Avalonia 官方文档（https://docs.avaloniaui.net/）与 .NET 10 发布说明；具体版本以研发评审锁定为准。</p>
+      <p><b>录屏参考来源：</b>OpenScreen 仓库主页与 README（https://github.com/siddharthvaddem/openscreen，2026-11-17 读取）：40k star、3.3k fork、1,083 commits、MIT 许可；原仓库已归档，维护版为 https://github.com/getopenscreen/openscreen。本稿只参照其公开能力与平台差异结论，明确不引入 Electron 技术栈，录制管线按第 19.2 节自研。</p>
+      <p><b>版本说明：</b>v0.9.2 为 RESTful API 修订稿。在 v0.9.1 的 P0 服务面基础上，新增 <b>16.5.1 桌面调用服务面的 RESTful API 契约</b>，明确资源化 URL、HTTP 方法/状态码、版本/弃用、游标分页、幂等键、ETag/If-Match、ProblemDetails、长任务与桌面客户端规则；M22 增加 <b>GWT 32</b> 验证 REST 契约与错误映射。需求总数仍为 <b>159</b> 条（P0 <b>109</b> / P1 <b>41</b> / P2 <b>9</b>），模块 22 个、章节 19 章、GWT <b>32</b> 条；服务面基线见 16.5 / 16.5.1 与《GitDesk-后端架构基线-v1.2.html》。评审通过后升 v1.0 并冻结 P0 范围；任何范围调整需在变更记录中说明原因、影响与让步顺序。</p>
+    </div>
+  </main>
+</div>
+</body>
+</html>
+

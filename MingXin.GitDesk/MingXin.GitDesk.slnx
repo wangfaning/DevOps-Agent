@@ -1,0 +1,75 @@
+<Solution>
+    <Configurations>
+        <Platform Name="Any CPU" />
+    </Configurations>
+    <Folder Name="/src/abp/">
+        <Project Path="src/abp/MingXin.GitDesk.Domain/MingXin.GitDesk.Domain.csproj" />
+        <Project Path="src/abp/MingXin.GitDesk.Application/MingXin.GitDesk.Application.csproj" />
+        <Project Path="src/abp/MingXin.GitDesk.EntityFrameworkCore/MingXin.GitDesk.EntityFrameworkCore.csproj" />
+        <Project Path="src/abp/MingXin.GitDesk.Web/MingXin.GitDesk.Web.csproj" />
+        <Project Path="src/abp/MingXin.GitDesk.Domain.Shared/MingXin.GitDesk.Domain.Shared.csproj" />
+        <Project Path="src/abp/MingXin.GitDesk.Application.Contracts/MingXin.GitDesk.Application.Contracts.csproj" />
+        <Project Path="src/abp/MingXin.GitDesk.HttpApi/MingXin.GitDesk.HttpApi.csproj" />
+        <Project Path="src/abp/MingXin.GitDesk.HttpApi.Client/MingXin.GitDesk.HttpApi.Client.csproj" />
+        <Project Path="src/abp/MingXin.GitDesk.DbMigrator/MingXin.GitDesk.DbMigrator.csproj" />
+    </Folder>
+    <Folder Name="/src/abp/Modules/Identity/">
+        <Project Path="src/abp/Modules/Identity/MingXin.GitDesk.Identity.Domain/MingXin.GitDesk.Identity.Domain.csproj" />
+        <Project Path="src/abp/Modules/Identity/MingXin.GitDesk.Identity.Domain.Shared/MingXin.GitDesk.Identity.Domain.Shared.csproj" />
+        <Project Path="src/abp/Modules/Identity/MingXin.GitDesk.Identity.Application.Contracts/MingXin.GitDesk.Identity.Application.Contracts.csproj" />
+        <Project Path="src/abp/Modules/Identity/MingXin.GitDesk.Identity.Application/MingXin.GitDesk.Identity.Application.csproj" />
+        <Project Path="src/abp/Modules/Identity/MingXin.GitDesk.Identity.EntityFrameworkCore/MingXin.GitDesk.Identity.EntityFrameworkCore.csproj" />
+        <Project Path="src/abp/Modules/Identity/MingXin.GitDesk.Identity.HttpApi/MingXin.GitDesk.Identity.HttpApi.csproj" />
+    </Folder>
+    <Folder Name="/src/abp/Modules/Workspace/">
+        <Project Path="src/abp/Modules/Workspace/MingXin.GitDesk.Workspace.Domain/MingXin.GitDesk.Workspace.Domain.csproj" />
+        <Project Path="src/abp/Modules/Workspace/MingXin.GitDesk.Workspace.Domain.Shared/MingXin.GitDesk.Workspace.Domain.Shared.csproj" />
+        <Project Path="src/abp/Modules/Workspace/MingXin.GitDesk.Workspace.Application.Contracts/MingXin.GitDesk.Workspace.Application.Contracts.csproj" />
+        <Project Path="src/abp/Modules/Workspace/MingXin.GitDesk.Workspace.Application/MingXin.GitDesk.Workspace.Application.csproj" />
+        <Project Path="src/abp/Modules/Workspace/MingXin.GitDesk.Workspace.EntityFrameworkCore/MingXin.GitDesk.Workspace.EntityFrameworkCore.csproj" />
+        <Project Path="src/abp/Modules/Workspace/MingXin.GitDesk.Workspace.HttpApi/MingXin.GitDesk.Workspace.HttpApi.csproj" />
+    </Folder>
+    <Folder Name="/src/abp/Modules/Policy/">
+        <Project Path="src/abp/Modules/Policy/MingXin.GitDesk.Policy.Domain/MingXin.GitDesk.Policy.Domain.csproj" />
+        <Project Path="src/abp/Modules/Policy/MingXin.GitDesk.Policy.Domain.Shared/MingXin.GitDesk.Policy.Domain.Shared.csproj" />
+        <Project Path="src/abp/Modules/Policy/MingXin.GitDesk.Policy.Application.Contracts/MingXin.GitDesk.Policy.Application.Contracts.csproj" />
+        <Project Path="src/abp/Modules/Policy/MingXin.GitDesk.Policy.Application/MingXin.GitDesk.Policy.Application.csproj" />
+        <Project Path="src/abp/Modules/Policy/MingXin.GitDesk.Policy.EntityFrameworkCore/MingXin.GitDesk.Policy.EntityFrameworkCore.csproj" />
+        <Project Path="src/abp/Modules/Policy/MingXin.GitDesk.Policy.HttpApi/MingXin.GitDesk.Policy.HttpApi.csproj" />
+    </Folder>
+    <Folder Name="/src/abp/Modules/Audit/">
+        <Project Path="src/abp/Modules/Audit/MingXin.GitDesk.Audit.Domain/MingXin.GitDesk.Audit.Domain.csproj" />
+        <Project Path="src/abp/Modules/Audit/MingXin.GitDesk.Audit.Domain.Shared/MingXin.GitDesk.Audit.Domain.Shared.csproj" />
+        <Project Path="src/abp/Modules/Audit/MingXin.GitDesk.Audit.Application.Contracts/MingXin.GitDesk.Audit.Application.Contracts.csproj" />
+        <Project Path="src/abp/Modules/Audit/MingXin.GitDesk.Audit.Application/MingXin.GitDesk.Audit.Application.csproj" />
+        <Project Path="src/abp/Modules/Audit/MingXin.GitDesk.Audit.EntityFrameworkCore/MingXin.GitDesk.Audit.EntityFrameworkCore.csproj" />
+        <Project Path="src/abp/Modules/Audit/MingXin.GitDesk.Audit.HttpApi/MingXin.GitDesk.Audit.HttpApi.csproj" />
+    </Folder>
+    <Folder Name="/src/abp/Modules/Registry/">
+        <Project Path="src/abp/Modules/Registry/MingXin.GitDesk.Registry.Domain/MingXin.GitDesk.Registry.Domain.csproj" />
+        <Project Path="src/abp/Modules/Registry/MingXin.GitDesk.Registry.Domain.Shared/MingXin.GitDesk.Registry.Domain.Shared.csproj" />
+        <Project Path="src/abp/Modules/Registry/MingXin.GitDesk.Registry.Application.Contracts/MingXin.GitDesk.Registry.Application.Contracts.csproj" />
+        <Project Path="src/abp/Modules/Registry/MingXin.GitDesk.Registry.Application/MingXin.GitDesk.Registry.Application.csproj" />
+        <Project Path="src/abp/Modules/Registry/MingXin.GitDesk.Registry.EntityFrameworkCore/MingXin.GitDesk.Registry.EntityFrameworkCore.csproj" />
+        <Project Path="src/abp/Modules/Registry/MingXin.GitDesk.Registry.HttpApi/MingXin.GitDesk.Registry.HttpApi.csproj" />
+    </Folder>
+    <Folder Name="/src/abp/Modules/License/">
+        <Project Path="src/abp/Modules/License/MingXin.GitDesk.License.Domain/MingXin.GitDesk.License.Domain.csproj" />
+        <Project Path="src/abp/Modules/License/MingXin.GitDesk.License.Domain.Shared/MingXin.GitDesk.License.Domain.Shared.csproj" />
+        <Project Path="src/abp/Modules/License/MingXin.GitDesk.License.Application.Contracts/MingXin.GitDesk.License.Application.Contracts.csproj" />
+        <Project Path="src/abp/Modules/License/MingXin.GitDesk.License.Application/MingXin.GitDesk.License.Application.csproj" />
+        <Project Path="src/abp/Modules/License/MingXin.GitDesk.License.EntityFrameworkCore/MingXin.GitDesk.License.EntityFrameworkCore.csproj" />
+        <Project Path="src/abp/Modules/License/MingXin.GitDesk.License.HttpApi/MingXin.GitDesk.License.HttpApi.csproj" />
+    </Folder>
+    <Folder Name="/src/modules/Desk/">
+        <Project Path="src/modules/Desk/MingXin.GitDesk.Desktop/MingXin.GitDesk.Desktop.csproj" />
+    </Folder>
+    <Folder Name="/test/">
+        <Project Path="test/MingXin.GitDesk.Application.Tests/MingXin.GitDesk.Application.Tests.csproj" />
+        <Project Path="test/MingXin.GitDesk.Web.Tests/MingXin.GitDesk.Web.Tests.csproj" />
+        <Project Path="test/MingXin.GitDesk.EntityFrameworkCore.Tests/MingXin.GitDesk.EntityFrameworkCore.Tests.csproj" />
+        <Project Path="test/MingXin.GitDesk.TestBase/MingXin.GitDesk.TestBase.csproj" />
+        <Project Path="test/MingXin.GitDesk.Domain.Tests/MingXin.GitDesk.Domain.Tests.csproj" />
+        <Project Path="test/MingXin.GitDesk.HttpApi.Client.ConsoleTestApp/MingXin.GitDesk.HttpApi.Client.ConsoleTestApp.csproj" />
+    </Folder>
+</Solution>

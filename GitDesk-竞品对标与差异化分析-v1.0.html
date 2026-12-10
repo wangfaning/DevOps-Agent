@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GitDesk 竞品对标与差异化分析 v1.0（决策稿）</title>
+<style>
+:root{
+  --ink:#101828; --ink-2:#344054; --muted:#667085; --line:#e4e7ec; --bg:#f7f8fa; --card:#fff;
+  --teal:#0f766e; --teal-bg:#f0fdfa; --amber:#b45309; --amber-bg:#fffbeb; --red:#b42318; --red-bg:#fef3f2; --slate:#475467;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI","Microsoft YaHei","PingFang SC",system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.78;-webkit-font-smoothing:antialiased}
+.wrap{display:flex;gap:28px;max-width:1280px;margin:0 auto;padding:28px 24px 90px}
+.nav{position:sticky;top:24px;width:210px;flex:none;align-self:flex-start;font-size:13px;color:var(--muted);border-left:2px solid var(--line);padding-left:14px}
+.nav b{display:block;color:var(--ink);font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px}
+.nav a{display:block;color:var(--muted);text-decoration:none;padding:3px 0;line-height:1.5}
+.nav a:hover{color:var(--teal)}
+main{flex:1;min-width:0}
+.hd{border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:8px}
+.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);font-weight:700}
+h1{font-size:30px;line-height:1.32;margin:8px 0 10px;letter-spacing:-.01em}
+.sub{color:var(--ink-2);font-size:15px;max-width:860px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:12px;color:var(--muted)}
+h2{font-size:22px;margin:42px 0 6px;letter-spacing:-.01em}
+h2 .no{color:var(--teal);font-weight:800;margin-right:8px}
+h3{font-size:16px;margin:26px 0 8px;color:var(--ink)}
+h4{font-size:14px;margin:18px 0 6px;color:var(--ink-2)}
+p{margin:8px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:14px 0}
+.callout{border-left:4px solid var(--teal);background:var(--teal-bg);border-radius:0 12px 12px 0;padding:14px 18px;margin:14px 0}
+.warn{border-left:4px solid var(--amber);background:var(--amber-bg);border-radius:0 12px 12px 0;padding:14px 18px;margin:14px 0}
+.danger{border-left:4px solid var(--red);background:var(--red-bg);border-radius:0 12px 12px 0;padding:14px 18px;margin:14px 0}
+.callout b,.warn b,.danger b{display:block;margin-bottom:4px;font-size:13px;letter-spacing:.02em}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13.5px;background:#fff}
+th,td{border:1px solid var(--line);padding:9px 11px;vertical-align:top;text-align:left}
+th{background:#f2f4f7;font-weight:700;font-size:12.5px;color:var(--ink-2)}
+tbody tr:nth-child(even){background:#fcfcfd}
+td ul{margin:4px 0 0 16px;padding:0}
+td ul li{margin:2px 0}
+.fid{display:inline-block;background:#eef4ff;color:#1d4ed8;border-radius:4px;padding:0 5px;font-size:11.5px;font-weight:600;vertical-align:1px;white-space:nowrap}
+.tag{display:inline-block;border-radius:5px;padding:1px 7px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.t-fact{background:#ecfdf3;color:#067647}
+.t-user{background:#eef4ff;color:#1d4ed8}
+.t-infer{background:#fff7ed;color:#b45309}
+.t-open{background:#f4f3ff;color:#5b21b6}
+.t-sug{background:var(--teal-bg);color:#0f766e}
+ul.plain{margin:8px 0 8px 20px;padding:0}
+ul.plain li{margin:6px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.mini{font-size:12.5px;color:var(--muted)}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}
+.kpi .v{font-size:19px;font-weight:800;color:var(--teal);letter-spacing:-.01em}
+.kpi .l{font-size:12px;color:var(--muted);margin-top:2px}
+hr{border:0;border-top:1px solid var(--line);margin:26px 0}
+.src{font-size:12.8px}
+.src td{padding:7px 9px}
+.q{color:var(--muted)}
+code{background:#f2f4f7;border-radius:4px;padding:1px 5px;font-size:12.5px}
+
+/* 定位图 */
+.pmap{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 18px 14px;margin:16px 0}
+.pmap-hd{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:10px}
+.pmap-hd h4{margin:0 0 4px;font-size:15px}
+.pmap-hd .asof{font-size:11.5px;color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px 10px;white-space:nowrap}
+.pchart{display:grid;grid-template-columns:54px 1fr;grid-template-rows:1fr 28px;gap:8px;min-height:410px}
+.pyaxis{grid-row:1;display:flex;flex-direction:column;justify-content:space-between;align-items:center;color:var(--muted);font-size:10.5px;text-align:center}
+.pyaxis .name{writing-mode:vertical-rl;transform:rotate(180deg);color:var(--ink);font-weight:700;letter-spacing:.07em}
+.pplot{grid-column:2;grid-row:1;position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;min-height:370px}
+.pcells,.pmarkers{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr)}
+.pcell{border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:linear-gradient(145deg,rgba(247,248,250,.9),rgba(255,255,255,.85))}
+.pcell:nth-child(3n){border-right:0}
+.pcell:nth-child(n+7){border-bottom:0}
+.pmk{position:absolute;inset:0}
+.dot{align-self:center;justify-self:center;position:absolute;max-width:126px;padding:7px 10px;border:1px solid #b9c5d8;border-radius:999px;background:#fff;box-shadow:0 5px 14px rgba(16,24,40,.1);font-size:11.5px;font-weight:700;line-height:1.25;text-align:center;color:var(--ink)}
+.dot small{display:block;font-size:9.5px;font-weight:600;color:var(--muted);margin-top:2px}
+.dot.pick{border:2px dashed var(--teal);background:var(--teal-bg);color:#0b5e57}
+.dot.pick small{color:#0f766e}
+.ln-gx{border-left:1px dashed #d0d5dd}
+.pxaxis{grid-column:2;grid-row:2;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;color:var(--muted);font-size:10.5px}
+.pxaxis .name{color:var(--ink);font-weight:700;text-align:center}
+.pxaxis span:last-child{text-align:right}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:11.5px;color:var(--muted)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.pnote{display:grid;grid-template-columns:1.2fr .8fr;gap:10px;margin-top:12px}
+.pnote div{background:var(--bg);border-radius:10px;padding:11px 12px;font-size:11.5px;line-height:1.6}
+.pnote div b{display:block;font-size:12px;margin-bottom:3px;color:var(--ink)}
+
+@media (max-width:980px){
+  .wrap{flex-direction:column;gap:18px;padding:20px 16px 60px}
+  .nav{position:static;width:auto;border-left:0;border-top:1px solid var(--line);padding:10px 0 0}
+  .nav a{display:inline-block;margin-right:12px}
+  .grid2,.grid3{grid-template-columns:1fr}
+  .pnote{grid-template-columns:1fr}
+  h1{font-size:24px}
+}
+@media print{.nav{display:none}.wrap{padding:0}body{background:#fff}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<aside class="nav">
+  <b>目录</b>
+  <a href="#s0">执行摘要</a>
+  <a href="#s1">1 范围与口径</a>
+  <a href="#s2">2 竞品池与纳入理由</a>
+  <a href="#s3">3 六维度对比</a>
+  <a href="#s4">4 三条结构性分野</a>
+  <a href="#s5">5 定位图</a>
+  <a href="#s6">6 三个产品选项</a>
+  <a href="#s7">7 P0 与 Non-goals</a>
+  <a href="#s8">8 验证计划与重审</a>
+  <a href="#s9">9 事实—来源表</a>
+  <a href="#s10">10 口径冲突与待复核</a>
+</aside>
+
+<main>
+<header class="hd">
+  <div class="eyebrow">Product Analysis · 竞品对标与差异化</div>
+  <h1>GitDesk 竞品对标与差异化分析</h1>
+  <p class="sub">以 GitExtensions、HexHub、OpenScreen、Unslop 为参照对象，回答一个决策问题：<strong>GitDesk 该借鉴什么、拿什么做差异化、明确放弃什么。</strong></p>
+  <div class="meta">
+    <span class="chip">v1.0 决策稿</span>
+    <span class="chip">2026-11-18</span>
+    <span class="chip">对象：GitDesk（设计态，未交付）</span>
+    <span class="chip">对照基线：PRD v0.9.2 / 方案 v1.4 / 追踪表 v1.2</span>
+    <span class="chip">含 2 项待复核</span>
+  </div>
+</header>
+
+<h2 id="s0"><span class="no">0</span>执行摘要</h2>
+
+<div class="callout">
+<b>判断：做，但要换一个立论</b>
+建议按「选项 B」推进：<strong>Git 上下文是一等公民，资源层做“够用且安全”的门槛，录屏只做证据链。</strong>不建议继续把“六类能力同版全覆盖”当成对外承诺与内部排期基座。
+</div>
+
+<p><strong>对象。</strong>跨平台（Windows / macOS / Linux）企业研发团队的中高级开发者与技术负责人，日常同时维护 3–10 个仓库，并需要连测试库、登服务器、看容器 <span class="fid">F16</span>。</p>
+
+<h3>最影响判断的五条依据</h3>
+<ul class="plain">
+<li><strong>两种强项从未共存。</strong><span class="tag t-infer">推断</span> GitExtensions 把 Git 这件事做得最全，但只有 Windows、且是 GPL-3.0 <span class="fid">F1</span><span class="fid">F2</span><span class="fid">F4</span>；HexHub 把数据库、SSH/SFTP、Docker、AI 装进一个窗口，但其官网功能与协议清单里没有 Git <span class="fid">F6</span><span class="fid">F9</span>。</li>
+<li><strong>“资源广度”已经不是空位。</strong>HexHub 免费版覆盖 90% 以上核心能力，官网列举 16 类数据库并注明“以及…”还有更多 <span class="fid">F6</span><span class="fid">F7</span>。用 109 条 P0 去证明“我也有”，等于拿 17–18 FTE、60–68 周去争一个已有免费对手的卖点 <span class="fid">F19</span>。</li>
+<li><strong>真正的空位是“上下文贯通”。</strong><span class="tag t-infer">推断</span> 目前没有参照对象让“某条提交 / 某分支 / 当前 HEAD”成为 DB 查询与容器日志的坐标；GitDesk 自己已把“录像自动带仓库/分支/HEAD”写成差异化 <span class="fid">F23</span>，但这条能力被放在第六类能力的末尾，而不是立论中心。</li>
+<li><strong>录屏赛道被 OpenScreen 定义得很高。</strong>2.1.0 已有时间轴剪辑、缩放标注、Whisper 端侧字幕、15 语翻译、MCP 与 LLM 编辑 <span class="fid">F10</span><span class="fid">F12</span>。P0 去追它等于开第二条产品线，这也正是 PRD 自己写下的 Non-goal <span class="fid">F21</span>。</li>
+<li><strong>视觉方法可借，皮不可借。</strong>Unslop 是面向 web 技术栈的审查清单（CC-BY-4.0 内容许可）<span class="fid">F14</span>；桌面高密度界面必须按版本图、终端、结果集三个真实高光重写规则，不能搬落地页那套卡片与留白。</li>
+</ul>
+
+<h3>取舍</h3>
+<div class="grid2">
+  <div class="card"><h4 style="margin-top:0;color:#067647">优先</h4>
+  <ul class="plain" style="margin-bottom:0">
+    <li>Git 闭环与 100k 仓库性能门</li>
+    <li>可解释、可恢复（等效命令 + 备份 ref + 一键回退）</li>
+    <li>同一上下文贯通 Git → DB → SSH → Docker</li>
+    <li>带上下文的录屏证据（只做记录，不做创作）</li>
+  </ul></div>
+  <div class="card"><h4 style="margin-top:0;color:#b42318">明确放弃</h4>
+  <ul class="plain" style="margin-bottom:0">
+    <li>数据库引擎数量竞赛与专业 DBA 全功能</li>
+    <li>多轨剪辑、字幕、直播、云录制</li>
+    <li>代码托管 / PR 平台 / CI</li>
+    <li>AI 自动改代码、默认开启的提交信息生成 <span class="fid">F21</span></li>
+  </ul></div>
+</div>
+
+<h3>下一步动作</h3>
+<p>先跑 <strong>E1「上下文联动效率」</strong>与 <strong>E2「可恢复性」</strong>两项实验（第 8 节）。E1 若无优势，直接收缩为选项 C（单押 Git 客户端），不要用排期把不确定性推后。</p>
+
+<div class="warn">
+<b>信心：中</b>
+最大不确定性不是竞品事实，而是<strong>“同一窗口跨资源”能否真的省下切换成本</strong>——当前只有 PRD 的推断 <span class="fid">F15</span>，没有实测；其次是 HexHub 是否已在计划内补 Git，公开页面无法判断 <span class="fid">F9</span>。
+</div>
+
+<div class="card" style="border-left:4px solid var(--slate)">
+<p style="margin:0"><strong>一句话结论：</strong>面向同时维护多个仓库、又要连库登服务器看容器的跨平台开发者，建议做「上下文贯通的工作台」而不是「功能最全的 Git 客户端」；优先 Git 一等公民与可恢复性，借鉴 HexHub 的一体外壳与 OpenScreen 的原生采集管线，用 Unslop 的审查法约束视觉，差异化“同一上下文贯穿四类资源 + 带上下文的录屏证据”，明确不做引擎数量与剪辑；若 E1 未显示效率优势，则收缩为单押 Git。</p>
+</div>
+
+<h2 id="s1"><span class="no">1</span>范围与口径</h2>
+
+<table>
+<tr><th style="width:120px">项目</th><th>本报告的口径</th></tr>
+<tr><td>决策问题</td><td>GitDesk 在 Git 客户端与开发运维工具的交界处，该借鉴什么、拿什么做差异化、明确放弃什么。</td></tr>
+<tr><td>分析对象</td><td>GitDesk（PRD v0.9.2 定义态，尚无任何交付物）；四个参照对象：GitExtensions、HexHub、OpenScreen、Unslop。</td></tr>
+<tr><td>对照维度</td><td>入口与流程 / 核心机制 / 自动与人工边界 / 用户结果 / 代价与风险 / 平台与许可。前三项解释“怎么产生结果”，后三项解释“代价与适用边界”。</td></tr>
+<tr><td>时间与版本</td><td>as of 2026-11-18。GitExtensions v7.2.1 <span class="fid">F3</span>；HexHub 官网当前版本 v5.1.91 <span class="fid">F8</span>；OpenScreen 文档 2.1.0（2026-10-17 稳定版）<span class="fid">F10</span>；Unslop 无 release <span class="fid">F14</span>。</td></tr>
+<tr><td>地区与套餐</td><td>产品能力按公开官网/文档口径；价格与套餐差异（HexHub 免费版 / 专业版 / 增强版 / 私有化）只在影响判断处使用 <span class="fid">F7</span>。</td></tr>
+<tr><td>许可证</td><td>GitExtensions GPL-3.0 <span class="fid">F2</span>；HexHub 专有（无开源许可）<span class="fid">F6</span>；OpenScreen MIT <span class="fid">F10</span>；Unslop CC-BY-4.0 <span class="fid">F14</span>。许可证决定“能借鉴什么”，不决定“该做什么”。</td></tr>
+<tr><td>证据状态</td><td><span class="tag t-fact">已证实事实</span> 一手官网/文档或可核对索引；<span class="tag t-user">用户提供</span> 内部 PRD/方案/追踪表；<span class="tag t-infer">推断</span> 由事实推导；<span class="tag t-open">待验证</span> 证据不足；<span class="tag t-sug">产品建议</span> 本次取舍。</td></tr>
+</table>
+
+<div class="warn">
+<b>本次未做到的事（影响证据强度）</b>
+GitHub 仓库、Issue 与 Release 页面被 robots 限制，<strong>无法直连读取</strong>。因此：未克隆任何仓库、未做界面实测、未复核 PRD 引用的 issue 编号（#9409 / #8674 等）与“514 个开放 issue”这类计数。相关表述只能标记为“用户提供、本轮未复核”。GitExtensions 的平台与版本改以官方站点、git-scm 客户端索引、包管理器索引与 README 镜像交叉核对 <span class="fid">F1</span><span class="fid">F3</span>。
+</div>
+
+<h2 id="s2"><span class="no">2</span>竞品池与纳入理由</h2>
+
+<p>先列“抢同一个用户任务”的候选池，再选四个深入。候选池用于防漏，不用于凑数量。</p>
+
+<table>
+<tr><th style="width:150px">对象</th><th>与 GitDesk 抢的任务</th><th>纳入 / 排除理由</th><th style="width:96px">证据等级</th></tr>
+<tr><td><strong>GitExtensions</strong></td><td>Git 仓库的全部日常操作与历史阅读</td><td>纳入并深入：GitDesk 明确定义为“以其 Git 能力为基线”，是最直接的行为参照 <span class="fid">F4</span><span class="fid">F15</span></td><td><span class="tag t-fact">已证实</span></td></tr>
+<tr><td><strong>HexHub</strong></td><td>数据库 / SSH / SFTP / Docker / AI 的统一入口</td><td>纳入并深入：GitDesk 的资源层形态直接对标它，且它没有 Git 内核 <span class="fid">F6</span><span class="fid">F9</span></td><td><span class="tag t-fact">已证实</span></td></tr>
+<tr><td><strong>OpenScreen</strong></td><td>操作录制、复现与演示</td><td>纳入并深入：GitDesk 录屏模块明确参照其公开能力 <span class="fid">F12</span><span class="fid">F23</span></td><td><span class="tag t-fact">已证实</span></td></tr>
+<tr><td><strong>Unslop</strong></td><td>不是竞品，是视觉方法</td><td>纳入但只作方法参照：说明“可迁移什么、不可迁移什么” <span class="fid">F14</span></td><td><span class="tag t-fact">已证实（方法层）</span></td></tr>
+<tr><td>Fork / SourceTree / GitKraken / GitHub Desktop / TortoiseGit</td><td>同一个 Git 任务，且跨平台</td><td>仅作边界说明：平台、许可、价格来自 git-scm 的公开客户端索引；不展开功能对比（未实测）<span class="fid">F0</span></td><td><span class="tag t-fact">已证实（仅索引字段）</span></td></tr>
+<tr><td>Navicat / DataGrip / Xshell / Portainer</td><td>单点资源深水能力</td><td>排除在深入范围外：它们是“专业深度”参照，GitDesk 明确不追专业 DBA 全功能 <span class="fid">F21</span></td><td><span class="tag t-infer">推断</span></td></tr>
+<tr><td>“不处理”：命令行 + IDE 内建 Git</td><td>大多数开发者此刻的真实替代</td><td>作为替代基线保留在第 8 节的对照实验里，不单独成节</td><td><span class="tag t-user">用户提供</span></td></tr>
+</table>
+
+<p class="mini">F0 = <a href="https://git-scm.com/download/gui/windows">git-scm.com GUI Clients 索引</a>（2026-11-18 访问）：Git Extensions 列为 Windows / Free / GNU GPL；GitHub Desktop 为 Mac+Windows / Free / MIT；SourceTree 为 Mac+Windows / Free / Proprietary；GitKraken 为 Linux+Mac+Windows / Free 或 $48+/用户/年 / Proprietary。</p>
+
+<h2 id="s3"><span class="no">3</span>六维度对比</h2>
+
+<h3>3.1 机制对比表</h3>
+<table>
+<tr>
+<th style="width:88px">用户任务</th><th style="width:118px">对象</th><th>入口与流程</th><th>核心机制</th><th>自动 / 人工边界</th><th>代价与风险</th><th>适用边界</th>
+</tr>
+<tr>
+<td rowspan="2">读懂并整理一个仓库</td>
+<td><strong>GitExtensions</strong></td>
+<td>独立桌面窗口；Explorer 右键与 Visual Studio 插件可直达 <span class="fid">F4</span></td>
+<td>以提交图为中枢，文件历史自动识别重命名/移动，Blame 可逐行钻取 <span class="fid">F4</span></td>
+<td>人工主导；工具提供视图与操作入口，不代替判断</td>
+<td>仅 Windows；界面与交互停留在较早年代（PRD 判断，未复核）<span class="fid">F1</span><span class="fid">F15</span></td>
+<td>Windows 上“功能要全”的 Git 用户</td>
+</tr>
+<tr>
+<td><strong>GitDesk</strong>（设计态）</td>
+<td>统一工作台 + 资源树；Git 为第一入口 <span class="fid">F15</span></td>
+<td>Git CLI 为唯一写路径；后台任务池，UI 不阻塞；破坏性操作前写备份 ref <span class="fid">F17</span></td>
+<td>写操作前自动备份、操作后可撤销；长任务可取消 <span class="fid">F17</span></td>
+<td>109 条 P0、22 模块同版交付的排期风险 <span class="fid">F19</span></td>
+<td>跨平台团队；尚未交付，全部为设计承诺</td>
+</tr>
+<tr>
+<td rowspan="1">连库、登服务器、看容器</td>
+<td><strong>HexHub</strong></td>
+<td>一个窗口的资产树：数据库 / SSH / SFTP / Docker 并排 <span class="fid">F6</span></td>
+<td>统一资产与凭据；AI Agent 三种模式（通用 / 终端增强 / SQL），BYOK 与 MCP 外接 <span class="fid">F6</span></td>
+<td>AI 可代执行，但需用户自备 Key 与模型；危险 SQL 仍由人确认（官网未逐项披露，属推断）</td>
+<td>需自行准备模型 Key；企业审计能力有限（PRD 判断）<span class="fid">F15</span></td>
+<td>DBA / 运维 / 后端；对 Git 无诉求的场景</td>
+</tr>
+<tr>
+<td>录一段可复现的操作</td>
+<td><strong>OpenScreen</strong></td>
+<td>浮动 HUD 或编辑器内发起；窗口 / 全屏 / 区域 <span class="fid">F12</span></td>
+<td>各平台原生采集 API + Rust GPU 渲染器，预览与导出同一条路径 <span class="fid">F11</span><span class="fid">F12</span></td>
+<td>转写与字幕端侧完成；LLM 编辑默认关闭，接自己的 provider 才联网 <span class="fid">F12</span></td>
+<td>录完还要再编辑一次（时间轴、标注、字幕）；这是产品定位而非缺陷</td>
+<td>要做教程、演示、营销素材的人</td>
+</tr>
+<tr>
+<td>把“刚发生了什么”发给同事</td>
+<td><strong>GitDesk REC</strong>（设计态）</td>
+<td>工作台内一键录制指定窗口 + 麦克风，自动带仓库 / 分支 / HEAD <span class="fid">F23</span></td>
+<td>原生采集 helper + 系统编码器；剪辑与标注留 P1 <span class="fid">F23</span></td>
+<td>只做记录与导出，不做创作；不静默录制（PRD 要求）<span class="fid">F21</span></td>
+<td>能力上限低于专业录屏；用户可能仍需另一款工具做精修</td>
+<td>复现 bug、提交 Issue/PR 的团队</td>
+</tr>
+<tr>
+<td>让界面不像 AI 拼的</td>
+<td><strong>Unslop</strong></td>
+<td>在编码代理里调用；输入代码、截图或线上 URL <span class="fid">F14</span></td>
+<td>审查清单 + 设计方向 + 固定顺序的 pass（间距→色彩→图标→文案→字体→布局→细节→视觉→动效）<span class="fid">F14</span></td>
+<td>全人工确认；不改产品名、不改功能、不换趋势</td>
+<td>只是指令包，效果取决于模型与看屏能力；单人维护、无 release <span class="fid">F14</span></td>
+<td>web 落地页 / 仪表盘；桌面高密度界面需重写规则</td>
+</tr>
+</table>
+
+<h3>3.2 逐维度结论</h3>
+
+<div class="card">
+<h4>① 入口与流程：两种“顺手”，方向相反</h4>
+<p>GitExtensions 的顺手指的是<strong>从文件系统出发</strong>——右键即达，不需要先打开主程序 <span class="fid">F4</span>；HexHub 的顺手指的是<strong>从资产出发</strong>——一个树里换目标，不换窗口 <span class="fid">F6</span>。GitDesk 想要的是第三种：<strong>从“这次改动/这条提交”出发</strong>，把库、服务器、容器都当作这次改动的下游。这个差别不是 UI 布局，而是“谁当坐标原点”。</p>
+<p class="mini">产品含义：资源树的一级节点应当是“工作区/仓库”，不是“连接类型”。否则 GitDesk 只是把 HexHub 的树加了一条 Git 分支，用户仍然按工具思考。</p>
+</div>
+
+<div class="card">
+<h4>② 核心机制：深度靠“一致”，广度靠“共享”</h4>
+<p>GitExtensions 的机制价值在于<strong>与命令行一致</strong>（它长期以“不用命令行也能控制 Git”为卖点 <span class="fid">F4</span>）；HexHub 的机制价值在于<strong>共享同一套资产与凭据</strong> <span class="fid">F6</span>。GitDesk 把两者写进同一份架构：Git CLI 是唯一写路径（继承前者），资源层统一凭据与连接池（继承后者）<span class="fid">F17</span>。<span class="tag t-sug">产品建议</span> 这套机制本身是对的，但它只保证“不打架”，不自动产生“省时间”。省时间来自“上下文被复用”，需要单独设计并验证。</p>
+</div>
+
+<div class="card">
+<h4>③ 自动与人工边界：谁可以替用户做决定</h4>
+<p>四个对象的边界正好排成一条线：Unslop 全人工确认、不改功能 <span class="fid">F14</span>；OpenScreen 端侧转写自动、LLM 编辑需显式接入 <span class="fid">F12</span>；HexHub 的 AI 可在三种模式下代执行，但凭据与模型由用户提供 <span class="fid">F6</span>；GitDesk 把写操作交给确定性的 Git CLI，把“记住刚才做了什么”交给自动备份 <span class="fid">F17</span>。</p>
+<p><span class="tag t-sug">产品建议</span> 这条线守得住：<strong>自动只用在“可回退的动作”和“可核对的记录”上</strong>，不用在“生成内容”上。这也解释了为什么“默认开启 AI 生成提交信息”必须是 Non-goal <span class="fid">F21</span>。</p>
+</div>
+
+<div class="card">
+<h4>④ 用户结果：谁交付“用完即走”，谁交付“留下资产”</h4>
+<p>GitExtensions 与 OpenScreen 都是<strong>用完即走</strong>：任务完成，结果在本地或被导出。HexHub 与 GitDesk 是<strong>留下资产</strong>：资产树、凭据、工作区会持续积累，换机器、换人、换团队时才显出价值。这意味着后两者的竞争点不在单次任务效率，而在<strong>资产复用率与迁移成本</strong>——一旦资产沉淀，切换代价变高；反之，如果 GitDesk 没有让人愿意沉淀的东西，一体化就只是“多开几个标签页”。</p>
+</div>
+
+<div class="card">
+<h4>⑤ 代价与风险：许可证比功能更早决定能借什么</h4>
+<p>GitExtensions 是 GPL-3.0 only <span class="fid">F2</span>：行为可参照，代码、图标、翻译与安装器资源不可搬入专有发行物。OpenScreen 是 MIT <span class="fid">F10</span>：可复用但有两点限制——其一，其原始仓库在 v1.5.0 后已归档，当前开发在另一仓库 <span class="fid">F13</span>；其二，它用 Rust 渲染器与原生采集，GitDesk 若引入 Electron 壳就与自己的 ADR 冲突（PRD 已排除 Electron 录屏）<span class="fid">F21</span>。Unslop 是 CC-BY-4.0 内容许可：商用可行，但署名与链回是义务 <span class="fid">F14</span>。HexHub 专有：只能做行为参照。</p>
+<p class="mini">产品含义：四个参照对象里，只有 OpenScreen 的代码可以直接进 GitDesk；其余三个只能进“规格文档”，并且需要洁净室隔离（写规格的人不看实现、写实现的人不看源码）。</p>
+</div>
+
+<div class="card">
+<h4>⑥ 平台与许可：三处需要立刻修正的口径</h4>
+<ul class="plain" style="margin-bottom:0">
+<li><strong>HexHub 不是“Windows/macOS/Linux 同版”。</strong>PRD 这样写过 <span class="fid">F24</span>，但当前官网下载页只列 macOS 11+ 与 Windows 10+/Server 2016+ <span class="fid">F8</span>；Linux 版本出现在 2025 年的第三方介绍里 <span class="fid">F25</span>。结论：<span class="tag t-open">待验证</span>，不能当作 GitDesk 三平台的默认对标前提。</li>
+<li><strong>GitExtensions 官网仍写“2.x 通过 Mono 多平台”。</strong>这与其 README 镜像的 Windows only、以及 git-scm 的 Windows 单平台索引冲突 <span class="fid">F5</span><span class="fid">F1</span>。按当前版本口径采用“Windows only”，Mono 说法视为历史遗留。</li>
+<li><strong>OpenScreen 仓库地址已迁移。</strong>内部登记指向 siddharthvaddem/openscreen，但该仓库在 v1.5.0 后归档，开发转到 getopenscreen/openscreen <span class="fid">F13</span>。任何“按旧地址抓源码”的流程都会拿到停更版本。</li>
+</ul>
+</div>
+
+<h2 id="s4"><span class="no">4</span>三条结构性分野</h2>
+<p>分野不是“谁更好”，而是“两边各自选择了什么代价”。每条分野都必须能解释多个功能差异，并直接导出取舍。</p>
+
+<h3>分野一：单点深挖 ↔ 资源一体化</h3>
+<p><strong>事实支撑：</strong>GitExtensions 覆盖 Git 一件事，做到文件历史自动识别重命名、Blame 钻取、Explorer/VS 集成 <span class="fid">F4</span>，代价是单平台与 GPL <span class="fid">F1</span><span class="fid">F2</span>；HexHub 覆盖 5 类资源、16 类数据库 <span class="fid">F6</span>，代价是资源彼此并列、没有版本控制语义 <span class="fid">F9</span>。</p>
+<p><strong>为什么不同：</strong>单点产品的复杂度花在“边界情况”（超大仓库、重命名跟踪、冲突状态机）；一体化产品的复杂度花在“适配器矩阵”（每类资源一套连接、凭据、错误分类）。两者都需要长期投入，但<strong>投入方向不可复用</strong>——这就是为什么没有产品同时做到两头。</p>
+<p><strong>可导出的选择：</strong>GitDesk 的资源层必须接受“门槛标准”，不能接受“对标标准”。一旦资源层按 HexHub 的功能面展开，Git 层就没有余量做深度，最终两头都不如人。</p>
+
+<h3>分野二：创作工具 ↔ 证据链</h3>
+<p><strong>事实支撑：</strong>OpenScreen 的自由度来自可编辑时间轴、逐区域变速、标注、光标效果、Whisper 字幕与翻译 <span class="fid">F12</span>；代价是每次录制后还有一次创作工序（这是它的定位，不是缺陷）。GitDesk 的 REC 只保留录制、导出与上下文关联，剪辑留 P1 <span class="fid">F23</span>。</p>
+<p><strong>为什么不同：</strong>创作工具优化“观众体验”，证据链优化“沟通成本”。前者的价值随素材质量上升，后者的价值随上下文完整度上升。同一个功能名（“录屏”）背后是两套质量指标。</p>
+<p><strong>可导出的选择：</strong>GitDesk 的录制质量门应写成“看的人不用问‘这是哪个分支’”，而不是“画面好看”。P0 不做字幕与标注，是把资源押在上下文上。</p>
+
+<h3>分野三：网页视觉规范 ↔ 高密度操作界面</h3>
+<p><strong>事实支撑：</strong>Unslop 面向 Next.js / React / Vue / Svelte / Tailwind 与纯 HTML，方法是审查“紫色渐变、发光、emoji 标签、吵文案、不均间距”再按 pass 修 <span class="fid">F14</span>；GitDesk 的界面是版本图、终端、SQL 结果集三类高密度视图（PRD 自绘，非 HTML）<span class="fid">F17</span>。</p>
+<p><strong>为什么不同：</strong>落地页只需要一个高光时刻；桌面工作台每一屏都有 3–5 个必须同时读的信息块。Unslop 的“chrome 安静、内容一处高光”可以迁移为<strong>原则</strong>，但其具体规则（少用强调色、留白优先）直接套到版本图会降低可读性。</p>
+<p><strong>可导出的选择：</strong>把视觉预算固定在三处：版本图的拓扑与分支色、终端的字体与光标、结果集的列宽与数值对齐。其余界面一律降噪。这不是“审美偏好”，是 PRD 里 200% DPI、深浅色、键盘可达三条硬约束的直接推论 <span class="fid">F17</span>。</p>
+
+<h2 id="s5"><span class="no">5</span>定位图</h2>
+<p>轴只选两条<strong>能被事实直接判定</strong>的：横轴是“一个窗口内覆盖的资源类别数量”（Git / DB / SSH-SFTP / Docker / AI / 录屏），纵轴是“Git 是否为一等公民（有版本控制语义与深度）”。不用“体验好坏”“可恢复性强弱”这类无法回源的轴。</p>
+
+<section class="pmap">
+  <div class="pmap-hd">
+    <div>
+      <h4>GitDesk 的位置：把 Git 语义放在一体化的横轴上</h4>
+      <p class="mini" style="margin:0">竞品点位来自官网功能清单；GitDesk 只有设计态，因此只标“建议选择”，不标“当前事实”。</p>
+    </div>
+    <span class="asof">截至 2026-11-18</span>
+  </div>
+
+  <div class="pchart">
+    <div class="pyaxis">
+      <span>有 Git 语义</span>
+      <span class="name">Git 语义深度</span>
+      <span>无 Git 语义</span>
+    </div>
+
+    <div class="pplot">
+      <div class="pcells" aria-hidden="true">
+        <div class="pcell"></div><div class="pcell"></div><div class="pcell"></div>
+        <div class="pcell"></div><div class="pcell"></div><div class="pcell"></div>
+        <div class="pcell"></div><div class="pcell"></div><div class="pcell"></div>
+      </div>
+      <div class="pmk">
+        <div class="dot" style="left:6%;top:12%">GitExtensions<small>Git 深度高 · Windows only</small></div>
+        <div class="dot pick" style="left:56%;top:10%;max-width:160px">GitDesk<small>建议选择 · 设计态未交付</small></div>
+        <div class="dot" style="left:58%;top:74%;max-width:146px">HexHub<small>资源一体化 · 无 Git 语义</small></div>
+        <div class="dot" style="left:6%;top:76%;max-width:140px">OpenScreen<small>单一任务（录屏）· 无 Git</small></div>
+      </div>
+    </div>
+
+    <div class="pxaxis">
+      <span>少：1 类资源</span>
+      <span class="name">一个窗口覆盖的资源类别</span>
+      <span>多：5–6 类资源</span>
+    </div>
+  </div>
+
+  <div class="legend">
+    <span><i style="background:#fff;border:1px solid #9aa9bd"></i>竞品（官网功能清单可核）</span>
+    <span><i style="background:var(--teal-bg);border:1px solid var(--teal)"></i>GitDesk 建议选择（不是市场事实）</span>
+  </div>
+
+  <div class="pnote">
+    <div><b>轴与点位依据</b>
+      GitExtensions：仅 Git 一类、Windows 单平台 <span class="fid">F1</span><span class="fid">F4</span>。HexHub：DB/SSH/SFTP/Docker/AI 五类，官网功能与协议清单无 Git <span class="fid">F6</span><span class="fid">F9</span>。OpenScreen：仅录屏一类，且其编辑能力远超“记录”<span class="fid">F12</span>。GitDesk 点位表示 PRD 定义的 22 模块 / 六类资源 + Git 内核 <span class="fid">F15</span><span class="fid">F19</span>。<strong>GitDesk 当前无交付物：WBS 106 个任务全部“待开始”</strong> <span class="fid">F26</span>，因此只标建议选择，不标当前事实位置。
+    </div>
+    <div><b>选择空间成立条件</b>
+      右上象限不是“蓝海”，只是<strong>待验证空间</strong>。成立条件有三：① 跨资源上下文真能省时间（E1）；② 资源层广度不拖垮 Git 深度（G0 硬点与范围控制）；③ HexHub 不在短期内补齐 Git 内核（无法从公开信息判断，需持续观察 <span class="fid">F9</span>）。
+    </div>
+  </div>
+</section>
+
+<p class="mini">说明：本图为定性位置，不构成市场份额或性能排序。Unslop 不落点——它不是产品，而是一套审查方法 <span class="fid">F14</span>。</p>
+
+<h2 id="s6"><span class="no">6</span>三个产品选项</h2>
+<p>先把真实可选项摆出来，再比较。选项之间不是“做/不做”，而是“立论不同”。</p>
+
+<table>
+<tr>
+<th style="width:118px">维度</th>
+<th>A. 六类同版一体化<br><span class="mini">（当前 PRD 口径）</span></th>
+<th>B. Git 一等公民 + 资源够用 + 证据录屏<br><span class="mini">（本报告推荐）</span></th>
+<th>C. 单押 Git 客户端<br><span class="mini">（收缩预案）</span></th>
+</tr>
+<tr><td>目标用户与结果</td><td>同一批主目标用户，但承诺“不必再开四个工具” <span class="fid">F16</span></td><td>同一批主目标用户，承诺“这次改动从提交到库到容器不用换脑”</td><td>只要 Git 的用户；承诺“Git 更快更稳更可恢复”</td></tr>
+<tr><td>价值依据</td><td>HexHub 已证明一体化形态可行（推断自 <span class="fid">F6</span>）</td><td>两种强项从未共存（<span class="fid">F1</span><span class="fid">F6</span><span class="fid">F9</span>）；录屏上下文已是 PRD 自定差异化 <span class="fid">F23</span></td><td>GitExtensions 的体验欠债与 Windows 限制（PRD 判断，未复核）<span class="fid">F15</span></td></tr>
+<tr><td>产品机制</td><td>22 模块、109 条 P0 同版交付 <span class="fid">F19</span></td><td>Git 深度优先；资源层按“够用且安全”分级；录屏只做上下文证据</td><td>只做 Git 六模块 + 平台底座 + 可恢复性</td></tr>
+<tr><td>代价与风险</td><td>B 基线 17–18 FTE、60–68 周（GA W64，约 176 人月）；任一硬点拖期即阻塞整体；差异化被摊薄成“功能多” <span class="fid">F19</span></td><td>短期对外看起来“没 HexHub 全”；要顶住“为什么不做 XX 引擎”的内部压力</td><td>正面撞 Fork / SourceTree / GitHub Desktop，差异化只剩跨平台与可恢复</td></tr>
+<tr><td>可行条件</td><td>4 个 DB 引擎硬点、SSH 保真、Wayland 录屏、三平台签名全部过关</td><td>G0 硬点按条件化处理（不过则降 P1）；E1 实验成立</td><td>Git 层质量一次做对，且愿意放弃一体化叙事</td></tr>
+<tr><td>时机</td><td>现在</td><td>现在；E1 结果出来后再冻结范围</td><td>作为 B 的降级路径，随时可退</td></tr>
+<tr><td><strong>结论</strong></td><td><strong>调整</strong>：不作为唯一路径与对外承诺</td><td><strong>做（推荐）</strong></td><td><strong>保留为收缩预案</strong></td></tr>
+<tr><td>重审条件</td><td>若坚持 A，需先砍掉“AI 高级编排 / Docker Compose 编辑 / 非主流引擎”并给出新排期</td><td>E1 无效率优势 → 退 C；E3 不成立 → 录屏降 P2</td><td>若 Git 层无法在三平台达到性能门 → 重新评估是否做桌面端</td></tr>
+</table>
+
+<div class="callout">
+<b>推荐：B</b>
+理由不是“B 更小”，而是<strong>B 的差异化能被用户感知、被产品兑现、被渠道解释</strong>：用户能说出“我在一条提交上右键，就能看到它对应的测试库数据和容器日志”；产品能用同一套凭据与工作区兑现；渠道能一句话讲清“Git 为一等公民的工作台”。A 的差异化只能讲成“功能最全”，而这句话在 HexHub 免费版面前不成立 <span class="fid">F7</span>。
+</div>
+
+<h2 id="s7"><span class="no">7</span>P0 取舍：借鉴什么、差异什么、不做什么</h2>
+
+<h3>7.1 借鉴 / 差异化 / Non-goals</h3>
+<table>
+<tr><th style="width:104px">类别</th><th>内容</th><th>来源与理由</th></tr>
+<tr>
+<td><strong>借鉴<br>（机制，不搬实现）</strong></td>
+<td>
+<ul>
+<li>GitExtensions：以提交图为中枢的信息架构、文件历史自动识别重命名、Blame 钻取 —— 只写行为规格，独立实现 <span class="fid">F4</span><span class="fid">F2</span></li>
+<li>HexHub：统一资产树、统一凭据、连接池与错误分类 —— 只做交互与信息结构参照 <span class="fid">F6</span></li>
+<li>OpenScreen：各平台原生采集 API + 单一渲染路径（预览即导出）—— MIT 允许复用可独立移植的逻辑，不引入 Electron <span class="fid">F10</span><span class="fid">F12</span></li>
+<li>Unslop：审查清单 + 固定顺序的 pass —— 只借方法，署名并链回 <span class="fid">F14</span></li>
+</ul>
+</td>
+<td>四者许可证不同，借鉴方式必须分开写。GPL 与专有只进规格文档；MIT 可进代码；CC-BY 只进文档与评审清单。</td>
+</tr>
+<tr>
+<td><strong>差异化<br>（三件，且都能验收）</strong></td>
+<td>
+<ul>
+<li><strong>① 上下文贯通：</strong>一条提交 / 一个分支 / 当前 HEAD 作为 DB 查询、SSH 会话、容器日志的坐标；同一套凭据与标签</li>
+<li><strong>② 可解释可恢复：</strong>每个写操作可看等效 git 命令；破坏性操作 100% 生成备份 ref；一键回到操作前 <span class="fid">F17</span></li>
+<li><strong>③ 证据式录屏：</strong>录像自带仓库 / 分支 / HEAD / 资源上下文，直接可贴 Issue 与 PR <span class="fid">F23</span></li>
+</ul>
+</td>
+<td>①③ 是新东西，② 是质量承诺。注意：PRD 原第三条“团队规范可执行”与企业增强同属 P2 <span class="fid">F18</span>，在 P0 交付时无法成为差异化，见 7.2。</td>
+</tr>
+<tr>
+<td><strong>Non-goals<br>（第一阶段不做）</strong></td>
+<td>
+<ul>
+<li>不做数据库引擎数量竞赛；4 个硬点（Oracle/达梦/金仓/OceanBase Oracle）按 G0 条件化 <span class="fid">F19</span></li>
+<li>不做多轨剪辑、字幕、直播、云录制 <span class="fid">F21</span></li>
+<li>不做代码托管 / PR 平台 / CI <span class="fid">F21</span></li>
+<li>不做 AI 自动改代码；不默认开启生成提交信息 <span class="fid">F21</span></li>
+<li>不做移动端 / 网页版完整客户端 <span class="fid">F21</span></li>
+</ul>
+</td>
+<td>每一条都能对上参照对象：引擎数量对 HexHub（<span class="fid">F6</span>），剪辑对 OpenScreen（<span class="fid">F12</span>），托管对 GitHub/GitLab，AI 生成对“可回退边界”。</td>
+</tr>
+</table>
+
+<h3>7.2 与 PRD 现状的三处不一致（必须先裁决）</h3>
+<div class="danger">
+<b>不一致比缺口更危险，因为它会让排期与验收互相打脸</b>
+<ul class="plain" style="margin-bottom:0">
+<li><strong>差异化③ 与用户分层冲突。</strong>PRD 4.1 把“团队规范可执行”列为三押之一 <span class="fid">F17</span>，但 2.2 用户分层把企业增强放在 P2 <span class="fid">F18</span>。结果是 P0 交付时，差异化只剩“快”和“可恢复”两条——这两条是<strong>质量门</strong>，不是用户选择理由。建议要么把规范校验的一小部分（分支命名 / 提交信息格式）提到 P0，要么从差异化里撤下。</li>
+<li><strong>范围数字在同一文档内不一致。</strong>v0.9.2 版本说明与追踪表 v1.2 是 22 模块 / 159 条 / P0 109 <span class="fid">F19</span>，但正文多处仍是 21 模块 / 147 条 / P0 97 <span class="fid">F20</span>。对外材料与 WBS 若沿用旧数，会低估 12 条 P0 的工作量。</li>
+<li><strong>HexHub 平台口径未复核。</strong>PRD 写“Windows/macOS/Linux 同版”<span class="fid">F24</span>，官网当前只列两个平台 <span class="fid">F8</span>。如果三平台对标是资源层规模的依据之一，这个前提要先确认。</li>
+</ul>
+</div>
+
+<h3>7.3 P0 的最小闭环（按 B 立论重写一句话）</h3>
+<div class="card">
+<p style="margin:0">让一个装过 HexHub 或 GitExtensions 的开发者，在<strong>不切工具</strong>的情况下完成“读懂一条可疑提交 → 查它对应的测试库数据 → 看部署容器的日志 → 把这段过程录下来发给同事”。这个闭环只需要 Git 历史与 diff、两类资源的只读查询、容器日志、带上下文的录制与导出；不需要引擎矩阵、不需要剪辑、不需要 AI 代写。</p>
+</div>
+
+<h2 id="s8"><span class="no">8</span>验证计划与重审条件</h2>
+<p>三件事决定 B 是否成立，按风险从高到低排。没有资源与技术评估前，不写月份与季度；只给证据门与停止条件。</p>
+
+<table>
+<tr><th style="width:56px">编号</th><th>要验证的主张</th><th>方法与样本</th><th>观察指标</th><th>通过 / 停止条件</th></tr>
+<tr>
+<td>E1</td><td>“同一窗口跨资源”确实省时间</td><td>同一批 12 名主目标用户（3–10 仓库、日常连库登服务器）先做基线任务，再用原型做同一任务；任务 = 从一条可疑提交定位到对应测试库数据与容器日志</td><td>完成率、总耗时中位数、工具切换次数、凭据重复输入次数</td><td><strong>通过：</strong>耗时中位数低于基线且 ≥70% 参与者首选工作台完成；<strong>停止：</strong>无差异 → 退选项 C</td></tr>
+<tr>
+<td>E2</td><td>“可恢复”是可被信任的承诺</td><td>10 次破坏性场景演练（reset --hard / rebase / force push），含新人操作</td><td>恢复成功率、等效命令可读性（参与者能否复述发生了什么）</td><td><strong>通过：</strong>恢复 100% 成功且 ≥8 人能解释原因；<strong>不通过则</strong>不放行 P0 发布 <span class="fid">F22</span></td></tr>
+<tr>
+<td>E3</td><td>“带上下文的录像”有人用</td><td>内测期内统计实际提交到 Issue/PR 的录像</td><td>带上下文录像数、被同事追问上下文的次数</td><td><strong>通过：</strong>≥10 名用户用过（沿用 PRD 的 P1 进入条件）；<strong>不通过：</strong>录屏降 P2 <span class="fid">F23</span></td></tr>
+<tr>
+<td>E4</td><td>借鉴边界守得住</td><td>洁净室流程演练：一人写行为规格、另一人实现；OpenScreen 只移植可独立逻辑</td><td>代码来源可追溯率、许可证声明完整性</td><td><strong>通过：</strong>无 GPL 代码进入发行物、MIT 声明齐全、CC-BY 署名在位</td></tr>
+</table>
+
+<h3>重审信号</h3>
+<ul class="plain">
+<li>HexHub 在公开渠道出现 Git 能力（哪怕是只读）→ 重新评估差异化①，B 的窗口收窄 <span class="fid">F9</span>。</li>
+<li>E1 通过但 E3 不通过 → 保留 B，把录屏移出差异化，改押“可恢复 + 上下文贯通”。</li>
+<li>G0 的 4 个数据库引擎硬点不过 → 按条件化处理，不影响 B 的立论，但对外不能宣传“引擎最全”。</li>
+<li>若管理层要求“对外必须与 HexHub 功能面对齐” → 那是选项 A，需要新的资源评估与排期，不能用现有 60–68 周基线承接。</li>
+</ul>
+
+<h2 id="s9"><span class="no">9</span>事实—来源表</h2>
+<p>每条关键事实可反向定位到具体页面；访问时间均为 2026-11-18。</p>
+
+<table class="src">
+<tr><th style="width:46px">ID</th><th>原子事实 / 主张</th><th style="width:78px">状态</th><th>来源（发布者 · 链接）</th><th style="width:150px">口径 / 限制</th></tr>
+<tr><td>F0</td><td>Git Extensions：Windows / Free / GNU GPL；GitHub Desktop：Mac+Windows / Free / MIT；SourceTree：Mac+Windows / Free / Proprietary；GitKraken：三平台 / Free 或 $48+/用户/年 / Proprietary</td><td><span class="tag t-fact">事实</span></td><td>Git 官网 GUI Clients 索引 · <a href="https://git-scm.com/download/gui/windows">git-scm.com/download/gui/windows</a></td><td>仅索引字段；未核功能深度</td></tr>
+<tr><td>F1</td><td>GitExtensions 当前版本为 Windows 单平台</td><td><span class="tag t-fact">事实</span></td><td>git-scm 索引（同上）+ README 镜像 · <a href="https://topgit.dev/repo/gitextensions/gitextensions">topgit.dev/repo/gitextensions/gitextensions</a></td><td>README 镜像标注 “Windows only / MS Windows 10+ / .NET Desktop 10.0 SDK”</td></tr>
+<tr><td>F2</td><td>GitExtensions 许可证为 GPL-3.0（only）</td><td><span class="tag t-fact">事实</span></td><td>SignPath Foundation 项目页 · <a href="https://signpath.org/projects/gitextensions/">signpath.org/projects/gitextensions</a>；winstall · <a href="https://winstall.app/apps/GitExtensionsTeam.GitExtensions">winstall.app</a></td><td>两处均为 GPL-3.0；未见例外条款</td></tr>
+<tr><td>F3</td><td>GitExtensions 最新版 v7.2.1（winget 包 7.2.1.7）</td><td><span class="tag t-fact">事实</span></td><td>winstall（同上）；README 镜像（同上）</td><td>包索引可能滞后于仓库</td></tr>
+<tr><td>F4</td><td>GitExtensions 官方功能：Explorer 集成、Visual Studio 插件、完整提交历史与分支图、文件历史自动识别重命名/移动、Blame 钻取；社区自 2008 年</td><td><span class="tag t-fact">事实</span></td><td>Git Extensions 官网 · <a href="https://gitextensions.github.io/">gitextensions.github.io</a></td><td>官网功能页为自述口径</td></tr>
+<tr><td>F5</td><td>官网写“2.x 版通过 Mono 支持多平台”</td><td><span class="tag t-fact">事实</span></td><td>同上</td><td>与 F1 冲突，视为历史遗留表述</td></tr>
+<tr><td>F6</td><td>HexHub 能力：数据库（官网列举 16 类并注明“以及…”）、SSH/SFTP、Docker、AI Agent（通用/终端增强/SQL 三模式，BYOK 与 MCP）</td><td><span class="tag t-fact">事实</span></td><td>HexHub 官网 · <a href="https://www.hexhub.cn/">hexhub.cn</a></td><td>官网首页自述；功能细节未逐项实测</td></tr>
+<tr><td>F7</td><td>HexHub 免费版覆盖 90%+ 核心能力；专业版同时登录 3 台设备、增强版 6 台；企业可申请私有化部署</td><td><span class="tag t-fact">事实</span></td><td>同上（FAQ 部分）</td><td>官网 FAQ 口径；未核对具体价格</td></tr>
+<tr><td>F8</td><td>HexHub 平台：macOS 11+、Windows 10+/Server 2016+；官网下载页当前仅列 Mac 与 Windows；官网展示版本 v5.1.91</td><td><span class="tag t-fact">事实</span></td><td>同上（下载区）</td><td>下载页为当日快照</td></tr>
+<tr><td>F9</td><td>HexHub 官网功能与“支持数据库与协议”清单中未出现 Git 能力</td><td><span class="tag t-infer">推断（弱信号）</span></td><td>同上</td><td>“未提及”不等于“不支持”，仅作差异化假设</td></tr>
+<tr><td>F10</td><td>OpenScreen 文档版本 2.1.0（2026-10-17 稳定版），MIT 许可，免费开源</td><td><span class="tag t-fact">事实</span></td><td>OpenScreen 官方文档 · <a href="https://getopenscreen.com/docs/intro/">getopenscreen.com/docs/intro</a></td><td>官方文档自述</td></tr>
+<tr><td>F11</td><td>OpenScreen 平台：Win10 1903+（x64/ARM64）、macOS 13+、Linux（x64，aarch64 经 Nix）；采集用各平台原生 API，渲染用 Rust（D3D11 / Metal / wgpu）</td><td><span class="tag t-fact">事实</span></td><td>同上（Project facts 与引言）</td><td>官方文档</td></tr>
+<tr><td>F12</td><td>OpenScreen 能力：窗口/全屏录制 + 系统音频/麦克风/摄像头；时间轴剪辑、裁剪、逐区域变速、标注、光标效果；Whisper 端侧转写与字幕、可译 15 语；可选 LLM 聊天编辑；MCP 供编码代理整套产出；导出 MP4/GIF</td><td><span class="tag t-fact">事实</span></td><td>同上（What you can do）</td><td>官方文档；标注与编辑器为已发布能力</td></tr>
+<tr><td>F13</td><td>OpenScreen 原始仓库在 v1.5.0 后归档，现开发在 getopenscreen/openscreen</td><td><span class="tag t-fact">事实</span></td><td>同上（Project facts · Origin）</td><td>与内部登记不一致，需更新登记表</td></tr>
+<tr><td>F14</td><td>Unslop：CC-BY-4.0 内容许可；面向 web 技术栈的 AI 界面审查与重构指令包；无 release、单人维护；署名与链回为义务</td><td><span class="tag t-fact">事实</span><span class="tag t-open">部分待验证</span></td><td>heatdrop · <a href="https://heatdrop.ai/repo/heydamir/unslop">heatdrop.ai/repo/heydamir/unslop</a>；fervorai · <a href="https://fervorai.dev/articles/unslop-turns-ai-looking-ui-into-a-checklist-your-coding-agent-can-fix/">fervorai.dev</a>；osrepos · <a href="https://osrepos.com/repo/heydamir-unslop">osrepos.com</a></td><td>三个独立第三方一致；一手仓库页被 robots 限制未能直读</td></tr>
+<tr><td>F15</td><td>GitDesk 定位：Git + 数据库 + SSH/SFTP + Docker + AI + 录屏的跨平台工作台，Git 为内核；竞品表与差异化三押</td><td><span class="tag t-user">用户提供</span></td><td>《GitDesk-产品需求文档-v0.9.2.html》§1–§4（本地文件）</td><td>PRD 自述，含“为推断、需二次核实”的竞品判断</td></tr>
+<tr><td>F16</td><td>主目标用户：跨平台企业研发团队中高级开发者/技术负责人，维护 3–10 个仓库，需连测试库、登服务器、看容器</td><td><span class="tag t-user">用户提供</span></td><td>同上 §2.2</td><td>未附样本与调研记录</td></tr>
+<tr><td>F17</td><td>架构与原则：Git CLI 唯一写路径、破坏性操作前备份 ref、每动作可看等效命令、性能门（10 万提交首屏 ≤2 s）</td><td><span class="tag t-user">用户提供</span></td><td>同上 §5 / §9；《GitDesk-功能开发方案与落地计划-v1.4.html》</td><td>设计承诺，未交付</td></tr>
+<tr><td>F18</td><td>用户分层中“企业增强”为 P2；而差异化三押含“团队规范可执行”</td><td><span class="tag t-user">用户提供</span></td><td>同上 §2.2 与 §4.1</td><td>本报告据此判定为内部冲突</td></tr>
+<tr><td>F19</td><td>最新范围：22 模块 / 159 条需求（P0 109 / P1 41 / P2 9）；追踪表 v1.2 实测 159 行、109 条 P0；方案 v1.4 的 B 基线为 17–18 FTE、60–68 周（GA W64，约 176 人月）</td><td><span class="tag t-user">用户提供</span><span class="tag t-fact">本地核对</span></td><td>PRD v0.9.2 版本说明；《GitDesk-需求-工作包-追踪表-v1.2.csv》（本地导入核对 159 行 / 109 条 P0）；《GitDesk-功能开发方案与落地计划-v1.4.html》摘要与方案对比表（本地读取 B 套 17–18 FTE / 60–68 周）</td><td>与正文 §6 的 21/147/97 不一致，见 F20</td></tr>
+<tr><td>F20</td><td>PRD 正文仍有多处“21 个模块、147 条需求、97 条 P0”的旧口径</td><td><span class="tag t-user">用户提供</span></td><td>PRD v0.9.2 §6 与 §18.7</td><td>同文档内部不一致</td></tr>
+<tr><td>F21</td><td>Non-goals：不做 Git 内核、托管/PR 平台、CI、IDE 替代、移动端/网页完整客户端、默认 AI 生成提交信息、云协作、专业剪辑/云录制/直播</td><td><span class="tag t-user">用户提供</span></td><td>PRD v0.9.2 §3.2</td><td>含各自重启条件</td></tr>
+<tr><td>F22</td><td>成功标准：10 万提交首屏 ≤2 s（P95）、5 万文件扫描 ≤3 s（P95）、会话崩溃率 ≤0.1%、数据丢失事故 0</td><td><span class="tag t-user">用户提供</span></td><td>PRD v0.9.2 §3.3</td><td>PRD 注明“初始参数，需基线校准”</td></tr>
+<tr><td>F23</td><td>录屏 P0 只含录制+导出+上下文（REC-06 上下文关联为差异化）；剪辑/标注/字幕留 P1；P1 进入条件为 ≥10 名目标用户实际用录像提交 Issue/PR</td><td><span class="tag t-user">用户提供</span></td><td>PRD v0.9.2 §19.6 与 §7.21</td><td>设计承诺，未交付</td></tr>
+<tr><td>F24</td><td>PRD 称 HexHub “Windows/macOS/Linux 同版”</td><td><span class="tag t-user">用户提供</span></td><td>PRD v0.9.2 §4 竞品表</td><td>与 F8 冲突</td></tr>
+<tr><td>F25</td><td>2025 年第三方介绍称 HexHub 支持 Windows/Mac/Linux，并展示含 Linux 的下载入口</td><td><span class="tag t-fact">事实（历史）</span></td><td>InfoQ 写作社区 · <a href="https://xie.infoq.cn/article/9a546ddfeb6438c7cee7fee26">xie.infoq.cn</a>（2025-10）</td><td>时间较早，不能代表当前版本</td></tr>
+<tr><td>F26</td><td>WBS 现状：开发任务清单共 106 个任务，状态全部为“待开始”，估算合计 2,625 人日（按 21.75 人日/月折算约 120.7 人月）</td><td><span class="tag t-fact">本地核对</span></td><td>《GitDesk-开发任务清单.csv》（本地导入核对）</td><td>与方案 v1.4 的人月口径不一致，见第 10 节</td></tr>
+</table>
+
+<h2 id="s10"><span class="no">10</span>口径冲突与待复核</h2>
+
+<table>
+<tr><th style="width:190px">冲突项</th><th>两种说法</th><th>本报告的处理</th></tr>
+<tr><td>HexHub 是否覆盖 Linux</td><td>官网当前仅列 macOS / Windows <span class="fid">F8</span> vs 2025 第三方介绍含 Linux <span class="fid">F25</span></td><td>按“当前仅两平台”使用，Linux 标为<span class="tag t-open">待验证</span>；不据此推断 GitDesk 三平台更难或更易</td></tr>
+<tr><td>GitExtensions 是否跨平台</td><td>官网“2.x 通过 Mono 多平台” <span class="fid">F5</span> vs 索引与 README “Windows only” <span class="fid">F1</span></td><td>采用 Windows only；Mono 说法标注为历史遗留</td></tr>
+<tr><td>GitDesk 需求规模</td><td>版本说明与追踪表 159 / P0 109 <span class="fid">F19</span> vs 正文 147 / P0 97 <span class="fid">F20</span></td><td>采用 159 / 109；并建议同步清理正文旧数</td></tr>
+<tr><td>OpenScreen 仓库地址</td><td>内部登记 siddharthvaddem/openscreen vs 现仓库 getopenscreen/openscreen <span class="fid">F13</span></td><td>采用官方文档给出的现仓库；建议更新内部来源登记</td></tr>
+<tr><td>工作量口径</td><td>WBS CSV 共 106 任务 / 2,625 人日（≈120.7 人月）<span class="fid">F26</span> vs 方案 v1.4 的 B 套 170–204 人月、另处出现 150.5 人月 <span class="fid">F19</span></td><td>本报告只引用“17–18 FTE / 60–68 周”作为风险量级，不引用具体人月；建议三份文档统一口径后再谈资源承诺</td></tr>
+</table>
+
+<div class="warn">
+<b>仍是待验证、未进入任何结论强度的地方</b>
+<ul class="plain" style="margin-bottom:0">
+<li>PRD 引用的上游 issue 计数与编号（“514 个开放 issue”“#9409 / #8674”）——本轮无法访问 Issue 页，未复核。</li>
+<li>HexHub 的“企业审计能力有限”“危险 SQL 防护”等细节——官网未逐项披露，属 PRD 判断。</li>
+<li>Unslop 一手 README——仅三个独立第三方一致转述，未直读仓库。</li>
+<li>所有性能数字（10 万提交 2 s、崩溃率 0.1% 等）——均为 PRD 初始参数，未实测、无基线。</li>
+</ul>
+</div>
+
+<hr>
+<p class="mini">本报告为决策稿：所有“事实”均可按第 9 节回源；所有“建议”为实现取舍，不是市场结论。若要求用于正式立项评审，建议先完成第 8 节 E1/E2，并清理第 10 节四处口径冲突。</p>
+
+</main>
+</div>
+</body>
+</html>

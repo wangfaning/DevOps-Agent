@@ -1,0 +1,118 @@
+{
+  "template": "app",
+  "imports": {
+    "Volo.Abp.LeptonXLiteTheme": {
+      "version": "5.6.1",
+      "isInstalled": true,
+      "creationTime": "11/18/2026 02:28:13 +00:00"
+    },
+    "Volo.Abp.Account": {
+      "version": "10.6.1",
+      "isInstalled": true,
+      "creationTime": "11/18/2026 02:28:13 +00:00"
+    },
+    "Volo.Abp.OpenIddict": {
+      "version": "10.6.1",
+      "isInstalled": true,
+      "creationTime": "11/18/2026 02:28:13 +00:00"
+    },
+    "Volo.Abp.Identity": {
+      "version": "10.6.1",
+      "isInstalled": true,
+      "creationTime": "11/18/2026 02:28:13 +00:00"
+    },
+    "Volo.Abp.TenantManagement": {
+      "version": "10.6.1",
+      "isInstalled": true,
+      "creationTime": "11/18/2026 02:28:13 +00:00"
+    },
+    "Volo.Abp.SettingManagement": {
+      "version": "10.6.1",
+      "isInstalled": true,
+      "creationTime": "11/18/2026 02:28:13 +00:00"
+    },
+    "Volo.Abp.PermissionManagement": {
+      "version": "10.6.1",
+      "isInstalled": true,
+      "creationTime": "11/18/2026 02:28:13 +00:00"
+    },
+    "Volo.Abp.FeatureManagement": {
+      "version": "10.6.1",
+      "isInstalled": true,
+      "creationTime": "11/18/2026 02:28:13 +00:00"
+    },
+    "Volo.Abp.BlobStoring.Database": {
+      "version": "10.6.1",
+      "isInstalled": true,
+      "creationTime": "11/18/2026 02:28:13 +00:00"
+    }
+  },
+  "folders": {
+    "items": {
+      "src": {},
+      "test": {}
+    }
+  },
+  "packages": {
+    "MingXin.GitDesk.Application": {
+      "path": "src/abp/MingXin.GitDesk.Application/MingXin.GitDesk.Application.abppkg",
+      "folder": "src"
+    },
+    "MingXin.GitDesk.Application.Tests": {
+      "path": "test/MingXin.GitDesk.Application.Tests/MingXin.GitDesk.Application.Tests.abppkg",
+      "folder": "test"
+    },
+    "MingXin.GitDesk.Domain.Shared": {
+      "path": "src/abp/MingXin.GitDesk.Domain.Shared/MingXin.GitDesk.Domain.Shared.abppkg",
+      "folder": "src"
+    },
+    "MingXin.GitDesk.Application.Contracts": {
+      "path": "src/abp/MingXin.GitDesk.Application.Contracts/MingXin.GitDesk.Application.Contracts.abppkg",
+      "folder": "src"
+    },
+    "MingXin.GitDesk.HttpApi": {
+      "path": "src/abp/MingXin.GitDesk.HttpApi/MingXin.GitDesk.HttpApi.abppkg",
+      "folder": "src"
+    },
+    "MingXin.GitDesk.HttpApi.Client": {
+      "path": "src/abp/MingXin.GitDesk.HttpApi.Client/MingXin.GitDesk.HttpApi.Client.abppkg",
+      "folder": "src"
+    },
+    "MingXin.GitDesk.Web": {
+      "path": "src/abp/MingXin.GitDesk.Web/MingXin.GitDesk.Web.abppkg",
+      "folder": "src"
+    },
+    "MingXin.GitDesk.Web.Tests": {
+      "path": "test/MingXin.GitDesk.Web.Tests/MingXin.GitDesk.Web.Tests.abppkg",
+      "folder": "test"
+    },
+    "MingXin.GitDesk.EntityFrameworkCore.Tests": {
+      "path": "test/MingXin.GitDesk.EntityFrameworkCore.Tests/MingXin.GitDesk.EntityFrameworkCore.Tests.abppkg",
+      "folder": "test"
+    },
+    "MingXin.GitDesk.EntityFrameworkCore": {
+      "path": "src/abp/MingXin.GitDesk.EntityFrameworkCore/MingXin.GitDesk.EntityFrameworkCore.abppkg",
+      "folder": "src"
+    },
+    "MingXin.GitDesk.TestBase": {
+      "path": "test/MingXin.GitDesk.TestBase/MingXin.GitDesk.TestBase.abppkg",
+      "folder": "test"
+    },
+    "MingXin.GitDesk.Domain.Tests": {
+      "path": "test/MingXin.GitDesk.Domain.Tests/MingXin.GitDesk.Domain.Tests.abppkg",
+      "folder": "test"
+    },
+    "MingXin.GitDesk.HttpApi.Client.ConsoleTestApp": {
+      "path": "test/MingXin.GitDesk.HttpApi.Client.ConsoleTestApp/MingXin.GitDesk.HttpApi.Client.ConsoleTestApp.abppkg",
+      "folder": "test"
+    },
+    "MingXin.GitDesk.DbMigrator": {
+      "path": "src/abp/MingXin.GitDesk.DbMigrator/MingXin.GitDesk.DbMigrator.abppkg",
+      "folder": "src"
+    },
+    "MingXin.GitDesk.Domain": {
+      "path": "src/abp/MingXin.GitDesk.Domain/MingXin.GitDesk.Domain.abppkg",
+      "folder": "src"
+    }
+  }
+}

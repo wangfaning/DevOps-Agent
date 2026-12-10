@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GitDesk · Workspace 功能设计与 Avalonia 界面基线</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2315171B'/%3E%3Cpath d='M9 9v14M9 16h8a4 4 0 0 0 4-4V9' stroke='%23C08A4A' stroke-width='2' fill='none'/%3E%3Ccircle cx='9' cy='9' r='2.4' fill='%23C08A4A'/%3E%3Ccircle cx='21' cy='9' r='2.4' fill='%23C08A4A'/%3E%3Ccircle cx='9' cy='23' r='2.4' fill='%23C08A4A'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#F7F8FA; --surface:#FFFFFF; --surface-2:#EEF1F4; --surface-3:#E7EBEF;
+  --text:#101828; --text-2:#475467; --text-3:#98A2B3;
+  --line:rgba(16,24,40,.10); --line-strong:rgba(16,24,40,.18);
+  --brass:#8A5A22; --brass-soft:#F2E7D6; --brass-line:rgba(138,90,34,.28);
+  --green:#3E7A52; --green-soft:#E8F1EB;
+  --red:#A0483F; --red-soft:#F7E9E7;
+  --blue:#355C8A; --blue-soft:#E8EFF7;
+  --shadow:0 1px 2px rgba(16,24,40,.06),0 8px 24px rgba(16,24,40,.06);
+  --radius-s:8px; --radius-m:12px; --radius-l:14px;
+  --font-ui:"Segoe UI Variable","Segoe UI","Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --font-mono:"Cascadia Mono","SF Mono","JetBrains Mono","Consolas","Noto Sans Mono",monospace;
+  color-scheme:light;
+}
+[data-theme="dark"]{
+  --bg:#15171B; --surface:#1B1E23; --surface-2:#22262C; --surface-3:#2A2F36;
+  --text:#E6E8EB; --text-2:#A8B0BA; --text-3:#6B7480;
+  --line:rgba(230,232,235,.10); --line-strong:rgba(230,232,235,.20);
+  --brass:#C08A4A; --brass-soft:#2C2419; --brass-line:rgba(192,138,74,.35);
+  --green:#6FA57F; --green-soft:#1D2A22;
+  --red:#C97C72; --red-soft:#2E1F1D;
+  --blue:#8CB3DD; --blue-soft:#1B2632;
+  --shadow:0 1px 2px rgba(0,0,0,.30);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-ui);font-size:14px;line-height:1.65;text-rendering:optimizeLegibility}
+a{color:var(--brass);text-decoration:none}
+a:hover{text-decoration:underline}
+.page{max-width:1280px;margin:0 auto;padding:40px 32px 80px}
+.masthead{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:40px;align-items:start;padding-bottom:28px;border-bottom:1px solid var(--line-strong)}
+.eyebrow{font-size:12px;letter-spacing:.04em;color:var(--text-3);margin:0 0 10px}
+h1{font-size:30px;line-height:1.25;margin:0 0 12px;letter-spacing:-.01em;font-weight:600}
+.subtitle{max-width:760px;color:var(--text-2);font-size:14px;margin:0}
+.meta{display:grid;grid-template-columns:88px minmax(0,1fr);gap:6px 12px;font-size:12px;color:var(--text-2);border-left:2px solid var(--brass);padding-left:16px}
+.meta b{color:var(--text);font-weight:500}
+.toc{position:sticky;top:16px;align-self:start;border:1px solid var(--line);border-radius:var(--radius-m);background:var(--surface);padding:14px 14px 10px}
+.toc h2{font-size:12px;font-weight:600;color:var(--text-3);margin:0 0 8px;letter-spacing:.02em}
+.toc a{display:block;padding:5px 6px;border-radius:6px;color:var(--text-2);font-size:12px}
+.toc a:hover{background:var(--surface-2);color:var(--text);text-decoration:none}
+.layout{display:grid;grid-template-columns:224px minmax(0,1fr);gap:44px;margin-top:32px}
+main{min-width:0}
+section{margin:0 0 52px;scroll-margin-top:20px}
+h2{font-size:21px;line-height:1.3;margin:0 0 8px;font-weight:600;letter-spacing:-.01em}
+h2 .num{display:inline-block;width:32px;color:var(--brass);font-family:var(--font-mono);font-size:13px;font-weight:500;vertical-align:2px}
+h3{font-size:15px;margin:26px 0 8px;font-weight:600;color:var(--text)}
+h4{font-size:13px;margin:18px 0 6px;font-weight:600;color:var(--text-2)}
+p{margin:8px 0;color:var(--text-2)}
+.lead{font-size:14px;color:var(--text-2);border-left:2px solid var(--brass);padding-left:14px;margin:12px 0 20px}
+.note{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-m);padding:14px 16px;margin:14px 0;color:var(--text-2);font-size:13px}
+.note b{color:var(--text)}
+.warn{border-color:var(--brass-line);background:var(--brass-soft)}
+.bad{border-color:rgba(160,72,63,.28);background:var(--red-soft)}
+.good{border-color:rgba(62,122,82,.24);background:var(--green-soft)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-m);padding:16px 18px}
+.card h4{margin:0 0 6px;color:var(--text);font-size:13px}
+.card p{margin:0;font-size:12px}
+.kv{display:grid;grid-template-columns:92px minmax(0,1fr);gap:8px 12px;font-size:12px}
+.kv span{color:var(--text-3)}
+.kv b{font-weight:500;color:var(--text)}
+table{width:100%;border-collapse:collapse;table-layout:fixed;margin:12px 0 18px;font-size:12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-m);overflow:hidden}
+th{background:var(--surface-2);color:var(--text);font-weight:600;text-align:left;padding:9px 10px;border-bottom:1px solid var(--line-strong);vertical-align:top}
+td{padding:9px 10px;border-bottom:1px solid var(--line);color:var(--text-2);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td b,th b{color:var(--text);font-weight:600}
+.code,code{font-family:var(--font-mono);font-size:11.5px;background:var(--surface-2);border:1px solid var(--line);border-radius:5px;padding:1px 5px;color:var(--text);white-space:nowrap}
+pre{font-family:var(--font-mono);font-size:12px;line-height:1.6;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-m);padding:14px 16px;overflow:auto;color:var(--text-2)}
+.key{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:21px;padding:0 5px;border:1px solid var(--line-strong);border-bottom-width:2px;border-radius:5px;background:var(--surface);font-family:var(--font-mono);font-size:10.5px;color:var(--text);white-space:nowrap}
+.pill{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:99px;background:var(--surface-2);border:1px solid var(--line);font-size:11px;color:var(--text-2);white-space:nowrap}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--green);display:inline-block}
+.dot.off{background:var(--text-3)}
+.dot.warn{background:var(--brass)}
+.dot.bad{background:var(--red)}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border:1px solid var(--line);border-radius:var(--radius-m);overflow:hidden;background:var(--surface)}
+.step{padding:14px 14px 16px;border-right:1px solid var(--line)}
+.step:last-child{border-right:0}
+.step .n{font-family:var(--font-mono);font-size:11px;color:var(--brass);margin-bottom:6px;display:block}
+.step b{display:block;color:var(--text);font-size:12px;margin-bottom:4px}
+.step p{font-size:11.5px;margin:0;color:var(--text-2)}
+.wire{border:1px solid var(--line-strong);border-radius:var(--radius-l);overflow:hidden;background:var(--surface);box-shadow:var(--shadow);margin:16px 0}
+.wirebar{height:34px;display:flex;align-items:center;gap:8px;padding:0 12px;background:var(--surface-2);border-bottom:1px solid var(--line);font-size:11px;color:var(--text-3)}
+.lights{display:flex;gap:5px;margin-right:8px}
+.lights i{width:9px;height:9px;border-radius:50%;background:var(--line-strong);display:block}
+.wirebody{display:grid;grid-template-columns:212px minmax(0,1fr) 300px;min-height:430px}
+.wirenav{border-right:1px solid var(--line);padding:12px 10px;background:var(--surface)}
+.wiremain{padding:18px 20px;min-width:0}
+.wireaside{border-left:1px solid var(--line);padding:16px;background:var(--surface)}
+.navitem{display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:6px;font-size:12px;color:var(--text-2);margin-bottom:2px}
+.navitem.on{background:var(--brass-soft);color:var(--text);box-shadow:inset 2px 0 0 var(--brass)}
+.navitem .ico{width:16px;height:16px;flex:0 0 16px;opacity:.72}
+.navgroup{font-size:10px;color:var(--text-3);margin:14px 8px 5px;letter-spacing:.03em}
+.pagehead{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:14px}
+.pagehead h4{margin:0;font-size:16px;color:var(--text)}
+.pagehead p{margin:2px 0 0;font-size:11.5px;color:var(--text-3)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:28px;padding:0 10px;border-radius:6px;border:1px solid var(--line-strong);background:var(--surface);color:var(--text);font-size:11.5px;white-space:nowrap}
+.btn.primary{background:var(--brass);border-color:var(--brass);color:#fff}
+[data-theme="dark"] .btn.primary{color:#15171B}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--text-2)}
+.btn.danger{color:var(--red);border-color:rgba(160,72,63,.35);background:transparent}
+.toolrow{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.search{flex:1;height:28px;border:1px solid var(--line);border-radius:6px;background:var(--surface-2);color:var(--text-3);display:flex;align-items:center;padding:0 9px;font-size:11.5px}
+.listrow{display:grid;grid-template-columns:minmax(0,1fr) 54px 68px;gap:8px;align-items:center;padding:9px 10px;border-radius:7px;font-size:12px;border:1px solid transparent}
+.listrow.on{background:var(--brass-soft);border-color:var(--brass-line)}
+.listrow .t{color:var(--text);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.listrow .s{display:block;color:var(--text-3);font-size:10.5px;font-weight:400;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.listrow .m{font-family:var(--font-mono);font-size:10.5px;color:var(--text-3);text-align:right}
+.listhead{display:grid;grid-template-columns:minmax(0,1fr) 54px 68px;gap:8px;padding:0 10px 6px;font-size:10px;color:var(--text-3)}
+.detailhead{display:flex;justify-content:space-between;gap:10px;margin-bottom:10px}
+.detailhead b{font-size:14px}
+.detailhead span{display:block;font-size:11px;color:var(--text-3)}
+.hr{height:1px;background:var(--line);margin:12px 0}
+.resgroup{font-size:10px;color:var(--text-3);margin:12px 0 5px;display:flex;justify-content:space-between}
+.resrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 8px;border-radius:6px;background:var(--surface-2);margin-bottom:4px;font-size:11.5px}
+.resrow b{font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.resrow span{font-family:var(--font-mono);font-size:10px;color:var(--text-3)}
+.field{margin:0 0 12px}
+.field label{display:block;font-size:11px;color:var(--text-3);margin-bottom:4px}
+.input{height:30px;border:1px solid var(--line-strong);border-radius:6px;background:var(--surface-2);display:flex;align-items:center;padding:0 9px;font-size:11.5px;color:var(--text-2)}
+.input.area{height:54px;align-items:flex-start;padding-top:7px}
+.tabs{display:flex;gap:14px;border-bottom:1px solid var(--line);margin:4px 0 12px}
+.tab{padding:6px 1px 7px;font-size:11.5px;color:var(--text-3);border-bottom:2px solid transparent}
+.tab.on{color:var(--text);border-bottom-color:var(--brass)}
+.caption{font-size:11px;color:var(--text-3);margin:6px 0 0}
+.wire-state{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}
+.statebox{border:1px solid var(--line);border-radius:var(--radius-m);background:var(--surface);padding:20px 18px;min-height:150px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.statebox h4{margin:0 0 5px;color:var(--text);font-size:13px}
+.statebox p{margin:0 0 10px;font-size:11.5px;color:var(--text-2);max-width:340px}
+.statebox .actions{display:flex;gap:8px}
+.callout{font-family:var(--font-mono);font-size:11px;color:var(--text-3);background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:7px 9px;margin-top:10px;max-width:100%;overflow:auto;white-space:pre-wrap}
+.themebar{display:flex;gap:6px;align-items:center;margin:0 0 10px}
+.themebar button{height:26px;padding:0 9px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--text-2);font-size:11px;cursor:pointer}
+.themebar button.on{background:var(--brass-soft);border-color:var(--brass-line);color:var(--text)}
+.checklist{list-style:none;padding:0;margin:10px 0}
+.checklist li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:12px;color:var(--text-2)}
+.checklist li:last-child{border-bottom:0}
+.checklist .box{width:13px;height:13px;border:1px solid var(--line-strong);border-radius:3px;margin-top:4px}
+.tag{display:inline-flex;height:20px;align-items:center;padding:0 7px;border-radius:99px;background:var(--surface-2);border:1px solid var(--line);font-size:10.5px;color:var(--text-2);margin:0 4px 4px 0}
+.tag.brass{background:var(--brass-soft);border-color:var(--brass-line);color:var(--brass)}
+.footer{border-top:1px solid var(--line-strong);margin-top:20px;padding-top:18px;font-size:11px;color:var(--text-3)}
+.drawerpane{border-left:1px solid var(--line);background:var(--surface);padding:18px 18px 20px;min-width:0}
+.drawerhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.drawerhead b{font-size:13px}
+.formrow{display:grid;grid-template-columns:82px minmax(0,1fr);gap:10px;align-items:start;margin-bottom:11px}
+.formrow label{font-size:11px;color:var(--text-3);padding-top:7px}
+.formrow .ctl{min-width:0}
+.ctl .input{width:100%}
+.hint{font-size:10px;color:var(--text-3);margin-top:3px}
+.errline{font-size:10px;color:var(--red);margin-top:3px}
+.formfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.modalstage{padding:24px;background:var(--surface-2);display:flex;justify-content:center;align-items:center;min-height:430px}
+.modalpanel{width:min(560px,100%);background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius-m);padding:18px;box-shadow:var(--shadow)}
+.modalhead{display:flex;justify-content:space-between;gap:12px;margin-bottom:12px}
+.modalhead b{font-size:14px}
+.modalhead span{display:block;font-size:11px;color:var(--text-3)}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-bottom:13px}
+.seg span{height:28px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:6px;background:var(--surface-2);font-size:11px;color:var(--text-2)}
+.seg span.on{background:var(--brass-soft);border-color:var(--brass-line);color:var(--text)}
+.pager{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:10.5px;color:var(--text-3)}
+.pager .btn{height:24px}
+.srcline{font-family:var(--font-mono);font-size:10px;color:var(--text-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.inspectorbox{border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--surface-2);margin-top:8px}
+.inspectorbox h5{margin:0 0 6px;font-size:11.5px;color:var(--text)}
+.inspectorbox .kv{grid-template-columns:64px minmax(0,1fr);gap:4px 8px;font-size:10.5px}
+.inspectorbox .kv span{color:var(--text-3)}
+@media (max-width:1100px){
+  .masthead{grid-template-columns:1fr}
+  .meta{max-width:520px}
+  .layout{grid-template-columns:1fr}
+  .toc{position:static;order:2}
+  .grid3{grid-template-columns:1fr}
+  .wirebody{grid-template-columns:190px minmax(0,1fr)}
+  .wireaside{display:none}
+}
+@media (max-width:760px){
+  .page{padding:24px 18px 60px}
+  h1{font-size:24px}
+  .grid2,.wire-state{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr}
+  .step{border-right:0;border-bottom:1px solid var(--line)}
+  .wirebody{grid-template-columns:1fr}
+  .wirenav{display:none}
+  table{font-size:11px}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto;transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <div>
+    <p class="eyebrow">GitDesk · 设计先行 · v1.0</p>
+    <h1>Workspace 功能设计与 Avalonia 界面基线</h1>
+    <p class="subtitle">把 PRD 的“团队工作区”收敛成可开发的页面、状态与组件规则，并为 Avalonia 11 三平台 Shell 定义一套不依赖平台分支的界面基线。本文只覆盖 P0 核心旅程与 Workspace 模块，不替代 PRD，也不承诺全部 22 个模块的视觉稿。</p>
+  </div>
+  <div class="meta">
+    <b>版本</b><span>v1.0（评审稿）</span>
+    <b>日期</b><span>2026-11-18</span>
+    <b>上游</b><span>PRD v0.9.2 · 后端架构 v1.2 · G1</span>
+    <b>范围</b><span>Workspace · Avalonia Shell</span>
+    <b>技术</b><span>.NET 10 · Avalonia 11 · ABP v10.6.1</span>
+    <b>状态</b><span>可进入开发评审</span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="文档目录">
+  <h2>目录</h2>
+  <a href="#s1">01 设计目标与边界</a>
+  <a href="#s2">02 用户与权限</a>
+  <a href="#s3">03 信息架构</a>
+  <a href="#s4">04 核心用户旅程</a>
+  <a href="#s5">05 Workspace 功能规格</a>
+  <a href="#s6">06 Avalonia 界面基线</a>
+  <a href="#s7">07 关键界面线框</a>
+  <a href="#s8">08 状态与文案</a>
+  <a href="#s9">09 API 映射与缺口</a>
+  <a href="#s10">10 验收与开发交底</a>
+</nav>
+
+<main>
+
+<section id="s1">
+  <h2><span class="num">01</span>设计目标与边界</h2>
+  <p class="lead">设计先行的目的不是把界面画完，而是先把“用户如何理解状态、如何安全操作、三平台如何保持一致”定下来，让后端契约和 Avalonia 视图都有明确约束。</p>
+
+  <div class="grid3">
+    <div class="card"><h4>状态可读</h4><p>用户先看懂“我在哪个工作区、有哪些资源、是否可用”，再执行操作。列表、详情、状态栏三处必须使用同一套状态词。</p></div>
+    <div class="card"><h4>操作安全</h4><p>删除、禁用、覆盖等动作必须有影响范围、二次确认与可恢复路径；错误提示必须给出下一步，而不是只说失败。</p></div>
+    <div class="card"><h4>三平台一致</h4><p>信息架构、组件规则、快捷键语义一致；只有窗口装饰、字体回退、菜单位置与快捷键符号按平台差异处理。</p></div>
+  </div>
+
+  <h3>1.1 本文件固定什么</h3>
+  <table>
+    <colgroup><col style="width:20%"><col style="width:48%"><col style="width:32%"></colgroup>
+    <tr><th>维度</th><th>已固定</th><th>约束来源</th></tr>
+    <tr><td>产品方向</td><td>给跨平台开发者的 Git 工作台：一眼看懂历史，安全改写历史，少开一次命令行。Workspace 是团队资源的组织层，不替代本地 Git。</td><td>PRD 15.1 Product / Character</td></tr>
+    <tr><td>视觉语言</td><td>石墨中性色、发丝线、黄铜点缀；彩色只出现在版本图与差异视图；应用内不生成装饰插画。</td><td>PRD 15.2 / 15.5</td></tr>
+    <tr><td>桌面框架</td><td>.NET 10 + Avalonia 11；同一套 View/ViewModel，不出现 <span class="code">if (Windows)</span> 业务分支。</td><td>PRD 技术基线、用户确认</td></tr>
+    <tr><td>服务面</td><td>桌面只走 RESTful API；Workspace 只注册元数据，不上传仓库内容、SQL 结果、终端输出与凭据明文。</td><td>PRD SRV-03、后端架构 v1.2</td></tr>
+    <tr><td>设计 token</td><td>沿用 PRD 15.3 初始值，本文补充控件尺寸、状态色与动效参数；最终以真实主题对比度实测为准。</td><td>PRD 15.3</td></tr>
+  </table>
+
+  <h3>1.2 本文件不承诺什么</h3>
+  <ul style="margin:8px 0 0;padding-left:20px;color:var(--text-2);font-size:13px">
+    <li>不覆盖仓库、版本图、Diff、合并编辑器等 22 个模块的全部高保真页面；这些模块沿用同一套 Shell 与 token，后续各自出页面规格。</li>
+    <li>不定义团队协作、云同步、服务端 Git、CI/CD、云录制；这些在 PRD 中已列为非目标。</li>
+    <li>不把示例数据当成真实指标；线框中的工作区与资源均为演示数据，交付时明确标注。</li>
+    <li>不替代 API 契约评审；第 9 章只做现有接口与界面需求的映射，缺口单独列出。</li>
+  </ul>
+
+  <div class="note warn"><b>设计先行的边界：</b>先做“核心旅程 + 体验骨架”，不做“全部页面高保真”。本文件完成后，下一步应直接做 Avalonia Shell 与 Workspace 只读列表的纵向切片，用真实接口验证信息架构，而不是继续补静态稿。</div>
+</section>
+
+<section id="s2">
+  <h2><span class="num">02</span>用户与权限</h2>
+  <p class="lead">Workspace 的第一版只解决三类人的高频动作：开发者进入团队资源、维护者登记资源、管理员控制可见性。成员管理、审计与策略下发属于后续切片，不在本文件的页面范围内。</p>
+
+  <table>
+    <colgroup><col style="width:17%"><col style="width:31%"><col style="width:31%"><col style="width:21%"></colgroup>
+    <tr><th>角色</th><th>目标</th><th>典型动作</th><th>本切片权限</th></tr>
+    <tr><td><b>开发者</b></td><td>快速找到团队仓库、数据库、SSH 主机与 Docker 端点，少切工具。</td><td>浏览工作区、查看资源详情、复制 endpoint、按类型筛选。</td><td>读 <span class="code">TeamWorkspaces.Default</span>、<span class="code">Resources.Default</span></td></tr>
+    <tr><td><b>团队维护者</b></td><td>把团队正在用的资源登记进来，保持名称、标签与状态准确。</td><td>创建工作区、编辑描述、注册/编辑/禁用/删除资源。</td><td>读 + <span class="code">Create</span> / <span class="code">Update</span> / <span class="code">Delete</span></td></tr>
+    <tr><td><b>租户管理员</b></td><td>控制跨租户不可见、资源归属可追溯。</td><td>查看本租户工作区；后续配置成员与审计。</td><td>当前复用维护者权限；成员/审计待后续</td></tr>
+  </table>
+
+  <h3>2.1 权限矩阵</h3>
+  <table>
+    <colgroup><col style="width:34%"><col style="width:16.5%"><col style="width:16.5%"><col style="width:16.5%"><col style="width:16.5%"></colgroup>
+    <tr><th>能力</th><th>未登录</th><th>已登录无权限</th><th>有读权限</th><th>有写权限</th></tr>
+    <tr><td>工作区列表 / 详情</td><td>401</td><td>403</td><td>可见</td><td>可见</td></tr>
+    <tr><td>创建工作区</td><td>401</td><td>403</td><td>隐藏或禁用</td><td>可用</td></tr>
+    <tr><td>编辑 / 删除工作区</td><td>401</td><td>403</td><td>隐藏或禁用</td><td>可用，删除需确认</td></tr>
+    <tr><td>资源列表 / 详情</td><td>401</td><td>403</td><td>可见</td><td>可见</td></tr>
+    <tr><td>注册 / 编辑 / 删除资源</td><td>401</td><td>403</td><td>隐藏或禁用</td><td>可用，删除需确认</td></tr>
+  </table>
+
+  <div class="note"><b>界面原则：</b>无权限时不展示“点了才报错”的按钮。读权限存在、写权限缺失时，按钮保留但禁用，并在 tooltip 中写“需要工作区写权限”；整页 403 只在读权限缺失时出现。不要用前端隐藏代替服务端授权，服务端仍是唯一裁决点。</div>
+</section>
+
+<section id="s3">
+  <h2><span class="num">03</span>信息架构</h2>
+  <p class="lead">全局导航只回答“我现在在哪个能力域”；Workspace 页面回答“这个团队有哪些资源、当前选中什么”。两者不混在同一层树里。</p>
+
+  <div class="grid2">
+    <div class="card">
+      <h4>全局 Shell</h4>
+      <pre>GitDesk
+├─ 工作台          最近仓库 / 进行中的任务
+├─ 仓库            本地仓库、克隆、初始化
+├─ 团队工作区      Workspace 列表与详情
+├─ 连接            数据库 / SSH / Docker（后续）
+├─ 录制            录制与回放（后续）
+├─ 设置            外观、快捷键、Git 配置
+└─ 命令面板        Ctrl/⌘+K</pre>
+    </div>
+    <div class="card">
+      <h4>Workspace 详情</h4>
+      <pre>团队工作区
+├─ 列表            搜索 / 筛选 / 排序 / 新建
+└─ 详情
+   ├─ 概览         名称、描述、状态、资源统计
+   ├─ 资源         按类型分组：Git / DB / SSH / Docker
+   │  └─ 选中资源  右侧 Inspector
+   ├─ 活动         后续（审计）
+   └─ 成员         后续（权限管理）</pre>
+    </div>
+  </div>
+
+  <h3>3.1 页面层级与入口</h3>
+  <table>
+    <colgroup><col style="width:19%"><col style="width:24%"><col style="width:30%"><col style="width:27%"></colgroup>
+    <tr><th>页面</th><th>入口</th><th>主任务</th><th>退出 / 返回</th></tr>
+    <tr><td>Workspace 列表</td><td>左侧导航“团队工作区”；工作台“最近工作区”卡片（后续）</td><td>找到并打开一个工作区；新建</td><td>切换导航；打开详情</td></tr>
+    <tr><td>Workspace 详情 · 概览</td><td>列表双击 / Enter</td><td>确认名称、状态、资源构成</td><td>返回列表；切换到资源</td></tr>
+    <tr><td>Workspace 详情 · 资源</td><td>详情页 Tab；概览“查看全部资源”</td><td>按类型浏览、查看、复制 endpoint</td><td>返回概览；选中资源</td></tr>
+    <tr><td>新建 / 编辑工作区</td><td>列表主按钮；详情“编辑”</td><td>创建或修改名称、描述、启用状态</td><td>取消 / 保存后回到来源页</td></tr>
+    <tr><td>注册 / 编辑资源</td><td>资源页主按钮；资源 Inspector“编辑”</td><td>登记元数据、标签、类型</td><td>取消 / 保存后选中新资源</td></tr>
+  </table>
+
+  <div class="note"><b>仓库与工作区的关系：</b>仓库是本地 Git 上下文，工作区是团队资源集合。打开仓库不自动进入工作区；工作区中的 Git 资源可以“在 GitDesk 中打开”，但必须先通过本地路径或克隆流程落到一个真实仓库。第一版不做“远程一键打开”，避免把服务面变成代码托管。</div>
+</section>
+
+<section id="s4">
+  <h2><span class="num">04</span>核心用户旅程</h2>
+  <p class="lead">只定义 P0 的 5 条旅程。每条旅程都必须有入口、主路径、失败路径与退出条件，后续页面规格按这 5 条展开。</p>
+
+  <div class="steps">
+    <div class="step"><span class="n">J1</span><b>打开工作区</b><p>从导航进入列表，搜索/筛选，双击打开详情。</p></div>
+    <div class="step"><span class="n">J2</span><b>浏览资源</b><p>按类型查看资源，选中后在 Inspector 看元数据。</p></div>
+    <div class="step"><span class="n">J3</span><b>创建工作区</b><p>主按钮 → 表单 → 保存 → 回到列表并选中。</p></div>
+    <div class="step"><span class="n">J4</span><b>注册资源</b><p>资源页 → 选类型 → 填元数据 → 保存 → 选中。</p></div>
+    <div class="step"><span class="n">J5</span><b>降级与恢复</b><p>403 / 离线 / 服务不可用时给出明确下一步。</p></div>
+  </div>
+
+  <h3>4.1 旅程规格</h3>
+  <table>
+    <colgroup><col style="width:12%"><col style="width:30%"><col style="width:30%"><col style="width:28%"></colgroup>
+    <tr><th>旅程</th><th>主路径</th><th>失败 / 分支</th><th>完成条件</th></tr>
+    <tr><td><b>J1 打开工作区</b></td><td>导航 → 列表加载 → 搜索或筛选 → 选中行 → 详情加载 → 概览可见。</td><td>列表为空 → 空态“新建工作区”；加载失败 → 错误态 + 重试；403 → 权限态；搜索无结果 → “清除筛选”。</td><td>详情标题与资源统计可见，焦点落在详情标题。</td></tr>
+    <tr><td><b>J2 浏览资源</b></td><td>详情 → 资源 Tab → 类型分组 → 选中资源 → Inspector 显示 endpoint、标签、metadata、启用状态。</td><td>无资源 → 空态“注册资源”；资源被禁用 → 状态标记 + 仍可查看；metadata 非法 → 显示“元数据不可解析”并提供原始文本复制。</td><td>选中资源详情可见，复制 endpoint 有成功反馈。</td></tr>
+    <tr><td><b>J3 创建工作区</b></td><td>列表主按钮 → 右侧抽屉 → 输入名称/描述 → 保存 → 抽屉关闭 → 列表刷新并选中新项。</td><td>名称为空/超长 → 行内错误；401 → 跳登录；403 → 表单顶部权限提示；网络失败 → 保留输入 + 重试。</td><td>新工作区出现在列表，详情可打开。</td></tr>
+    <tr><td><b>J4 注册资源</b></td><td>资源页主按钮 → 选类型 → 填名称/endpoint/标签 → 高级 metadata → 保存 → 资源出现在对应分组。</td><td>工作区不存在 → 404；JSON 非法 → 行内错误；标签超限 → 行内错误；重复名称 → 当前后端无唯一约束，先提示“同名资源已存在”但不阻断？见 9.3 缺口。</td><td>资源创建成功并自动选中，Inspector 展示新资源。</td></tr>
+    <tr><td><b>J5 降级</b></td><td>服务不可用 → 页面顶部 InlineBanner → 保留本地 Git 能力 → 提供重试；令牌过期 → 401 → 重新登录。</td><td>403 → 整页权限态；404 → 资源不存在态；离线 → 只读缓存（P1）或明确“需要连接服务”。</td><td>用户知道发生了什么、能做什么、不能做什么。</td></tr>
+  </table>
+</section>
+
+<section id="s5">
+  <h2><span class="num">05</span>Workspace 功能规格</h2>
+  <p class="lead">以下规格直接对应现有 REST 契约；字段、状态与文案按可开发粒度写。所有“示例数据”只用于线框，不作为验收数据。</p>
+
+  <h3 id="s5-1">5.1 工作区列表</h3>
+  <div class="grid2">
+    <div class="card">
+      <h4>页面结构</h4>
+      <div class="kv"><span>路由</span><b><span class="code">/workspaces</span></b><span>标题</span><b>团队工作区</b><span>主按钮</span><b>新建工作区</b><span>搜索</span><b>按名称 / 描述，300 ms 去抖</b><span>筛选</span><b>全部 / 启用 / 已禁用</b><span>排序</span><b>名称 / 更新时间</b></div>
+    </div>
+    <div class="card">
+      <h4>列表字段</h4>
+      <div class="kv"><span>名称</span><b>主文本，单行省略</b><span>描述</span><b>次文本，单行省略；空显示“未填写描述”</b><span>状态</span><b>启用 / 已禁用，6px 状态点 + 文本</b><span>资源</span><b>资源数；当前 API 未返回，见 9.3</b><span>更新时间</span><b>相对时间 + tooltip 绝对时间</b><span>操作</span><b>打开 / 编辑 / 删除</b></div>
+    </div>
+  </div>
+
+  <h4>交互规则</h4>
+  <ul style="margin:6px 0 0;padding-left:20px;color:var(--text-2);font-size:12.5px">
+    <li>单页默认 50 条；超过后分页，不做无限滚动。分页控件在列表底部，显示“第 x–y 条 / 共 n 条”。</li>
+    <li>单击选中，双击或 <span class="key">Enter</span> 打开详情；选中态用表面差 + 1px 发丝线，不用彩色整行填充。</li>
+    <li>列表为空时展示空态，不展示空表格；搜索无结果时保留搜索框与“清除筛选”。</li>
+    <li>删除入口只在行 hover / 选中时出现，避免每行常驻危险按钮；键盘用户通过上下文菜单进入。</li>
+    <li>刷新使用 <span class="key">Ctrl</span>/<span class="key">⌘</span> + <span class="key">R</span>；刷新时保留当前选中项与滚动位置。</li>
+  </ul>
+
+  <h3 id="s5-2">5.2 工作区详情</h3>
+  <table>
+    <colgroup><col style="width:18%"><col style="width:44%"><col style="width:38%"></colgroup>
+    <tr><th>区域</th><th>内容</th><th>规则</th></tr>
+    <tr><td>页头</td><td>名称、状态、描述、更新时间；主操作“编辑”；次操作“删除”</td><td>名称过长两行截断，tooltip 全名；删除为危险次按钮，不与编辑并排实心</td></tr>
+    <tr><td>Tab</td><td>概览 / 资源；活动、成员后续</td><td>Tab 不换行；当前 Tab 用 2px 黄铜下划线</td></tr>
+    <tr><td>概览</td><td>资源计数（按四类）、最近更新时间、工作区元数据</td><td>资源计数是导航入口，点击跳到对应类型分组</td></tr>
+    <tr><td>资源</td><td>按 Git / 数据库 / SSH / Docker 分组；组内列表</td><td>组头显示类型与数量；空组折叠不占位</td></tr>
+    <tr><td>Inspector</td><td>选中资源名称、类型、endpoint、标签、metadata、启用状态、复制与编辑</td><td>未选中时显示“选择一个资源查看详情”；metadata 用等宽可折叠区域</td></tr>
+  </table>
+
+  <div class="note"><b>资源数缺口：</b>当前 <span class="code">GET /api/workspaces</span> 不返回 <span class="code">resourceCount</span>。列表若显示资源数，要么为每个工作区额外请求资源列表（N+1，不推荐），要么在列表 DTO 增加聚合字段。本文按“增加 <span class="code">resourceCount</span>”设计，后端未加前显示“—”，不伪造 0。</div>
+
+  <h3 id="s5-3">5.3 新建 / 编辑工作区</h3>
+  <div class="grid2">
+    <div class="card">
+      <h4>表单字段</h4>
+      <div class="kv"><span>名称 *</span><b>1–128 字符；去首尾空格；为空禁用保存</b><span>描述</span><b>0–512 字符；多行；实时计数</b><span>启用</span><b>默认开；编辑时保留原值</b></div>
+    </div>
+    <div class="card">
+      <h4>行为</h4>
+      <div class="kv"><span>形态</span><b>右侧抽屉，宽 420；不遮住列表上下文</b><span>提交</span><b>主按钮“创建工作区 / 保存”</b><span>取消</span><b>有改动时确认“放弃未保存修改”</b><span>成功</span><b>关闭抽屉、刷新列表、选中新项、状态栏提示</b><span>失败</span><b>保留输入；顶部错误条 + 字段行内错误</b></div>
+    </div>
+  </div>
+
+  <h4>校验与错误映射</h4>
+  <table>
+    <colgroup><col style="width:22%"><col style="width:38%"><col style="width:40%"></colgroup>
+    <tr><th>场景</th><th>界面</th><th>文案</th></tr>
+    <tr><td>名称为空</td><td>字段下方行内错误，保存禁用</td><td>“填写工作区名称”</td></tr>
+    <tr><td>名称超 128</td><td>行内错误 + 计数变红</td><td>“名称最多 128 个字符，当前 132”</td></tr>
+    <tr><td>描述超 512</td><td>行内错误 + 计数</td><td>“描述最多 512 个字符”</td></tr>
+    <tr><td>401</td><td>整页跳转登录</td><td>“登录已过期，请重新登录”</td></tr>
+    <tr><td>403</td><td>抽屉顶部错误条</td><td>“没有创建工作区的权限。请联系租户管理员。” </td></tr>
+    <tr><td>网络失败</td><td>错误条 + 重试按钮</td><td>“无法连接服务。检查网络后重试；本地 Git 仍可使用。”</td></tr>
+  </table>
+
+  <h3 id="s5-4">5.4 注册 / 编辑资源</h3>
+  <p>资源注册是 Workspace 的核心写路径。第一版只登记元数据，不保存凭据明文，不测试连接，不执行远程命令。</p>
+
+  <table>
+    <colgroup><col style="width:18%"><col style="width:34%"><col style="width:24%"><col style="width:24%"></colgroup>
+    <tr><th>字段</th><th>规则</th><th>类型差异</th><th>错误</th></tr>
+    <tr><td>类型 *</td><td>四选一：Git 仓库 / 数据库 / SSH 主机 / Docker 端点；编辑时只读</td><td>决定 endpoint 标签与 placeholder</td><td>未选择：“选择资源类型”</td></tr>
+    <tr><td>名称 *</td><td>1–128；工作区内建议唯一</td><td>—</td><td>“填写资源名称”</td></tr>
+    <tr><td>Endpoint *</td><td>1–512；URL、主机地址或 socket 路径</td><td>Git：仓库 URL；DB：主机:端口/库；SSH：主机:端口；Docker：socket 或 TCP/TLS 地址</td><td>“填写 endpoint”；格式明显非法时警告但不阻断</td></tr>
+    <tr><td>标签</td><td>最多 20 个；单个 ≤64；去重、忽略空白</td><td>—</td><td>“最多 20 个标签”；“单个标签最多 64 个字符”</td></tr>
+    <tr><td>Metadata</td><td>可选 JSON 对象；≤4096 字符；不得含密码、私钥、Token</td><td>Git：provider/defaultBranch；DB：engine/database；SSH：user；Docker：context</td><td>“JSON 格式不正确”；“疑似包含凭据，请移除后再保存”</td></tr>
+    <tr><td>启用</td><td>默认开；编辑时保留</td><td>—</td><td>—</td></tr>
+  </table>
+
+  <div class="note bad"><b>安全边界：</b>客户端可以做“疑似凭据”提示，但不能把它当成安全保证。当前后端只校验 <span class="code">MetadataJson</span> 是否为合法 JSON，不检测内容。若要做到“服务端拒绝凭据”，需要在 Domain/Application 增加字段级规则与测试；这是 9.3 的明确缺口，不在本文件假装已实现。</div>
+
+  <h3 id="s5-5">5.5 删除确认</h3>
+  <div class="grid2">
+    <div class="card"><h4>删除工作区</h4><p>标题“删除工作区？”；正文展示名称、资源数量、不可恢复说明。资源数 > 0 时要求输入工作区名称确认；无资源时只需勾选“我了解将删除该工作区”。确认按钮为危险按钮“删除工作区”。</p></div>
+    <div class="card"><h4>删除资源</h4><p>标题“删除资源？”；正文展示资源名称、类型、endpoint 与“只删除元数据，不影响真实仓库/数据库/主机/容器”。确认按钮“删除资源”。</p></div>
+  </div>
+
+  <h3 id="s5-6">5.6 键盘与焦点</h3>
+  <table>
+    <colgroup><col style="width:22%"><col style="width:30%"><col style="width:48%"></colgroup>
+    <tr><th>动作</th><th>快捷键</th><th>规则</th></tr>
+    <tr><td>命令面板</td><td><span class="key">Ctrl</span>/<span class="key">⌘</span> + <span class="key">K</span></td><td>全局可用；列出当前页面可用命令，禁用项写明原因</td></tr>
+    <tr><td>新建工作区</td><td><span class="key">Ctrl</span>/<span class="key">⌘</span> + <span class="key">N</span></td><td>列表页可用；抽屉打开后焦点落到名称输入</td></tr>
+    <tr><td>编辑选中项</td><td><span class="key">F2</span></td><td>列表或详情可用；与重命名语义一致</td></tr>
+    <tr><td>删除选中项</td><td><span class="key">Delete</span></td><td>仅在列表/详情有焦点且非输入态；弹出确认，不直接删</td></tr>
+    <tr><td>打开详情</td><td><span class="key">Enter</span></td><td>列表选中后进入；详情内 Enter 不触发主操作，避免误提交</td></tr>
+    <tr><td>刷新</td><td><span class="key">Ctrl</span>/<span class="key">⌘</span> + <span class="key">R</span></td><td>保留选中与滚动；刷新中显示状态栏进度，不弹窗</td></tr>
+    <tr><td>关闭抽屉/弹窗</td><td><span class="key">Esc</span></td><td>有未保存改动时先确认；无改动直接关</td></tr>
+  </table>
+
+  <div class="note"><b>焦点规则：</b>焦点环始终可见，使用 2px 黄铜环 + 1px 内偏移，不依赖颜色单独表达焦点。抽屉打开后焦点陷阱在抽屉内；关闭后回到触发按钮。列表虚拟化后，键盘滚动必须保持选中项可见。</div>
+</section>
+
+<section id="s6">
+  <h2><span class="num">06</span>Avalonia 界面基线</h2>
+  <p class="lead">Shell 的目标不是“像网页”，而是像一台桌面工具：窗口边缘清楚、面板可拖拽、列表可键盘走完、主题切换不闪。以下数值是开发起点，最终以 125% / 150% / 200% 缩放实测校正。</p>
+
+  <h3>6.1 窗口与 Shell 区域</h3>
+  <table>
+    <colgroup><col style="width:19%"><col style="width:23%"><col style="width:32%"><col style="width:26%"></colgroup>
+    <tr><th>区域</th><th>尺寸</th><th>职责</th><th>规则</th></tr>
+    <tr><td>窗口</td><td>默认 1440×900；最小 1024×640</td><td>承载 Shell 与标签页</td><td>小于最小尺寸时出现滚动而不是压缩三栏</td></tr>
+    <tr><td>标题栏</td><td>36 高</td><td>仓库路径、分支、同步状态、搜索、窗口按钮</td><td>Windows 自绘 + 系统按钮；macOS 保留交通灯；Linux 跟随 CSD</td></tr>
+    <tr><td>左侧导航</td><td>220–240 宽，可折叠至 48</td><td>能力域切换</td><td>折叠只显示图标；展开状态记忆到本地设置</td></tr>
+    <tr><td>内容区</td><td>自适应，最小 560</td><td>列表 / 详情 / 表单</td><td>内容区不出现横向滚动，长文本内部换行或省略</td></tr>
+    <tr><td>右侧 Inspector</td><td>300–360 宽，可拖拽</td><td>选中项详情</td><td>可关闭；关闭后主区扩展，不留下空白列</td></tr>
+    <tr><td>状态栏</td><td>28 高</td><td>分支、ahead/behind、变更数、后台任务、Git 版本</td><td>只放状态与进度，不放主操作；任务完成不抢焦点</td></tr>
+  </table>
+
+  <h3>6.2 Token：颜色、字体、间距、圆角、动效</h3>
+  <h4>颜色</h4>
+  <table>
+    <colgroup><col style="width:22%"><col style="width:19%"><col style="width:19%"><col style="width:40%"></colgroup>
+    <tr><th>Token</th><th>浅色</th><th>深色</th><th>用途</th></tr>
+    <tr><td><span class="code">bg</span></td><td><span class="code">#F7F8FA</span></td><td><span class="code">#15171B</span></td><td>窗口底色，不用于卡片内部</td></tr>
+    <tr><td><span class="code">surface</span></td><td><span class="code">#FFFFFF</span></td><td><span class="code">#1B1E23</span></td><td>面板、列表、抽屉</td></tr>
+    <tr><td><span class="code">surface-2</span></td><td><span class="code">#EEF1F4</span></td><td><span class="code">#22262C</span></td><td>输入框、分组底、状态条</td></tr>
+    <tr><td><span class="code">text</span> / <span class="code">text-2</span> / <span class="code">text-3</span></td><td><span class="code">#101828</span> / <span class="code">#475467</span> / <span class="code">#98A2B3</span></td><td><span class="code">#E6E8EB</span> / <span class="code">#A8B0BA</span> / <span class="code">#6B7480</span></td><td>主 / 次 / 元信息；不再增加第四档</td></tr>
+    <tr><td><span class="code">accent</span></td><td><span class="code">#8A5A22</span></td><td><span class="code">#C08A4A</span></td><td>主操作、当前选中、唯一关键数字；不铺大面积背景</td></tr>
+    <tr><td><span class="code">accent-soft</span></td><td><span class="code">#F2E7D6</span></td><td><span class="code">#2C2419</span></td><td>选中行、当前 Tab、键帽提示底</td></tr>
+    <tr><td><span class="code">green</span> / <span class="code">red</span></td><td><span class="code">#3E7A52</span> / <span class="code">#A0483F</span></td><td><span class="code">#6FA57F</span> / <span class="code">#C97C72</span></td><td>仅增删与状态；不用于按钮、标题</td></tr>
+    <tr><td><span class="code">line</span></td><td colspan="2">文字色 6–10% 透明度</td><td>发丝线；深色主题靠表面层级，不加阴影</td></tr>
+  </table>
+
+  <h4>字体与字号</h4>
+  <table>
+    <colgroup><col style="width:18%"><col style="width:14%"><col style="width:14%"><col style="width:20%"><col style="width:34%"></colgroup>
+    <tr><th>角色</th><th>字号</th><th>行高</th><th>字重</th><th>用途</th></tr>
+    <tr><td>页面标题</td><td>20</td><td>28</td><td>600</td><td>页面级唯一标题；不与卡片标题同尺寸</td></tr>
+    <tr><td>区块标题</td><td>16</td><td>24</td><td>600</td><td>抽屉、Modal、详情页头</td></tr>
+    <tr><td>正文</td><td>13</td><td>20</td><td>400</td><td>列表主文本、表单值</td></tr>
+    <tr><td>辅助</td><td>12</td><td>18</td><td>400</td><td>描述、说明、状态栏</td></tr>
+    <tr><td>元信息</td><td>11</td><td>16</td><td>400</td><td>时间、计数、endpoint；可用等宽</td></tr>
+    <tr><td>等宽</td><td>11–12</td><td>16–18</td><td>400 / 500</td><td>哈希、命令、metadata、数字列；启用等宽数字</td></tr>
+  </table>
+  <p class="caption">字体族按平台回退：Windows Segoe UI Variable；macOS SF Pro；Linux Noto Sans / 发行版默认。界面不内嵌商用字体；只允许字体族替换，字号与行高三平台一致。</p>
+
+  <h4>间距、尺寸与圆角</h4>
+  <table>
+    <colgroup><col style="width:22%"><col style="width:38%"><col style="width:40%"></colgroup>
+    <tr><th>类别</th><th>值</th><th>用法</th></tr>
+    <tr><td>间距</td><td>4 / 8 / 12 / 16 / 20 / 24 / 32 / 40 / 48</td><td>4px 网格；不在名单的值需评审说明</td></tr>
+    <tr><td>控件高度</td><td>28（紧凑）/ 32（默认）/ 36（表单主操作）</td><td>同一行不混用三种高度</td></tr>
+    <tr><td>列表行高</td><td>32–36；行间 2–4</td><td>虚拟化列表固定行高，避免滚动跳动</td></tr>
+    <tr><td>圆角</td><td>控件 8 / 卡片 12 / 面板 14</td><td>内圆角 = 外圆角 − 间距，且不小于 4；胶囊只用于状态点与标签</td></tr>
+    <tr><td>图标</td><td>16 或 18；1.5 描边</td><td>单一线性图标集；图标列固定宽度，图标与文字间距 8–10</td></tr>
+    <tr><td>焦点环</td><td>2px accent + 1px offset</td><td>始终可见；不用颜色单独表达焦点</td></tr>
+  </table>
+
+  <h4>动效</h4>
+  <table>
+    <colgroup><col style="width:22%"><col style="width:22%"><col style="width:56%"></colgroup>
+    <tr><th>场景</th><th>时长</th><th>规则</th></tr>
+    <tr><td>反馈</td><td>120–160 ms</td><td>hover、按下、选中、复制成功；只动颜色、透明度、位移</td></tr>
+    <tr><td>入场</td><td>200–240 ms</td><td>抽屉、Modal、详情切换；一条缓动曲线，不弹跳</td></tr>
+    <tr><td>列表刷新</td><td>120 ms 淡入</td><td>不整块重绘；保留滚动位置；不用循环骨架屏</td></tr>
+    <tr><td>减少动效</td><td>0 ms</td><td>尊重系统设置；关闭后功能完整、无闪烁</td></tr>
+  </table>
+
+  <h3>6.3 主题切换</h3>
+  <div class="grid2">
+    <div class="card"><h4>模式</h4><p>浅色 / 深色 / 跟随系统三档。跟随系统时监听系统主题变化并实时切换，不要求重启。自定义只允许点缀色与字号，不允许渐变与圆角半径。</p></div>
+    <div class="card"><h4>实现约束</h4><p>Avalonia 使用 <span class="code">ThemeVariant</span> + <span class="code">ResourceDictionary</span> 提供语义 token；View 不写死颜色。切换时保留选中项、滚动位置、未保存表单与抽屉状态。</p></div>
+  </div>
+  <table>
+    <colgroup><col style="width:26%"><col style="width:37%"><col style="width:37%"></colgroup>
+    <tr><th>验收项</th><th>方法</th><th>通过标准</th></tr>
+    <tr><td>不闪烁</td><td>在列表、详情、抽屉打开状态下切换主题</td><td>无白屏闪、无布局跳动、无焦点丢失</td></tr>
+    <tr><td>对比度</td><td>主/次/弱文字与背景实测</td><td>正文 ≥ 4.5:1；大字与图形 ≥ 3:1；黄铜点缀 ≥ 4.5:1</td></tr>
+    <tr><td>高 DPI</td><td>125% / 150% / 200%</td><td>图标、1px 发丝线、焦点环不错位；列表行高保持整数</td></tr>
+    <tr><td>系统跟随</td><td>系统切换深色，应用处于“跟随系统”</td><td>应用跟随，且不重建会话</td></tr>
+  </table>
+
+  <h3>6.4 组件清单</h3>
+  <table>
+    <colgroup><col style="width:19%"><col style="width:17%"><col style="width:36%"><col style="width:28%"></colgroup>
+    <tr><th>组件</th><th>Avalonia 基础</th><th>必须状态</th><th>用途</th></tr>
+    <tr><td>AppShell</td><td>Window + Grid</td><td>默认 / 折叠导航 / Inspector 关闭</td><td>三平台统一壳</td></tr>
+    <tr><td>NavRail</td><td>ListBox 自绘</td><td>默认 / hover / 选中 / 折叠</td><td>能力域导航</td></tr>
+    <tr><td>PageHeader</td><td>Grid + TextBlock</td><td>默认 / 长标题 / 无描述</td><td>页面标题与主操作</td></tr>
+    <tr><td>Toolbar</td><td>StackPanel</td><td>默认 / 搜索聚焦 / 筛选激活</td><td>搜索、筛选、排序</td></tr>
+    <tr><td>DataList</td><td>ListBox + 虚拟化</td><td>默认 / 选中 / 键盘焦点 / 禁用 / 空</td><td>工作区与资源列表</td></tr>
+    <tr><td>DetailPanel</td><td>Grid + ScrollViewer</td><td>默认 / 空选中 / 加载 / 错误</td><td>详情与 Inspector</td></tr>
+    <tr><td>FormDrawer</td><td>ContentDialog / 自绘面板</td><td>新建 / 编辑 / 校验错误 / 提交中 / 成功</td><td>工作区表单</td></tr>
+    <tr><td>Modal</td><td>ContentDialog</td><td>确认 / 危险确认 / 输入确认</td><td>删除、放弃修改</td></tr>
+    <tr><td>Tag</td><td>Border + TextBlock</td><td>默认 / 可删除 / 超限</td><td>资源标签</td></tr>
+    <tr><td>StatusDot</td><td>Ellipse + Text</td><td>启用 / 禁用 / 不可达</td><td>状态统一表达</td></tr>
+    <tr><td>Keycap</td><td>Border + TextBlock</td><td>Windows/Linux Ctrl；macOS ⌘</td><td>快捷键提示</td></tr>
+    <tr><td>CommandPalette</td><td>Popup + ListBox</td><td>默认 / 搜索 / 无结果 / 命令禁用</td><td>Ctrl/⌘+K</td></tr>
+    <tr><td>EmptyState</td><td>StackPanel</td><td>无数据 / 无搜索结果</td><td>原因 + 动作 + 说明</td></tr>
+    <tr><td>ErrorState</td><td>StackPanel</td><td>网络 / 权限 / 不存在 / 冲突</td><td>三段式错误</td></tr>
+    <tr><td>InlineBanner</td><td>Border</td><td>信息 / 警告 / 错误 / 可关闭</td><td>离线、令牌过期、只读</td></tr>
+    <tr><td>StatusBar</td><td>Grid</td><td>空闲 / 任务 / 失败</td><td>全局状态与进度</td></tr>
+  </table>
+
+  <h3>6.5 交互与视觉规则</h3>
+  <ul style="margin:6px 0 0;padding-left:20px;color:var(--text-2);font-size:12.5px">
+    <li><b>Hover 只改变表面色或发丝线</b>，不放大、不位移、不加阴影；选中态用表面差 + 1px 黄铜线。</li>
+    <li><b>每个视图最多一个实心主按钮</b>；“取消”永远是次按钮或文字按钮；危险操作使用语义红且需二次确认。</li>
+    <li><b>表格四种行状态必须可区分</b>：表头、当前使用值、选中、键盘焦点；不允许只靠颜色区分。</li>
+    <li><b>数字与 endpoint 用等宽</b>并右对齐；计数不发光、不做胶囊徽标。</li>
+    <li><b>空态不挂插画</b>：一句原因 + 一个动作 + 一个可关闭说明入口。空态不能出现与 Git 无关的装饰。</li>
+    <li><b>错误三段式</b>：发生了什么 → 为什么 → 下一步。下一步优先给可执行动作，其次给可复制命令。</li>
+    <li><b>通知不抢焦点</b>：完成类只进状态栏/托盘；失败类才允许 InlineBanner 或 Toast，且可关闭。</li>
+    <li><b>滚动与虚拟化</b>：列表固定行高；刷新保留滚动位置；大列表不因选中而整体重排。</li>
+  </ul>
+
+  <h3>6.6 平台差异</h3>
+  <table>
+    <colgroup><col style="width:18%"><col style="width:27%"><col style="width:27%"><col style="width:28%"></colgroup>
+    <tr><th>维度</th><th>Windows</th><th>macOS</th><th>Linux</th></tr>
+    <tr><td>标题栏</td><td>自绘标题栏 + 系统最小/最大/关闭</td><td>保留红黄绿交通灯，标题栏可透明</td><td>CSD 或跟随桌面主题</td></tr>
+    <tr><td>菜单</td><td>窗口菜单</td><td>全局应用菜单</td><td>窗口菜单，跟随发行版习惯</td></tr>
+    <tr><td>快捷键符号</td><td><span class="key">Ctrl</span></td><td><span class="key">⌘</span></td><td><span class="key">Ctrl</span></td></tr>
+    <tr><td>字体回退</td><td>Segoe UI Variable</td><td>SF Pro</td><td>Noto Sans / 发行版默认</td></tr>
+    <tr><td>文件路径</td><td>反斜杠、盘符、大小写不敏感</td><td>斜杠、大小写敏感（默认）</td><td>斜杠、大小写敏感</td></tr>
+  </table>
+  <div class="note"><b>约束：</b>平台差异只允许出现在平台适配层与资源字典；ViewModel 与页面规格不出现平台条件分支。命令 ID 与键位分离，展示时按平台渲染。</div>
+</section>
+
+<section id="s7">
+  <h2><span class="num">07</span>关键界面线框</h2>
+  <p class="lead">线框用于确认信息层级与操作位置，不是最终视觉稿。示例工作区与资源均为演示数据；颜色、字号与间距按第 6 章 token 执行。</p>
+
+  <div class="themebar" role="group" aria-label="主题预览">
+    <span style="font-size:11px;color:var(--text-3);margin-right:4px">预览主题</span>
+    <button type="button" data-set-theme="light" class="on">浅色</button>
+    <button type="button" data-set-theme="dark">深色</button>
+    <button type="button" data-set-theme="system">跟随系统</button>
+    <span style="font-size:10.5px;color:var(--text-3);margin-left:auto">仅预览本文，不代表 Avalonia 实现</span>
+  </div>
+
+  <h3>7.1 主 Shell：工作区列表 + 详情 + Inspector</h3>
+  <div class="wire" role="img" aria-label="工作区列表与详情线框">
+    <div class="wirebar">
+      <span class="lights"><i></i><i></i><i></i></span>
+      <span>GitDesk · 团队工作区</span>
+      <span style="margin-left:auto">示例数据</span>
+    </div>
+    <div class="wirebody">
+      <div class="wirenav">
+        <div class="navgroup">工作</div>
+        <div class="navitem"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="2" width="5" height="5"/><rect x="9" y="2" width="5" height="5"/><rect x="2" y="9" width="5" height="5"/><rect x="9" y="9" width="5" height="5"/></svg>工作台</div>
+        <div class="navitem"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="4" cy="3" r="1.5"/><circle cx="4" cy="13" r="1.5"/><circle cx="12" cy="3" r="1.5"/><path d="M4 4.5v7M6 7h3a2 2 0 0 0 2-2V4.5"/></svg>仓库</div>
+        <div class="navitem on"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="3" width="12" height="4"/><rect x="2" y="9" width="12" height="4"/></svg>团队工作区</div>
+        <div class="navitem"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 11V5a3 3 0 0 1 3-3h4a3 3 0 0 1 3 3v6"/><path d="M2 13h12"/></svg>连接</div>
+        <div class="navgroup">工具</div>
+        <div class="navitem"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="4" width="8" height="6" rx="1"/><path d="M10 6l4-2v6l-4-2"/></svg>录制</div>
+        <div class="navitem"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="2.5"/><path d="M8 2v2M8 12v2M2 8h2M12 8h2"/></svg>设置</div>
+        <div style="margin-top:18px;padding:8px;border-top:1px solid var(--line);font-size:10px;color:var(--text-3)">本地 Git 可用 · 服务在线</div>
+      </div>
+      <div class="wiremain">
+        <div class="pagehead">
+          <div><h4>团队工作区</h4><p>4 个工作区 · 25 个资源</p></div>
+          <span class="btn primary">新建工作区</span>
+        </div>
+        <div class="toolrow">
+          <div class="search">搜索工作区</div>
+          <span class="btn">全部</span>
+          <span class="btn ghost">启用</span>
+        </div>
+        <div class="listhead"><span>名称</span><span>资源</span><span>更新</span></div>
+        <div class="listrow on"><div><span class="t">上海研发工作区</span><span class="s">核心仓库、订单库、构建机</span></div><span class="m">12</span><span class="m">2 小时前</span></div>
+        <div class="listrow"><div><span class="t">马来晟碟交付</span><span class="s">交付仓库与现场服务</span></div><span class="m">8</span><span class="m">昨天</span></div>
+        <div class="listrow"><div><span class="t">平台基础设施</span><span class="s">构建、部署与镜像端点</span></div><span class="m">5</span><span class="m">3 天前</span></div>
+        <div class="listrow"><div><span class="t">历史归档</span><span class="s">未填写描述</span></div><span class="m">0</span><span class="m">上个月</span></div>
+        <div class="pager"><span>第 1–4 条 / 共 4 条</span><span class="btn ghost">下一页</span></div>
+      </div>
+      <div class="wireaside">
+        <div class="detailhead"><div><b>上海研发工作区</b><span>启用 · 更新于 2 小时前</span></div><span class="btn">编辑</span></div>
+        <div class="tabs"><span class="tab">概览</span><span class="tab on">资源 12</span></div>
+        <div class="resgroup"><span>Git 仓库</span><span>2</span></div>
+        <div class="resrow"><b>GitDesk 主仓库</b><span>git</span></div>
+        <div class="resrow"><b>RCS 交付仓库</b><span>git</span></div>
+        <div class="resgroup"><span>数据库</span><span>3</span></div>
+        <div class="resrow"><b>订单库 · PostgreSQL</b><span>db</span></div>
+        <div class="resrow"><b>审计库 · SQL Server</b><span>db</span></div>
+        <div class="resgroup"><span>SSH 主机</span><span>4</span></div>
+        <div class="resrow"><b>构建机 01</b><span>ssh</span></div>
+        <div class="inspectorbox">
+          <h5>GitDesk 主仓库</h5>
+          <div class="kv"><span>类型</span><b>Git 仓库</b><span>Endpoint</span><b class="srcline">https://git.example.com/team/gitdesk.git</b><span>标签</span><b>core · git</b><span>状态</span><b><span class="dot"></span> 启用</b></div>
+          <div style="display:flex;gap:6px;margin-top:8px"><span class="btn" style="height:24px">复制</span><span class="btn ghost" style="height:24px">编辑</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="caption">图 1　主 Shell 线框。左侧是能力域，中间是工作区列表，右侧是详情与 Inspector；状态栏不在此图中展开。资源分组与 Inspector 保持同一选中上下文。</p>
+
+  <h3>7.2 新建工作区：右侧抽屉</h3>
+  <div class="wire" role="img" aria-label="新建工作区抽屉线框">
+    <div class="wirebar"><span class="lights"><i></i><i></i><i></i></span><span>GitDesk · 新建工作区</span><span style="margin-left:auto">示例数据</span></div>
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) 380px;min-height:380px">
+      <div class="wiremain" style="opacity:.48">
+        <div class="pagehead"><div><h4>团队工作区</h4><p>4 个工作区 · 25 个资源</p></div><span class="btn primary">新建工作区</span></div>
+        <div class="listhead"><span>名称</span><span>资源</span><span>更新</span></div>
+        <div class="listrow"><div><span class="t">上海研发工作区</span><span class="s">核心仓库、订单库、构建机</span></div><span class="m">12</span><span class="m">2 小时前</span></div>
+        <div class="listrow"><div><span class="t">马来晟碟交付</span><span class="s">交付仓库与现场服务</span></div><span class="m">8</span><span class="m">昨天</span></div>
+      </div>
+      <div class="drawerpane">
+        <div class="drawerhead"><b>新建工作区</b><span class="btn ghost">关闭</span></div>
+        <div class="formrow"><label>名称 *</label><div class="ctl"><div class="input">上海研发工作区</div><div class="hint">用于团队成员识别，最多 128 个字符</div></div></div>
+        <div class="formrow"><label>描述</label><div class="ctl"><div class="input area">核心仓库、订单库与构建机的统一入口</div><div class="hint">选填，最多 512 个字符</div></div></div>
+        <div class="formrow"><label>启用</label><div class="ctl" style="padding-top:7px"><span class="pill"><span class="dot"></span> 启用</span><div class="hint">禁用后仍保留资源元数据，但不在默认列表展示</div></div></div>
+        <div class="formfoot"><span class="btn">取消</span><span class="btn primary">创建工作区</span></div>
+      </div>
+    </div>
+  </div>
+  <p class="caption">图 2　新建工作区抽屉。抽屉不遮住列表上下文；保存成功后列表刷新并选中新项，不跳转到空白页。</p>
+
+  <h3>7.3 注册资源：类型选择 + 元数据</h3>
+  <div class="wire" role="img" aria-label="注册资源弹窗线框">
+    <div class="wirebar"><span class="lights"><i></i><i></i><i></i></span><span>GitDesk · 上海研发工作区 · 注册资源</span><span style="margin-left:auto">示例数据</span></div>
+    <div class="modalstage">
+      <div class="modalpanel">
+        <div class="modalhead"><div><b>注册资源</b><span>只登记元数据，不保存凭据，不测试连接</span></div><span class="btn ghost">关闭</span></div>
+        <div class="seg"><span class="on">Git 仓库</span><span>数据库</span><span>SSH 主机</span><span>Docker</span></div>
+        <div class="formrow"><label>名称 *</label><div class="ctl"><div class="input">GitDesk 主仓库</div></div></div>
+        <div class="formrow"><label>Endpoint *</label><div class="ctl"><div class="input">https://git.example.com/team/gitdesk.git</div><div class="hint">Git 仓库 URL；不要在这里填写访问令牌</div></div></div>
+        <div class="formrow"><label>标签</label><div class="ctl"><div class="input"><span class="tag brass">core</span><span class="tag">git</span><span class="tag">team</span></div><div class="hint">最多 20 个，单个不超过 64 个字符</div></div></div>
+        <div class="formrow"><label>Metadata</label><div class="ctl"><div class="input area" style="font-family:var(--font-mono);font-size:10.5px">{"provider":"gitlab","defaultBranch":"main"}</div><div class="hint">可选 JSON 对象；不得包含密码、私钥或 Token</div></div></div>
+        <div class="formfoot"><span class="btn">取消</span><span class="btn primary">注册资源</span></div>
+      </div>
+    </div>
+  </div>
+  <p class="caption">图 3　注册资源弹窗。类型决定 endpoint 的标签与 placeholder；metadata 默认折叠在“高级”区，避免把简单登记变成 JSON 编辑器。</p>
+
+  <h3>7.4 关键状态</h3>
+  <div class="wire-state">
+    <div class="statebox">
+      <h4>还没有团队工作区</h4>
+      <p>团队工作区把仓库、数据库、SSH 主机与 Docker 端点放在同一处。先建一个，再登记资源。</p>
+      <div class="actions"><span class="btn primary">新建工作区</span><span class="btn ghost">什么是团队工作区</span></div>
+    </div>
+    <div class="statebox">
+      <h4>没有查看团队工作区的权限</h4>
+      <p>当前账号可以继续使用本地 Git，但无法读取团队工作区元数据。请联系租户管理员授予读权限。</p>
+      <div class="actions"><span class="btn">返回工作台</span><span class="btn ghost">复制账号信息</span></div>
+      <div class="callout">403 · GitDesk.Workspace.TeamWorkspaces</div>
+    </div>
+    <div class="statebox">
+      <h4>无法连接团队服务</h4>
+      <p>工作区数据需要服务端；本地仓库、提交与分支操作不受影响。恢复连接后会自动刷新。</p>
+      <div class="actions"><span class="btn">重试</span><span class="btn ghost">继续使用本地 Git</span></div>
+      <div class="callout">检查网络或服务地址；不改动本地仓库。</div>
+    </div>
+    <div class="statebox">
+      <h4>工作区不存在或已被删除</h4>
+      <p>它可能已被其他成员删除，或当前账号没有访问权限。返回列表查看仍然可用的工作区。</p>
+      <div class="actions"><span class="btn">返回列表</span><span class="btn ghost">刷新</span></div>
+    </div>
+  </div>
+  <p class="caption">图 4　空态、权限态、离线态与不存在态。每个状态只给一个主行动；说明入口可关闭，不堆三个并列按钮。</p>
+</section>
+
+<section id="s8">
+  <h2><span class="num">08</span>状态矩阵与文案</h2>
+  <p class="lead">状态不是“有没有数据”的二值判断。Workspace 至少要覆盖加载、空、搜索无结果、未登录、无权限、不存在、冲突、校验失败、离线九类；每类都要有明确的视觉与下一步。</p>
+
+  <table>
+    <colgroup><col style="width:14%"><col style="width:22%"><col style="width:28%"><col style="width:36%"></colgroup>
+    <tr><th>状态</th><th>触发</th><th>界面</th><th>文案与下一步</th></tr>
+    <tr><td>加载中</td><td>首次进入列表 / 详情</td><td>列表区域显示一行“正在加载工作区…”，状态栏同步进度；不显示循环骨架</td><td>超过 3 秒追加“仍在加载，可取消并返回”。</td></tr>
+    <tr><td>空</td><td><span class="code">totalCount = 0</span> 且无筛选</td><td>EmptyState 占列表区，保留页头与主按钮</td><td>“还没有团队工作区” + “新建工作区” + 可关闭说明。</td></tr>
+    <tr><td>搜索无结果</td><td>关键词无匹配</td><td>保留搜索框与筛选；列表区 EmptyState</td><td>“没有匹配‘xxx’的工作区” + “清除搜索”。</td></tr>
+    <tr><td>未登录</td><td>401</td><td>跳转登录；不展示半加载页面</td><td>“登录已过期，请重新登录”；登录后回到原页面。</td></tr>
+    <tr><td>无权限</td><td>403</td><td>整页权限态；不显示列表骨架</td><td>“没有查看团队工作区的权限” + “返回工作台” + 权限码可复制。</td></tr>
+    <tr><td>不存在</td><td>404</td><td>整页不存在态</td><td>“工作区不存在或已被删除” + “返回列表”。</td></tr>
+    <tr><td>冲突</td><td>409 / 并发更新</td><td>表单顶部错误条，保留输入</td><td>“这个工作区刚刚被其他成员修改。刷新后重试，或复制你的修改再刷新。”</td></tr>
+    <tr><td>校验失败</td><td>400 / 字段非法</td><td>字段行内错误 + 顶部摘要</td><td>逐字段说明；焦点跳到第一个错误字段。</td></tr>
+    <tr><td>离线</td><td>网络不可达 / 服务 503</td><td>InlineBanner 置顶，页面进入只读或错误态</td><td>“无法连接团队服务。本地 Git 仍可使用。” + “重试”。</td></tr>
+    <tr><td>已禁用</td><td><span class="code">isActive = false</span></td><td>列表默认隐藏；筛选“已禁用”可见；详情显示状态点 + 文本</td><td>“已禁用，不参与默认列表；资源元数据仍保留。” </td></tr>
+  </table>
+
+  <h3>8.1 文案规范</h3>
+  <div class="grid2">
+    <div class="card"><h4>按钮</h4><p>动词开头：新建工作区、注册资源、保存、删除资源、重试。不用“确定 / 提交 / 完成”这类看不出结果的中性词。</p></div>
+    <div class="card"><h4>错误</h4><p>三段式：发生了什么 → 为什么 → 下一步。示例：“工作区加载失败。服务返回 503。检查网络后重试；本地 Git 不受影响。”</p></div>
+    <div class="card"><h4>空态</h4><p>为什么空 + 怎么开始。示例：“还没有团队工作区。团队工作区把仓库、数据库、SSH 主机与 Docker 端点放在同一处。先建一个。”</p></div>
+    <div class="card"><h4>禁止</h4><p>感叹号、欢迎语、夸大词（极速 / 无缝 / 魔法）、编造统计、emoji、把快捷键写在句子里却不加键帽。</p></div>
+  </div>
+</section>
+
+<section id="s9">
+  <h2><span class="num">09</span>API 映射与缺口</h2>
+  <p class="lead">界面只消费 REST 契约，不直接访问数据库。以下映射基于当前已落地的 Workspace 接口；缺口明确标出，不在前端假装已有数据。</p>
+
+  <h3>9.1 现有接口映射</h3>
+  <table>
+    <colgroup><col style="width:24%"><col style="width:34%"><col style="width:20%"><col style="width:22%"></colgroup>
+    <tr><th>界面动作</th><th>接口</th><th>请求要点</th><th>界面处理</th></tr>
+    <tr><td>加载工作区列表</td><td><span class="code">GET /api/workspaces</span></td><td><span class="code">Skip</span>、<span class="code">MaxResultCount</span>、<span class="code">Sorting</span>、<span class="code">Filter</span></td><td>分页；保留选中；失败进入错误态</td></tr>
+    <tr><td>打开工作区详情</td><td><span class="code">GET /api/workspaces/{id}</span></td><td>路径 id</td><td>404 进入不存在态；403 进入权限态</td></tr>
+    <tr><td>创建工作区</td><td><span class="code">POST /api/workspaces</span></td><td><span class="code">name</span>、<span class="code">description</span>、<span class="code">isActive</span></td><td>201 后关闭抽屉并选中新项</td></tr>
+    <tr><td>编辑工作区</td><td><span class="code">PUT /api/workspaces/{id}</span></td><td>同上</td><td>200 后更新详情；409 保留输入并提示刷新</td></tr>
+    <tr><td>删除工作区</td><td><span class="code">DELETE /api/workspaces/{id}</span></td><td>路径 id</td><td>204 后回列表；级联删除资源需在确认中说明</td></tr>
+    <tr><td>加载资源列表</td><td><span class="code">GET /api/workspaces/{workspaceId}/resources</span></td><td><span class="code">type</span> 可选；分页参数</td><td>按类型分组；空组折叠</td></tr>
+    <tr><td>打开资源详情</td><td><span class="code">GET .../resources/{id}</span></td><td>路径 id</td><td>Inspector 展示；metadata 不可解析时降级</td></tr>
+    <tr><td>注册资源</td><td><span class="code">POST .../resources</span></td><td><span class="code">type</span>、<span class="code">name</span>、<span class="code">endpoint</span>、<span class="code">metadataJson</span>、<span class="code">tags</span>、<span class="code">isEnabled</span></td><td>201 后选中新资源；400 行内错误</td></tr>
+    <tr><td>编辑资源</td><td><span class="code">PUT .../resources/{id}</span></td><td>同上</td><td>200 更新 Inspector；409 提示并发冲突</td></tr>
+    <tr><td>删除资源</td><td><span class="code">DELETE .../resources/{id}</span></td><td>路径 id</td><td>204 后从分组移除；Inspector 清空</td></tr>
+  </table>
+
+  <h3>9.2 HTTP 状态到界面状态</h3>
+  <table>
+    <colgroup><col style="width:16%"><col style="width:38%"><col style="width:46%"></colgroup>
+    <tr><th>HTTP</th><th>含义</th><th>界面</th></tr>
+    <tr><td>200 / 201 / 204</td><td>成功</td><td>更新数据与选中；204 不显示“成功”弹窗，只进状态栏</td></tr>
+    <tr><td>400</td><td>DTO 校验失败</td><td>字段行内错误；焦点到第一个错误</td></tr>
+    <tr><td>401</td><td>未登录 / 令牌过期</td><td>跳转登录；保留来源路由</td></tr>
+    <tr><td>403</td><td>无权限</td><td>整页权限态；按钮不反复重试</td></tr>
+    <tr><td>404</td><td>工作区/资源不存在</td><td>不存在态；提供返回列表</td></tr>
+    <tr><td>409</td><td>并发冲突 / 唯一约束</td><td>保留输入；提示刷新或改名；不自动覆盖</td></tr>
+    <tr><td>5xx / 网络错误</td><td>服务异常</td><td>InlineBanner + 重试；本地 Git 继续可用</td></tr>
+  </table>
+
+  <h3>9.3 当前缺口</h3>
+  <table>
+    <colgroup><col style="width:26%"><col style="width:38%"><col style="width:36%"></colgroup>
+    <tr><th>缺口</th><th>影响</th><th>建议</th></tr>
+    <tr><td>列表缺 <span class="code">resourceCount</span></td><td>列表无法显示资源数；逐行请求会造成 N+1</td><td>在列表 DTO 增加聚合字段；未加前显示“—”，不显示 0</td></tr>
+    <tr><td>工作区名称无租户内唯一约束</td><td>同名工作区无法给出 409；用户可能选错</td><td>Domain 加唯一索引；前端先做同名提示，服务端最终裁决</td></tr>
+    <tr><td>资源名称无工作区内唯一约束</td><td>分组内出现同名资源，Inspector 难区分</td><td>补唯一索引或至少列表显示类型与 endpoint 片段</td></tr>
+    <tr><td>Metadata 无凭据检测</td><td>用户可能把 Token 写进 JSON；界面提示不是安全保证</td><td>服务端增加字段级拒绝规则与测试；界面只做辅助提示</td></tr>
+    <tr><td>资源列表为内存分页</td><td>资源量大时首屏变慢</td><td>改为数据库查询分页；按 <span class="code">(WorkspaceId, Type)</span> 索引</td></tr>
+    <tr><td>无成员 / 归属字段</td><td>无法显示“谁维护这个工作区”</td><td>后续切片补成员与角色；本版不做假字段</td></tr>
+    <tr><td>无离线缓存契约</td><td>离线时只能报错，不能只读浏览</td><td>P1 设计本地缓存与过期策略；P0 明确“需要连接服务”</td></tr>
+    <tr><td>并发更新未暴露 ETag / 版本</td><td>409 只能提示刷新，不能合并</td><td>后续在 DTO 增加版本或 ETag；本版不做乐观合并</td></tr>
+  </table>
+</section>
+
+<section id="s10">
+  <h2><span class="num">10</span>验收与开发交底</h2>
+  <p class="lead">设计文档的完成标准不是“看起来完整”，而是“开发能按它拆任务、测试能按它写用例”。以下清单同时作为设计评审与首个 Avalonia 纵向切片的验收基线。</p>
+
+  <h3>10.1 设计评审清单</h3>
+  <ul class="checklist">
+    <li><span class="box"></span><span>1024×640 下三栏仍可用：导航不挤压列表，Inspector 可关闭，详情不出现横向滚动。</span></li>
+    <li><span class="box"></span><span>只用键盘可完成“进入列表 → 搜索 → 选中 → 打开详情 → 编辑 → 保存 → 返回”全流程，任何一步焦点可见。</span></li>
+    <li><span class="box"></span><span>浅色/深色/跟随系统切换不丢选中、滚动与未保存输入；无白屏闪烁。</span></li>
+    <li><span class="box"></span><span>空态、403、404、离线、409 五类状态均有独立视觉与下一步，不用“操作失败，请重试”兜底。</span></li>
+    <li><span class="box"></span><span>除版本图与差异视图外，界面无紫/蓝渐变、无彩色发光、无装饰插画、无 emoji 图标。</span></li>
+    <li><span class="box"></span><span>所有快捷键以键帽呈现；macOS 显示 ⌘，Windows/Linux 显示 Ctrl；命令 ID 与键位分离。</span></li>
+    <li><span class="box"></span><span>列表行高一致；数字与 endpoint 等宽；选中态不只靠颜色；焦点环在深色主题下仍可见。</span></li>
+    <li><span class="box"></span><span>删除工作区明确说明“将同时删除 N 个资源元数据，不影响真实仓库/数据库/主机/容器”。</span></li>
+  </ul>
+
+  <h3>10.2 Avalonia 工程交底</h3>
+  <table>
+    <colgroup><col style="width:23%"><col style="width:39%"><col style="width:38%"></colgroup>
+    <tr><th>层</th><th>产物</th><th>边界</th></tr>
+    <tr><td>Shell</td><td><span class="code">AppShellView</span>、<span class="code">NavRailView</span>、<span class="code">StatusBarView</span></td><td>只负责布局、导航与主题资源；不持有业务状态</td></tr>
+    <tr><td>页面</td><td><span class="code">WorkspaceListView</span>、<span class="code">WorkspaceDetailView</span>、<span class="code">WorkspaceFormView</span>、<span class="code">ResourceFormView</span></td><td>绑定 ViewModel；不直接调用 HTTP</td></tr>
+    <tr><td>ViewModel</td><td><span class="code">WorkspaceListViewModel</span>、<span class="code">WorkspaceDetailViewModel</span>、<span class="code">WorkspaceFormViewModel</span>、<span class="code">ResourceFormViewModel</span></td><td>状态机、校验、命令；通过接口调用应用服务客户端</td></tr>
+    <tr><td>服务</td><td><span class="code">IWorkspaceApiClient</span>、<span class="code">IWorkspaceResourceApiClient</span></td><td>只做 REST 映射与错误归一化；不缓存业务规则</td></tr>
+    <tr><td>资源字典</td><td><span class="code">Tokens.Light.axaml</span>、<span class="code">Tokens.Dark.axaml</span>、<span class="code">Controls.axaml</span></td><td>语义 token；View 不写死颜色与圆角</td></tr>
+  </table>
+
+  <h3>10.3 PRD 追溯</h3>
+  <table>
+    <colgroup><col style="width:18%"><col style="width:44%"><col style="width:38%"></colgroup>
+    <tr><th>PRD 条目</th><th>本文件落点</th><th>状态</th></tr>
+    <tr><td>M1 仓库接入</td><td>Shell 导航、仓库上下文与工作区关系的边界说明</td><td>框架已定，页面待后续</td></tr>
+    <tr><td>HUB-01 统一资源树</td><td>Workspace 资源按四类分组；全局连接页后续</td><td>工作区范围已覆盖</td></tr>
+    <tr><td>HUB-04 主题与布局</td><td>6.1 Shell 区域、6.3 主题切换</td><td>已给出验收</td></tr>
+    <tr><td>SRV-03 工作区与资源注册</td><td>5.1–5.5 功能规格、9.1 接口映射</td><td>P0 可开发</td></tr>
+    <tr><td>SET-04 外观与高 DPI</td><td>6.2 token、6.3 主题、10.1 验收</td><td>已给出初始值</td></tr>
+    <tr><td>SET-06 快捷键</td><td>5.6 键盘、6.4 Keycap/CommandPalette</td><td>P0 子集已覆盖</td></tr>
+    <tr><td>FIX-03 刷新崩溃防护</td><td>6.5 刷新与虚拟化规则；视图级异常隔离待实现</td><td>需在切片中补</td></tr>
+    <tr><td>FIX-04 设置即时生效</td><td>6.3 切换不丢状态、不闪烁</td><td>已给出验收</td></tr>
+  </table>
+
+  <h3>10.4 下一步</h3>
+  <div class="steps">
+    <div class="step"><span class="n">S1</span><b>评审本文</b><p>确认 5 条旅程、列表/详情/抽屉三段式，以及 Inspector 是否保留。</p></div>
+    <div class="step"><span class="n">S2</span><b>做只读切片</b><p>Avalonia Shell + 工作区列表 + 详情，接真实 GET 接口。</p></div>
+    <div class="step"><span class="n">S3</span><b>补契约缺口</b><p>列表 resourceCount、名称唯一、数据库分页与错误映射。</p></div>
+    <div class="step"><span class="n">S4</span><b>再接写路径</b><p>新建/编辑抽屉、资源注册、删除确认；补 Web/应用层测试。</p></div>
+  </div>
+
+  <h3>10.5 待确认</h3>
+  <table>
+    <colgroup><col style="width:30%"><col style="width:40%"><col style="width:30%"></colgroup>
+    <tr><th>问题</th><th>影响</th><th>建议默认</th></tr>
+    <tr><td>Workspace 页面用主窗口标签，还是独立窗口？</td><td>影响 Shell、焦点恢复与多任务</td><td>默认主窗口标签；仓库也作为标签，后续再评估独立窗口</td></tr>
+    <tr><td>Inspector 是否在 1024 宽默认关闭？</td><td>影响首屏信息密度</td><td>1024–1199 默认关闭，可从行操作打开；≥1200 默认展开</td></tr>
+    <tr><td>资源数是否进入列表 DTO？</td><td>影响列表信息完整度与请求数</td><td>建议进入；未进入前显示“—”，不做 N+1</td></tr>
+    <tr><td>资源注册是否需要“测试连接”？</td><td>会引入凭据使用与网络副作用</td><td>第一版不做；只登记元数据，避免把服务面变成连接代理</td></tr>
+    <tr><td>metadata 是否默认折叠？</td><td>影响高级用户效率与普通用户负担</td><td>默认折叠；有内容时显示摘要与“展开”</td></tr>
+  </table>
+
+  <div class="note good"><b>结论：</b>这份文档已经足够启动 Avalonia 只读纵向切片：Shell 有尺寸、列表有字段、详情有分区、表单有校验、状态有文案、接口有映射。下一步不应继续补高保真，而应把“列表 + 详情”接到真实 <span class="code">GET /api/workspaces</span>，用运行结果反证信息架构。</div>
+</section>
+
+</main>
+</div>
+<div class="footer">GitDesk · Workspace 功能设计与 Avalonia 界面基线 · v1.0 · 2026-11-18 · 上游 PRD v0.9.2</div>
+</div>
+<script>
+(function(){
+  const root=document.documentElement;
+  const buttons=document.querySelectorAll('[data-set-theme]');
+  const mq=window.matchMedia('(prefers-color-scheme: dark)');
+  function apply(mode){
+    const resolved=mode==='system'?(mq.matches?'dark':'light'):mode;
+    root.setAttribute('data-theme',resolved);
+    buttons.forEach(b=>b.classList.toggle('on',b.dataset.setTheme===mode));
+  }
+  buttons.forEach(b=>b.addEventListener('click',()=>apply(b.dataset.setTheme)));
+  mq.addEventListener('change',()=>{const on=[...buttons].find(b=>b.classList.contains('on'));if(on&&on.dataset.setTheme==='system')apply('system')});
+  apply('light');
+})();
+</script>
+</body>
+</html>

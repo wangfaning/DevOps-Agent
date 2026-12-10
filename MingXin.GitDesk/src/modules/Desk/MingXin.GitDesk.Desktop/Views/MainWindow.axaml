@@ -1,0 +1,2215 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="MingXin.GitDesk.Desktop.Views.MainWindow"
+        Title="GitDesk"
+        Width="1280"
+        Height="820"
+        MinWidth="1024"
+        MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource BgBrush}">
+  <Grid RowDefinitions="48,*,28">
+    <!-- ===== 顶部栏 ===== -->
+    <Border Grid.Row="0"
+            Background="{DynamicResource SurfaceBrush}"
+            BorderBrush="{DynamicResource LineBrush}"
+            BorderThickness="0,0,0,1">
+      <Grid ColumnDefinitions="220,*,Auto" Margin="0,0,14,0">
+        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8"
+                    VerticalAlignment="Center" Margin="20,0,0,0">
+          <Border Width="22" Height="22" CornerRadius="6"
+                  Background="{DynamicResource AccentSoftBrush}"
+                  BorderBrush="{DynamicResource AccentLineBrush}"
+                  BorderThickness="1">
+            <TextBlock Text="G" FontSize="12" FontWeight="SemiBold"
+                       Foreground="{DynamicResource AccentBrush}"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <TextBlock Text="GitDesk" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+          <TextBlock Text="Workspace" Classes="muted" VerticalAlignment="Center" />
+        </StackPanel>
+
+        <TextBlock Grid.Column="1" Text="{Binding Breadcrumb}" Classes="muted"
+                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+          <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+            <Ellipse Classes="dot" Fill="{DynamicResource GreenBrush}"
+                     IsVisible="{Binding IsLoginVisible, Converter={StaticResource InverseBoolToVis}}" />
+            <Ellipse Classes="dot" Fill="{DynamicResource Text3Brush}"
+                     IsVisible="{Binding IsLoginVisible}" />
+            <TextBlock Text="{Binding ConnectionText}" Classes="muted" />
+          </StackPanel>
+          <ComboBox x:Name="ThemeCombo" SelectedIndex="{Binding ThemeModeIndex, Mode=TwoWay}"
+                    SelectionChanged="OnThemeSelectionChanged" Width="112">
+            <ComboBoxItem Content="浅色" />
+            <ComboBoxItem Content="深色" />
+            <ComboBoxItem Content="跟随系统" />
+          </ComboBox>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- ===== 主体三栏 ===== -->
+    <Grid Grid.Row="1" ColumnDefinitions="220,420,*">
+      <!-- 导航栏 -->
+      <Border Grid.Column="0"
+              Background="{DynamicResource SurfaceBrush}"
+              BorderBrush="{DynamicResource LineBrush}"
+              BorderThickness="0,0,1,0">
+        <Grid RowDefinitions="Auto,*,Auto">
+          <TextBlock Text="导航" Classes="sectionTitle" Margin="20,18,20,8" />
+
+          <StackPanel Grid.Row="1" Margin="12,0,12,0" Spacing="2">
+            <Border Height="36" Padding="8,0" CornerRadius="8" Opacity="0.5"
+                    ToolTip.Tip="后续切片接入">
+              <Grid ColumnDefinitions="24,*">
+                <Path Classes="navIcon" Data="M3,3 H8 V8 H3 Z M10,3 H15 V8 H10 Z M3,10 H8 V15 H3 Z M10,10 H15 V15 H10 Z" />
+                <TextBlock Grid.Column="1" Text="工作台" Classes="body" VerticalAlignment="Center" />
+              </Grid>
+            </Border>
+            <Border Height="36" Padding="8,0" CornerRadius="8" Opacity="0.5"
+                    ToolTip.Tip="后续切片接入">
+              <Grid ColumnDefinitions="24,*">
+                <Path Classes="navIcon" Data="M5,3 V13 M5,8 L11,8 L11,13" />
+                <TextBlock Grid.Column="1" Text="仓库" Classes="body" VerticalAlignment="Center" />
+              </Grid>
+            </Border>
+            <Border Height="36" Padding="8,0" CornerRadius="8"
+                    Background="{DynamicResource AccentSoftBrush}"
+                    BorderBrush="{DynamicResource AccentLineBrush}"
+                    BorderThickness="1">
+              <Grid ColumnDefinitions="24,*">
+                <Path Classes="navIcon" Stroke="{DynamicResource AccentBrush}"
+                      Data="M3,4 H15 V14 H3 Z M3,8 H15 M7,4 V14" />
+                <TextBlock Grid.Column="1" Text="团队工作区" Classes="h3"
+                           Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
+              </Grid>
+            </Border>
+            <Border Height="36" Padding="8,0" CornerRadius="8" Opacity="0.5"
+                    ToolTip.Tip="后续切片接入">
+              <Grid ColumnDefinitions="24,*">
+                <Path Classes="navIcon" Data="M4,4 H12 V12 H4 Z M2,8 H14" />
+                <TextBlock Grid.Column="1" Text="连接" Classes="body" VerticalAlignment="Center" />
+              </Grid>
+            </Border>
+            <Border Height="36" Padding="8,0" CornerRadius="8" Opacity="0.5"
+                    ToolTip.Tip="后续切片接入">
+              <Grid ColumnDefinitions="24,*">
+                <Path Classes="navIcon" Data="M3,6 H13 V13 H3 Z M13,8 L16,6 V14 L13,12" />
+                <TextBlock Grid.Column="1" Text="录制" Classes="body" VerticalAlignment="Center" />
+              </Grid>
+            </Border>
+            <Border Height="36" Padding="8,0" CornerRadius="8" Opacity="0.5"
+                    ToolTip.Tip="后续切片接入">
+              <Grid ColumnDefinitions="24,*">
+                <Path Classes="navIcon" Data="M3,3 H15 V15 H3 Z M6,6 H12 V12 H6 Z" />
+                <TextBlock Grid.Column="1" Text="设置" Classes="body" VerticalAlignment="Center" />
+              </Grid>
+            </Border>
+          </StackPanel>
+
+          <Border Grid.Row="2" BorderBrush="{DynamicResource LineBrush}"
+                  BorderThickness="0,1,0,0" Padding="18,12">
+            <StackPanel Spacing="5">
+              <TextBlock Text="团队服务" Classes="label" />
+              <TextBlock Text="工作区 · 资源 · 写路径" Classes="muted" />
+            </StackPanel>
+          </Border>
+        </Grid>
+      </Border>
+
+      <!-- 工作区列表 -->
+      <Border Grid.Column="1"
+              Background="{DynamicResource SurfaceBrush}"
+              BorderBrush="{DynamicResource LineBrush}"
+              BorderThickness="0,0,1,0">
+        <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,*">
+          <Grid Grid.Row="0" Margin="20,20,20,8" ColumnDefinitions="*,Auto">
+            <StackPanel Spacing="4">
+              <TextBlock Text="团队工作区" Classes="h1" />
+              <TextBlock Text="一个仓库即工作区；这里是团队共享的服务端资源清单。"
+                         Classes="body" TextWrapping="Wrap" MaxWidth="240" MaxHeight="40" />
+            </StackPanel>
+            <Button Grid.Column="1" Content="新建" Classes="primary"
+                    x:Name="NewWorkspaceButton"
+                    Command="{Binding OpenCreateWorkspaceCommand}" VerticalAlignment="Top" />
+          </Grid>
+
+          <StackPanel Grid.Row="1" Margin="20,0,20,8" Spacing="8">
+            <Grid ColumnDefinitions="*,Auto,Auto">
+              <TextBox Text="{Binding RepositoryPath, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                       Watermark="本地仓库路径，回车打开" KeyDown="OnRepositoryPathKeyDown" />
+              <Button Grid.Column="1" Content="打开" Classes="ghost" Margin="8,0,0,0"
+                      Command="{Binding OpenRepositoryCommand}" />
+              <Button Grid.Column="2" Content="刷新" Classes="ghost" Margin="6,0,0,0"
+                      Command="{Binding RefreshRepositoryCommand}" />
+            </Grid>
+
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="从零开始 / 最近打开" Classes="label" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Content="{Binding CreateToggleLabel}" Classes="ghost"
+                      Height="22" MinWidth="0" Padding="8,0" FontSize="11"
+                      ToolTip.Tip="新建本地仓库或从远端克隆一份；也可以从下面的最近打开里回到旧仓库"
+                      Command="{Binding ToggleCreatePanelCommand}" />
+            </Grid>
+
+            <!-- 从零开始：新建跑 git init，克隆只拉这一份，最近打开读本机清单 -->
+            <Border Classes="card" IsVisible="{Binding IsCreatePanelOpen}">
+              <StackPanel Spacing="6">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBox Text="{Binding CreateRepositoryParent, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                           Watermark="新建在哪个目录（父目录必须已存在）" />
+                  <Button Grid.Column="1" Content="新建仓库" Classes="ghost" Margin="8,0,0,0"
+                          IsEnabled="{Binding !IsCreatingRepository}"
+                          ToolTip.Tip="只执行 git init：不写提交、不配远端、不动全局配置"
+                          Command="{Binding CreateRepositoryCommand}" />
+                </Grid>
+                <TextBox Text="{Binding CreateRepositoryName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                         Watermark="目录名，例如 demo-repo" />
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBox Text="{Binding CloneUrl, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                           Watermark="仓库地址，例如 https://host/team/repo.git" />
+                  <Button Grid.Column="1" Content="克隆" Classes="ghost" Margin="8,0,0,0"
+                          IsEnabled="{Binding !IsCreatingRepository}"
+                          ToolTip.Tip="git clone：目标目录必须不存在；失败不会改动本机已有仓库"
+                          Command="{Binding CloneRepositoryCommand}" />
+                </Grid>
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBox Text="{Binding CloneParent, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                           Watermark="克隆到哪个目录" />
+                  <TextBox Grid.Column="1" Width="150" Margin="8,0,0,0"
+                           Text="{Binding CloneFolderName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                           Watermark="目录名，可空" />
+                </Grid>
+                <TextBlock Text="{Binding CreateStatusText}" Classes="meta" TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+
+            <ItemsControl ItemsSource="{Binding RecentRepositories}" IsVisible="{Binding HasRecentRepositories}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Grid ColumnDefinitions="*,Auto" Margin="0,2,0,0">
+                    <StackPanel Spacing="0" VerticalAlignment="Center">
+                      <Button Classes="ghost" HorizontalAlignment="Left"
+                              Height="20" MinWidth="0" Padding="4,0" FontSize="11"
+                              ToolTip.Tip="{Binding Path}"
+                              Command="{Binding OpenCommand}">
+                        <TextBlock Text="{Binding Name}" MaxWidth="150" TextTrimming="CharacterEllipsis" />
+                      </Button>
+                      <TextBlock Text="{Binding ParentText}" Classes="meta" FontSize="10"
+                                 Margin="4,0,0,0" MaxWidth="160" HorizontalAlignment="Left"
+                                 TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Path}" />
+                      <TextBlock Text="{Binding LastOpenedText}" Classes="meta" FontSize="10"
+                                 Margin="4,0,0,0" HorizontalAlignment="Left" />
+                      <TextBlock Text="{Binding StatusText}" Classes="meta" FontSize="10"
+                                 Margin="4,0,0,0" MaxWidth="230" HorizontalAlignment="Left"
+                                 TextTrimming="CharacterEllipsis"
+                                 IsVisible="{Binding StatusText, Converter={StaticResource StringNotEmptyToVis}}" />
+                      <TextBlock x:Name="RecentMissingText" Text="{Binding AvailabilityText}"
+                                 Classes="error" FontSize="10" Margin="4,0,0,0" HorizontalAlignment="Left"
+                                 IsVisible="{Binding IsMissing}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                      <Button x:Name="RecentRelinkButton" Content="重新定位" Classes="ghost"
+                              Height="20" MinWidth="0" Padding="6,0" FontSize="11"
+                              IsVisible="{Binding IsMissing}"
+                              ToolTip.Tip="路径变了：把这条记录指到仓库的新位置"
+                              Command="{Binding RelinkCommand}" />
+                      <Button Content="移出" Classes="ghost"
+                              Height="20" MinWidth="0" Padding="6,0" FontSize="11" VerticalAlignment="Center"
+                              ToolTip.Tip="只从这个清单里删掉，磁盘上的仓库不动"
+                              Command="{Binding RemoveCommand}" />
+                    </StackPanel>
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+
+          <Border Grid.Row="2" Classes="card" Margin="20,0,20,8"
+                  IsVisible="{Binding HasRepository}">
+            <StackPanel Spacing="6">
+              <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto,Auto">
+                <TextBlock Text="{Binding RepositoryBranchText}" Classes="h3" />
+                <ComboBox Grid.Column="1" Width="120" Height="24" FontSize="11" Margin="8,0,8,0"
+                          VerticalAlignment="Center"
+                          ToolTip.Tip="只列出本地分支；工作区有未提交改动时不允许切换"
+                          ItemsSource="{Binding RepositoryBranches}"
+                          SelectedItem="{Binding SelectedBranch, Mode=TwoWay}"
+                          IsVisible="{Binding HasBranchChoices}" />
+                <TextBlock Grid.Column="2" Text="{Binding RepositoryStateText}" Classes="meta"
+                           VerticalAlignment="Center" />
+                <Button Grid.Column="3" Content="分支" Classes="ghost" FontSize="11" Padding="8,2"
+                        Margin="8,0,0,0" VerticalAlignment="Center"
+                        x:Name="BranchPanelButton"
+                        Command="{Binding ToggleBranchPanelCommand}"
+                        ToolTip.Tip="新建 / 切换 / 合并 / 删除本地分支" />
+                <Button Grid.Column="4" Content="Stash" Classes="ghost" FontSize="11" Padding="8,2"
+                        Margin="6,0,0,0" VerticalAlignment="Center"
+                        x:Name="StashPanelButton"
+                        Command="{Binding ToggleStashPanelCommand}"
+                        ToolTip.Tip="把当前改动暂存起来：存 / 看差异 / 应用 / 弹出 / 删除" />
+                <Button Grid.Column="5" Content="变基/重置" Classes="ghost" FontSize="11" Padding="8,2"
+                        Margin="6,0,0,0" VerticalAlignment="Center"
+                        x:Name="RebasePanelButton"
+                        Command="{Binding ToggleRebasePanelCommand}"
+                        ToolTip.Tip="变基到目标分支或提交；按 soft / mixed / hard 重置，动手前先打备份点" />
+                <Button Grid.Column="6" Content="诊断包" Classes="ghost" FontSize="11" Padding="8,2"
+                        Margin="6,0,0,0" VerticalAlignment="Center"
+                        x:Name="DiagnosticsButton"
+                        Command="{Binding ToggleDiagnosticsPanelCommand}"
+                        ToolTip.Tip="把版本、Git 版本与路径、仓库摘要、最近操作、脱敏日志导成一个压缩包" />
+              </Grid>
+              <TextBlock Text="{Binding RepositorySummaryText}" Classes="muted" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding RepositoryRootText}" Classes="mono"
+                         TextTrimming="CharacterEllipsis" />
+
+              <StackPanel Spacing="2">
+                <TextBlock Text="{Binding RepositoryRemotesText}" Classes="label" TextWrapping="Wrap" />
+                <ItemsControl ItemsSource="{Binding RepositoryRemotes}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,2,0,0">
+                        <TextBlock Text="{Binding Name}" Classes="mono" VerticalAlignment="Top" Margin="0,3,0,0" />
+                        <StackPanel Grid.Column="1" Margin="8,0" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding UrlText}" Classes="meta"
+                                     TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding UrlText}" />
+                          <TextBlock Text="{Binding PushUrlLine}" Classes="meta" FontSize="10"
+                                     TextTrimming="CharacterEllipsis" IsVisible="{Binding HasDistinctPushUrl}" />
+                          <TextBlock Text="{Binding ProbeText}" Classes="meta" FontSize="10"
+                                     TextWrapping="Wrap" IsVisible="{Binding HasProbeText}" />
+                          <TextBlock Text="{Binding FetchText}" Classes="meta" FontSize="10"
+                                     TextWrapping="Wrap" IsVisible="{Binding HasFetchText}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4">
+                          <Button Content="{Binding TestLabel}" Classes="ghost"
+                                  Height="22" MinWidth="0" Padding="8,0" FontSize="11"
+                                  IsEnabled="{Binding !IsBusy}"
+                                  ToolTip.Tip="只读执行 git ls-remote --heads，不改仓库、不写引用"
+                                  Command="{Binding TestCommand}" />
+                          <Button Content="{Binding FetchLabel}" Classes="ghost"
+                                  Height="22" MinWidth="0" Padding="8,0" FontSize="11"
+                                  IsEnabled="{Binding !IsBusy}"
+                                  ToolTip.Tip="git fetch：只更新远端跟踪分支，不动本地分支、索引与工作区"
+                                  Command="{Binding FetchCommand}" />
+                        </StackPanel>
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <Grid ColumnDefinitions="*,Auto,Auto,Auto" Margin="0,6,0,0">
+                  <StackPanel Spacing="1" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding PushStatusText}" Classes="meta"
+                               TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding PushStatusText}" />
+                    <TextBlock Text="{Binding PushHintText}" Classes="meta" FontSize="10"
+                               TextWrapping="Wrap"
+                               IsVisible="{Binding PushHintText, Converter={StaticResource StringNotEmptyToVis}}" />
+                  </StackPanel>
+                  <Button Grid.Column="1" Content="{Binding PullLabel}" Classes="ghost"
+                          Height="22" MinWidth="0" Padding="8,0" FontSize="11" Margin="0,0,4,0"
+                          IsEnabled="{Binding CanPull}"
+                          ToolTip.Tip="git fetch + merge：落后时才可拉；工作区必须干净，冲突自动回退"
+                          Command="{Binding RequestPullCommand}" />
+                  <Button Grid.Column="2" Content="{Binding PushLabel}" Classes="ghost"
+                          Height="22" MinWidth="0" Padding="8,0" FontSize="11" Margin="0,0,4,0"
+                          IsEnabled="{Binding CanPush}"
+                          ToolTip.Tip="只推当前分支到它的上游；不 force，落后或非快进即拒"
+                          Command="{Binding RequestPushCommand}" />
+                  <Button Grid.Column="3" Content="{Binding ForcePushLabel}" Classes="ghost"
+                          Height="22" MinWidth="0" Padding="8,0" FontSize="11"
+                          Foreground="{DynamicResource RedBrush}"
+                          IsEnabled="{Binding CanForcePush}"
+                          ToolTip.Tip="历史分叉时用 --force-with-lease 覆盖远端；绝不发裸 --force，必须二次确认"
+                          Command="{Binding RequestForcePushCommand}" />
+                </Grid>
+              </StackPanel>
+
+              <!-- 合并冲突现场：只有勾了「冲突时保留合并现场」并真的撞上冲突才出现 -->
+              <Border IsVisible="{Binding HasMergeConflict}" Background="{DynamicResource Surface2Brush}"
+                      BorderBrush="{DynamicResource AccentLineBrush}" BorderThickness="1"
+                      CornerRadius="4" Padding="8,6">
+                <StackPanel Spacing="4">
+                  <Grid ColumnDefinitions="*,Auto,Auto">
+                    <StackPanel Spacing="1" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding MergeConflictText}" Classes="label" FontSize="11"
+                                 TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding MergeConflictText}" />
+                      <TextBlock Text="{Binding MergeTargetText}" Classes="muted" FontSize="10"
+                                 TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding MergeTargetText}" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Content="放弃合并" Height="22" MinWidth="0" Padding="8,0" FontSize="11"
+                            Margin="0,0,4,0" Foreground="{DynamicResource RedBrush}"
+                            ToolTip.Tip="git merge --abort：丢掉这次合并现场，仓库回到拉取前"
+                            Command="{Binding RequestAbortMergeCommand}" />
+                    <Button Grid.Column="2" Content="完成合并" Height="22" MinWidth="0" Padding="8,0" FontSize="11"
+                            Classes="primary" IsEnabled="{Binding CanCompleteMerge}"
+                            ToolTip.Tip="冲突全部解决后可点：git commit --no-edit 生成合并提交"
+                            Command="{Binding CompleteMergeNowCommand}" />
+                  </Grid>
+                  <ItemsControl ItemsSource="{Binding MergeConflicts}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <Grid ColumnDefinitions="*,Auto,Auto,Auto" Margin="0,1,0,0">
+                          <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Path}" FontSize="11" FontFamily="{StaticResource MonoFont}"
+                                       TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding CodeText}" Classes="muted" FontSize="10" />
+                          </StackPanel>
+                          <Button Grid.Column="1" Content="查看" Height="20" MinWidth="0" Padding="6,0" FontSize="10"
+                                  Classes="ghost" Margin="4,0,0,0"
+                                  Command="{Binding PreviewCommand}" />
+                          <Button Grid.Column="2" Content="用我的" Height="20" MinWidth="0" Padding="6,0" FontSize="10"
+                                  Margin="4,0,0,0"
+                                  Command="{Binding UseOursCommand}" />
+                          <Button Grid.Column="3" Content="用对方的" Height="20" MinWidth="0" Padding="6,0" FontSize="10"
+                                  Margin="4,0,0,0"
+                                  Command="{Binding UseTheirsCommand}" />
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </Border>
+
+              <StackPanel Spacing="4" IsVisible="{Binding HasRepositoryFiles}">
+                <TextBlock Text="{Binding RepositoryFilesText}" Classes="label" />
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <Button Content="全部暂存" Height="22" MinWidth="58"
+                          Padding="6,0" FontSize="11"
+                          Command="{Binding StageAllChangesCommand}" />
+                  <Button Content="取消全部暂存" Height="22" MinWidth="80"
+                          Padding="6,0" FontSize="11"
+                          Command="{Binding UnstageAllChangesCommand}" />
+                  <Button Content="全部撤销" Height="22" MinWidth="60"
+                          Padding="6,0" FontSize="11"
+                          Foreground="{DynamicResource RedBrush}"
+                          Command="{Binding RequestDiscardAllCommand}"
+                          IsVisible="{Binding HasDiscardableFiles}" />
+                </StackPanel>
+              </StackPanel>
+              <ScrollViewer MaxHeight="140" VerticalScrollBarVisibility="Auto"
+                            IsVisible="{Binding HasRepositoryFiles}">
+                <ItemsControl ItemsSource="{Binding RepositoryFiles}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Grid ColumnDefinitions="60,*,Auto,Auto" Margin="0,1,0,0">
+                        <TextBlock Text="{Binding Label}" Classes="meta" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                        <Button Grid.Column="1" Classes="ghost" Height="24" Padding="0" MinWidth="0"
+                                HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                ToolTip.Tip="{Binding PathText}"
+                                Command="{Binding OpenDiffCommand}">
+                          <TextBlock Text="{Binding PathText}" Classes="mono"
+                                     TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                        </Button>
+                        <Button Grid.Column="2" Content="暂存" Height="24" MinWidth="56"
+                                Padding="6,0" FontSize="11" Margin="8,0,0,0"
+                                Command="{Binding StageCommand}" IsVisible="{Binding ShowStage}" />
+                        <Button Grid.Column="2" Content="取消暂存" Height="24" MinWidth="72"
+                                Padding="6,0" FontSize="11" Margin="8,0,0,0"
+                                Command="{Binding UnstageCommand}" IsVisible="{Binding ShowUnstage}" />
+                        <Button Grid.Column="3" Content="撤销改动" Height="24" MinWidth="64"
+                                Padding="6,0" FontSize="11" Margin="6,0,0,0"
+                                Foreground="{DynamicResource RedBrush}"
+                                Command="{Binding DiscardCommand}" IsVisible="{Binding ShowDiscard}" />
+                        <Button Grid.Column="3" Content="还原旧名" Height="24" MinWidth="72"
+                                Padding="6,0" FontSize="11" Margin="6,0,0,0"
+                                Foreground="{DynamicResource RedBrush}"
+                                ToolTip.Tip="{Binding RestoreRenameTip}"
+                                Command="{Binding RestoreRenameCommand}" IsVisible="{Binding ShowRestoreRename}" />
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+
+              <TextBox Text="{Binding CommitMessage, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                       AcceptsReturn="True" TextWrapping="Wrap" Height="64" MinHeight="64"
+                       VerticalContentAlignment="Top"
+                       KeyDown="OnCommitMessageKeyDown"
+                       Watermark="提交信息（第一行作标题，可写正文；Ctrl+Enter 提交）" />
+              <TextBlock Text="{Binding CommitPreflightText}" Classes="meta" FontSize="11" Margin="0,3,0,0"
+                         TextWrapping="Wrap" IsVisible="{Binding HasCommitPreflight}" />
+              <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,4,0,0">
+                <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding CommitMessageStatText}" Classes="muted" MaxWidth="300"
+                             VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                             IsVisible="{Binding HasCommitMessageStat}" />
+                  <CheckBox Content="允许空提交" FontSize="11" VerticalAlignment="Center"
+                            ToolTip.Tip="暂存区为空也留一条提交（commit --allow-empty）。默认不勾，防止误提交空提交"
+                            IsChecked="{Binding AllowEmptyCommit, Mode=TwoWay}" />
+                </StackPanel>
+                <Button Grid.Column="1" Content="{Binding AmendLabel}" Classes="ghost" FontSize="11" Padding="6,2"
+                        Margin="6,0,0,0" HorizontalContentAlignment="Center"
+                        IsEnabled="{Binding CanAmend}"
+                        ToolTip.Tip="把已暂存内容并入最后一条提交；填了信息就替换原信息。已推送的提交不改写"
+                        Command="{Binding RequestAmendCommand}" />
+                <Button Grid.Column="2" Content="提交" Classes="primary" Margin="6,0,0,0"
+                        ToolTip.Tip="先跑提交前检查与 pre-commit / prepare-commit-msg / commit-msg，全过才真正提交"
+                        Command="{Binding CommitWithChecksCommand}" />
+              </Grid>
+              <Grid ColumnDefinitions="Auto,Auto,*,Auto" Margin="0,2,0,0">
+                <TextBlock Text="{Binding RepositoryStagedText}" Classes="muted" VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis" />
+                <Button Grid.Column="1" Content="只跑校验" Classes="ghost" FontSize="11" Height="22" MinWidth="0"
+                        Padding="8,0" Margin="8,0,0,0"
+                        ToolTip.Tip="只执行 hook 看输出，不提交"
+                        Command="{Binding RunCommitHooksCommand}" />
+                <Button Grid.Column="3" Content="撤销这次提交" Classes="ghost" FontSize="11" Height="22" MinWidth="0"
+                        Padding="8,0" Foreground="{DynamicResource RedBrush}"
+                        ToolTip.Tip="把最后一条提交退回暂存区（reset --soft HEAD~1），改动一个字都不丢"
+                        Command="{Binding RequestUndoCommitCommand}" />
+              </Grid>
+
+              <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,2,0,0">
+                <Button Content="搜索提交" Classes="ghost" FontSize="11" Height="22" MinWidth="0" Padding="8,0"
+                        ToolTip.Tip="按信息 / 作者 / 日期 / 路径 / 内容过滤提交历史"
+                        Command="{Binding ToggleCommitFilterCommand}" />
+                <TextBlock Grid.Column="1" Text="{Binding CommitFilterResultText}" Classes="meta" FontSize="11"
+                           Margin="8,0,8,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                           IsVisible="{Binding HasCommitFilterResult}" />
+                <Button Grid.Column="2" Content="清除条件" Classes="ghost" FontSize="11" Height="22" MinWidth="0"
+                        Padding="8,0" IsVisible="{Binding IsCommitFilterApplied}"
+                        Command="{Binding ClearCommitFilterCommand}" />
+              </Grid>
+
+              <Border Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource LineBrush}"
+                      BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,4,0,0"
+                      IsVisible="{Binding IsCommitFilterOpen}">
+                <StackPanel Spacing="6">
+                  <Grid ColumnDefinitions="*,8,*">
+                    <TextBox Text="{Binding CommitFilterMessage, Mode=TwoWay}" Watermark="提交信息包含…" />
+                    <TextBox Grid.Column="2" Text="{Binding CommitFilterAuthor, Mode=TwoWay}" Watermark="作者（名字或邮箱）" />
+                  </Grid>
+                  <Grid ColumnDefinitions="*,8,*,8,*">
+                    <TextBox Text="{Binding CommitFilterSince, Mode=TwoWay}" Watermark="起始日期 2026-01-01" />
+                    <TextBox Grid.Column="2" Text="{Binding CommitFilterUntil, Mode=TwoWay}" Watermark="截止日期 2026-12-31" />
+                    <TextBox Grid.Column="4" Text="{Binding CommitFilterPath, Mode=TwoWay}" Watermark="路径（可留空）" />
+                  </Grid>
+                  <Grid ColumnDefinitions="*,8,Auto,Auto">
+                    <TextBox Text="{Binding CommitFilterContent, Mode=TwoWay}" Watermark="内容：哪次提交改过这段代码" />
+                    <CheckBox Grid.Column="2" Content="pickaxe" FontSize="11" Margin="8,0,0,0" VerticalAlignment="Center"
+                              ToolTip.Tip="勾上按“这段文字出现次数变了”找；不勾按 diff 行匹配（grep）"
+                              IsChecked="{Binding CommitFilterPickaxe, Mode=TwoWay}" />
+                    <CheckBox Grid.Column="3" Content="正则" FontSize="11" Margin="8,0,0,0" VerticalAlignment="Center"
+                              IsChecked="{Binding CommitFilterUseRegex, Mode=TwoWay}" />
+                  </Grid>
+                  <Grid ColumnDefinitions="Auto,Auto,Auto,*">
+                    <Button Content="搜索提交历史" Classes="primary" FontSize="11" Height="24" MinWidth="0" Padding="10,0"
+                            Command="{Binding RunCommitFilterCommand}" />
+                    <Button Grid.Column="1" Content="停止" Classes="ghost" FontSize="11" Height="24" MinWidth="0"
+                            Padding="8,0" Margin="6,0,0,0"
+                            IsVisible="{Binding IsCommitFilterBusy}"
+                            Command="{Binding CancelCommitFilterCommand}" />
+                    <TextBlock Grid.Column="2" Text="搜索中…" Classes="meta" FontSize="11" Margin="8,0,0,0"
+                               VerticalAlignment="Center" IsVisible="{Binding IsCommitFilterBusy}" />
+                    <TextBlock Grid.Column="3" Text="{Binding CommitFilterError}" Classes="error" FontSize="11"
+                               Margin="8,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                               IsVisible="{Binding HasCommitFilterError}" />
+                  </Grid>
+                  <StackPanel Spacing="2" IsVisible="{Binding HasCommitSearchHistory}">
+                    <TextBlock Text="最近搜过（点一条填回条件）" Classes="meta" FontSize="11" />
+                    <ItemsControl ItemsSource="{Binding CommitSearchHistory}">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                          <WrapPanel />
+                        </ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                          <Button Content="{Binding Text}" Classes="ghost" FontSize="11" Height="22" MinWidth="0"
+                                  Padding="8,0" Margin="0,2,6,0" Command="{Binding UseCommand}" />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+
+              <TextBlock Text="{Binding CommitFilterGraphNote}" Classes="meta" FontSize="11"
+                         IsVisible="{Binding HasCommitFilterGraphNote}" />
+
+              <ScrollViewer MaxHeight="210" VerticalScrollBarVisibility="Auto">
+                <ItemsControl ItemsSource="{Binding RepositoryCommits}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Grid ColumnDefinitions="24,*,Auto" Margin="0,1,0,0">
+                        <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}" VerticalAlignment="Center"
+                                  MinWidth="0" ToolTip.Tip="勾两条提交做对比" />
+                        <Button Grid.Column="1" Classes="ghost" Height="44" Padding="6,3" HorizontalAlignment="Stretch"
+                              HorizontalContentAlignment="Stretch" VerticalContentAlignment="Top"
+                              Command="{Binding OpenDetailCommand}">
+                        <StackPanel Spacing="1">
+                          <Grid ColumnDefinitions="Auto,*">
+                            <TextBlock Text="{Binding ShortHash}" Classes="mono" />
+                            <TextBlock Grid.Column="1" Text="{Binding Subject}" Classes="body"
+                                       Margin="8,0,0,0" TextTrimming="CharacterEllipsis" />
+                          </Grid>
+                          <TextBlock Text="{Binding AuthorAndDate}" Classes="meta" FontSize="11" />
+                        </StackPanel>
+                        </Button>
+                        <Button Grid.Column="2" Content="改信息" Classes="ghost" FontSize="11"
+                                Height="22" MinWidth="0" Padding="6,0" Margin="4,0,0,0"
+                                VerticalAlignment="Center"
+                                IsVisible="{Binding CanReword}"
+                                ToolTip.Tip="只改这条提交的信息，不动代码；只允许未推送到上游的提交"
+                                Command="{Binding RewordCommand}" />
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+              <Grid ColumnDefinitions="*,Auto,Auto">
+                <TextBlock Text="{Binding CompareModeHint}" Classes="meta" VerticalAlignment="Center"
+                           ToolTip.Tip="默认只比两次快照（A..B）；勾上后先取两条提交的共同祖先，只看这条线自分叉点改了什么（A...B）" />
+                <CheckBox Grid.Column="1" Content="从共同祖先起" FontSize="11" Margin="8,0,6,0"
+                          VerticalAlignment="Center"
+                          IsChecked="{Binding CompareFromMergeBase, Mode=TwoWay}"
+                          IsVisible="{Binding HasCommitSelection}" />
+                <Button Grid.Column="2" Content="{Binding CompareCommitsLabel}" Classes="ghost"
+                        Height="22" MinWidth="0" Padding="8,0" FontSize="11"
+                        Command="{Binding CompareCommitsCommand}"
+                        IsEnabled="{Binding CanCompareCommits}" IsVisible="{Binding HasCommitSelection}" />
+              </Grid>
+            </StackPanel>
+          </Border>
+
+          <TextBlock Grid.Row="2" Text="{Binding RepositoryError}" Classes="error"
+                     TextWrapping="Wrap" Margin="20,0,20,8"
+                     IsVisible="{Binding HasRepositoryError}" />
+
+          <Border Grid.Row="2" Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource LineBrush}"
+                  BorderThickness="1" CornerRadius="6" Padding="12,10" Margin="20,0,20,10"
+                  IsVisible="{Binding HasRepositoryOpenIssue}">
+            <StackPanel Spacing="6">
+              <TextBlock Text="{Binding RepositoryOpenIssue}" Classes="body" TextWrapping="Wrap" />
+              <SelectableTextBlock Text="{Binding RepositoryOpenIssuePath}" Classes="mono" FontSize="11"
+                                   Foreground="{DynamicResource Text2Brush}" TextWrapping="Wrap"
+                                   IsVisible="{Binding HasRepositoryOpenIssuePath}" />
+              <Border Background="{DynamicResource BgBrush}" CornerRadius="4" Padding="8,6"
+                      IsVisible="{Binding HasRepositoryFixCommand}">
+                <SelectableTextBlock Text="{Binding RepositoryFixCommand}" Classes="mono" FontSize="11"
+                                     TextWrapping="Wrap" />
+              </Border>
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Content="复制修复命令" x:Name="CopyFixCommandButton" Classes="ghost" Height="24" MinWidth="0" Padding="10,0" FontSize="11"
+                        Command="{Binding CopyFixCommandCommand}"
+                        IsVisible="{Binding HasRepositoryFixCommand}"
+                        ToolTip.Tip="整条复制到终端执行，改的是 git 全局配置" />
+                <Button Content="在这里初始化" x:Name="InitHereButton" Classes="primary" Height="24" MinWidth="0" Padding="10,0" FontSize="11"
+                        Command="{Binding InitHereCommand}"
+                        IsVisible="{Binding CanInitHere}"
+                        ToolTip.Tip="只写 .git，不动已有文件；目录和名字已经填进下面的新建区" />
+                <Button Content="打开诊断" x:Name="OpenDiagnosisButton" Classes="ghost" Height="24" MinWidth="0" Padding="10,0" FontSize="11"
+                        Command="{Binding OpenRepositoryDiagnosisCommand}"
+                        IsVisible="{Binding CanOpenDiagnosis}"
+                        ToolTip.Tip="跑 git fsck 看坏在哪一段，先只读不修" />
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
+          <Grid Grid.Row="3" Margin="20,0,20,6" ColumnDefinitions="*,Auto,Auto">
+            <TextBox Text="{Binding SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                     Watermark="搜索名称或描述，回车执行"
+                     KeyDown="OnWorkspaceSearchKeyDown" />
+            <Button Grid.Column="1" Content="搜索" Classes="ghost"
+                    Command="{Binding ApplyWorkspaceFilterCommand}" Margin="8,0,0,0" />
+            <Button Grid.Column="2" Content="清除" Classes="ghost"
+                    Command="{Binding ClearWorkspaceFilterCommand}" Margin="6,0,0,0" />
+          </Grid>
+
+          <Grid Grid.Row="4" Margin="20,0,20,8" ColumnDefinitions="Auto,Auto,*,Auto">
+            <ComboBox Width="140" VerticalContentAlignment="Center"
+                      ItemsSource="{Binding WorkspaceSortOptions}"
+                      SelectedIndex="{Binding WorkspaceSortIndex, Mode=TwoWay}" />
+            <Button Grid.Column="1" Width="72" Classes="ghost" Margin="8,0,0,0"
+                    Content="{Binding WorkspaceSortDirectionText}"
+                    Command="{Binding ToggleWorkspaceSortDirectionCommand}" />
+            <Button Grid.Column="3" Content="刷新" Classes="ghost"
+                    Command="{Binding RefreshCommand}" />
+          </Grid>
+
+          <Grid Grid.Row="5" Margin="20,0,20,6" ColumnDefinitions="Auto,*,Auto"
+                IsVisible="{Binding HasWorkspaces}">
+            <Button Content="上一页" Classes="ghost"
+                    Command="{Binding PreviousWorkspacePageCommand}"
+                    IsEnabled="{Binding CanPrevWorkspacePage}" />
+            <TextBlock Grid.Column="1" Text="{Binding WorkspacePageText}"
+                       Classes="meta" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            <Button Grid.Column="2" Content="下一页" Classes="ghost"
+                    Command="{Binding NextWorkspacePageCommand}"
+                    IsEnabled="{Binding CanNextWorkspacePage}" />
+          </Grid>
+
+          <TextBlock Grid.Row="6" Text="{Binding WorkspaceSummaryText}"
+                     Classes="muted" Margin="20,0,20,10" />
+
+          <Grid Grid.Row="7" Margin="12,0,12,12">
+            <ListBox ItemsSource="{Binding Workspaces}"
+                     SelectedItem="{Binding SelectedWorkspace, Mode=TwoWay}"
+                     IsVisible="{Binding HasWorkspaces}"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <Border Padding="12,10" CornerRadius="8">
+                    <StackPanel Spacing="4">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                          <TextBlock Text="{Binding Name}" Classes="h3"
+                                     TextTrimming="CharacterEllipsis" />
+                          <Border Classes="accentTag" IsVisible="{Binding IsActive}">
+                            <TextBlock Text="{Binding StatusText}" FontSize="10"
+                                       Foreground="{DynamicResource AccentBrush}" />
+                          </Border>
+                          <Border Classes="tag" IsVisible="{Binding IsActive, Converter={StaticResource InverseBoolToVis}}">
+                            <TextBlock Text="{Binding StatusText}" FontSize="10" Classes="muted" />
+                          </Border>
+                        </StackPanel>
+                        <TextBlock Grid.Column="1" Text="{Binding UpdatedText}" Classes="meta" />
+                      </Grid>
+                      <TextBlock Text="{Binding Description}" Classes="muted"
+                                 TextWrapping="Wrap" MaxHeight="34" />
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="{Binding ResourceCountText}" Classes="meta" />
+                        <TextBlock Grid.Column="1" Text="资源" Classes="meta" />
+                      </Grid>
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+
+            <Border IsVisible="{Binding IsEmpty}"
+                    Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource LineBrush}"
+                    BorderThickness="1" CornerRadius="12" Padding="18"
+                    VerticalAlignment="Top">
+              <StackPanel Spacing="8">
+                <TextBlock Text="还没有团队工作区" Classes="h2" />
+                <TextBlock Text="{Binding EmptyStateHint}"
+                           Classes="body" TextWrapping="Wrap" />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Button Content="刷新" Command="{Binding RefreshCommand}"
+                          HorizontalAlignment="Left" />
+                  <Button Content="切换租户" Classes="ghost"
+                          Command="{Binding SwitchTenantCommand}"
+                          HorizontalAlignment="Left" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+
+            <Border IsVisible="{Binding IsNoSearchResult}"
+                    Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource LineBrush}"
+                    BorderThickness="1" CornerRadius="12" Padding="18"
+                    VerticalAlignment="Top">
+              <StackPanel Spacing="8">
+                <TextBlock Text="没有匹配的工作区" Classes="h2" />
+                <TextBlock Text="试试更短的关键词，或清空搜索查看全部工作区。"
+                           Classes="body" TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+
+            <Border IsVisible="{Binding HasError}"
+                    Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource LineBrush}"
+                    BorderThickness="1" CornerRadius="12" Padding="18"
+                    VerticalAlignment="Top">
+              <StackPanel Spacing="8">
+                <TextBlock Text="无法加载工作区" Classes="h2" />
+                <TextBlock Text="{Binding ErrorMessage}" Classes="body" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding ErrorDetail}" Classes="mono" TextWrapping="Wrap"
+                           MaxHeight="90" IsVisible="{Binding ErrorDetail, Converter={StaticResource StringNotEmptyToVis}}" />
+                <Button Content="重试" Command="{Binding RefreshCommand}"
+                        HorizontalAlignment="Left" Classes="primary" />
+              </StackPanel>
+            </Border>
+
+            <Border IsVisible="{Binding IsForbidden}"
+                    Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource LineBrush}"
+                    BorderThickness="1" CornerRadius="12" Padding="18"
+                    VerticalAlignment="Top">
+              <StackPanel Spacing="8">
+                <TextBlock Text="没有读取权限" Classes="h2" />
+                <TextBlock Text="{Binding ErrorMessage}" Classes="body" TextWrapping="Wrap" />
+                <TextBlock Text="向租户管理员申请 GitDesk.Workspace.TeamWorkspaces 权限后重试。"
+                           Classes="muted" TextWrapping="Wrap" />
+                <Button Content="重新检查" Command="{Binding RefreshCommand}"
+                        HorizontalAlignment="Left" />
+              </StackPanel>
+            </Border>
+
+            <Border IsVisible="{Binding IsBusy}"
+                    Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource LineBrush}"
+                    BorderThickness="1" CornerRadius="12" Padding="18"
+                    VerticalAlignment="Top">
+              <StackPanel Spacing="10">
+                <ProgressBar IsIndeterminate="True" />
+                <TextBlock Text="正在加载工作区…" Classes="body" />
+              </StackPanel>
+            </Border>
+          </Grid>
+        </Grid>
+      </Border>
+
+      <!-- 详情与检查器 -->
+      <Border Grid.Column="2" Background="{DynamicResource BgBrush}">
+        <Grid RowDefinitions="Auto,*">
+          <Grid Grid.Row="0" Margin="24,20,24,12" ColumnDefinitions="*,Auto"
+                IsVisible="{Binding DetailWorkspace, Converter={StaticResource NullToVis}}">
+            <StackPanel Spacing="4">
+              <TextBlock Text="{Binding DetailName}" Classes="h1" TextTrimming="CharacterEllipsis" />
+              <TextBlock Text="{Binding DetailDescription}" Classes="body"
+                         TextWrapping="Wrap" MaxHeight="40" />
+              <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,5,0,0">
+                <Border Classes="accentTag">
+                  <TextBlock Text="{Binding DetailStatusText}" FontSize="10"
+                             Foreground="{DynamicResource AccentBrush}" />
+                </Border>
+                <TextBlock Text="{Binding DetailCountText}" Classes="meta" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding DetailUpdatedText}" Classes="meta" VerticalAlignment="Center" />
+              </StackPanel>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+              <Button Content="添加资源" Classes="primary" Command="{Binding OpenCreateResourceCommand}" />
+              <Button Content="编辑" Classes="ghost" Command="{Binding OpenEditWorkspaceCommand}" />
+              <Button Content="删除" Classes="danger" Command="{Binding RequestDeleteWorkspaceCommand}" />
+              <Button Content="刷新" Classes="ghost" Command="{Binding RefreshCommand}" />
+              <Button Content="切换租户" Classes="ghost" Command="{Binding SwitchTenantCommand}" />
+              <Button Content="退出" Classes="ghost" Command="{Binding LogoutCommand}" />
+            </StackPanel>
+          </Grid>
+
+          <Grid Grid.Row="1">
+            <Border IsVisible="{Binding DetailWorkspace, Converter={StaticResource InverseNullToVis}}"
+                    Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource LineBrush}"
+                    BorderThickness="1" CornerRadius="12"
+                    Margin="24,0,24,24" Padding="24" VerticalAlignment="Center">
+              <StackPanel Spacing="8" HorizontalAlignment="Center">
+                <TextBlock Text="选择一个团队工作区" Classes="h2" HorizontalAlignment="Center" />
+                <TextBlock Text="左侧列表选中后，这里显示资源清单与单个资源详情。"
+                           Classes="body" TextWrapping="Wrap" TextAlignment="Center" />
+              </StackPanel>
+            </Border>
+
+            <Grid ColumnDefinitions="*,280" Margin="24,0,24,20"
+                  IsVisible="{Binding DetailWorkspace, Converter={StaticResource NullToVis}}">
+              <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto"
+                            HorizontalScrollBarVisibility="Disabled">
+                <StackPanel>
+                  <Border Classes="card">
+                    <Grid ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto">
+                      <TextBlock Text="状态" Classes="label" />
+                      <TextBlock Grid.Column="1" Text="最近修改" Classes="label" />
+                      <TextBlock Grid.Column="2" Text="资源总数" Classes="label" />
+                      <TextBlock Grid.Row="1" Text="{Binding DetailStatusText}" Classes="h3" Margin="0,4,0,0" />
+                      <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding DetailUpdatedText}"
+                                 Classes="h3" Margin="0,4,0,0" />
+                      <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding DetailCountText}"
+                                 Classes="h3" Margin="0,4,0,0" />
+                    </Grid>
+                  </Border>
+
+                  <TextBlock Text="资源清单" Classes="sectionTitle" />
+                  <Grid ColumnDefinitions="*,*,140,Auto,Auto,Auto" Margin="0,0,0,10">
+                    <TextBox Text="{Binding ResourceKeyword}" Watermark="搜索名称或地址"
+                             VerticalContentAlignment="Center" />
+                    <TextBox Grid.Column="1" Text="{Binding ResourceTagFilter}" Watermark="标签，如 core"
+                             Margin="8,0,0,0" VerticalContentAlignment="Center" />
+                    <ComboBox Grid.Column="2" Margin="8,0,0,0" VerticalContentAlignment="Center"
+                              ItemsSource="{Binding ResourceSortOptions}"
+                              SelectedIndex="{Binding ResourceSortIndex, Mode=TwoWay}" />
+                    <Button Grid.Column="3" Width="84" Classes="ghost" Margin="6,0,0,0"
+                            Content="{Binding ResourceSortDirectionText}"
+                            Command="{Binding ToggleResourceSortDirectionCommand}" />
+                    <Button Grid.Column="4" Content="搜索" Classes="ghost" Margin="8,0,0,0"
+                            Command="{Binding ApplyResourceFilterCommand}" />
+                    <Button Grid.Column="5" Content="清除" Classes="ghost" Margin="6,0,0,0"
+                            Command="{Binding ClearResourceFilterCommand}" />
+                  </Grid>
+                  <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,10"
+                        IsVisible="{Binding HasResources}">
+                    <Button Content="上一页" Classes="ghost"
+                            Command="{Binding PreviousResourcePageCommand}"
+                            IsEnabled="{Binding CanPrevResourcePage}" />
+                    <TextBlock Grid.Column="1" Text="{Binding ResourcePageText}"
+                               Classes="meta" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    <Button Grid.Column="2" Content="下一页" Classes="ghost"
+                            Command="{Binding NextResourcePageCommand}"
+                            IsEnabled="{Binding CanNextResourcePage}" />
+                  </Grid>
+                  <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsDetailBusy}" Margin="0,0,0,8" />
+
+                  <Border IsVisible="{Binding HasDetailError}"
+                          Background="{DynamicResource RedSoftBrush}"
+                          BorderBrush="{DynamicResource RedBrush}"
+                          BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,0,12">
+                    <StackPanel Spacing="5">
+                      <TextBlock Text="{Binding DetailErrorMessage}" Classes="error" TextWrapping="Wrap" />
+                      <TextBlock Text="{Binding DetailErrorDetail}" Classes="mono" TextWrapping="Wrap"
+                                 MaxHeight="80" IsVisible="{Binding DetailErrorDetail, Converter={StaticResource StringNotEmptyToVis}}" />
+                    </StackPanel>
+                  </Border>
+
+                  <Border IsVisible="{Binding ShowNoResources}"
+                          Background="{DynamicResource SurfaceBrush}"
+                          BorderBrush="{DynamicResource LineBrush}"
+                          BorderThickness="1" CornerRadius="10" Padding="18">
+                    <StackPanel Spacing="8">
+                      <TextBlock Text="{Binding ResourceEmptyTitle}" Classes="h3" />
+                      <TextBlock Text="{Binding ResourceEmptyHint}"
+                                 Classes="muted" TextWrapping="Wrap" />
+                      <Button Content="添加第一个资源" Classes="primary" HorizontalAlignment="Left"
+                              Command="{Binding OpenCreateResourceCommand}" />
+                    </StackPanel>
+                  </Border>
+
+                  <!-- Git 仓库 -->
+                  <StackPanel Margin="0,0,0,14">
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,6">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Border Width="20" Height="20" CornerRadius="5"
+                                Background="{DynamicResource AccentSoftBrush}"
+                                BorderBrush="{DynamicResource AccentLineBrush}" BorderThickness="1">
+                          <TextBlock Text="git" Classes="mono" FontSize="9" HorizontalAlignment="Center"
+                                     VerticalAlignment="Center" Foreground="{DynamicResource AccentBrush}" />
+                        </Border>
+                        <TextBlock Text="Git 仓库" Classes="h3" VerticalAlignment="Center" />
+                      </StackPanel>
+                      <TextBlock Grid.Column="1" Text="{Binding GitResources.Count}" Classes="meta" VerticalAlignment="Center" />
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding GitResources}"
+                                  IsVisible="{Binding GitResources.Count, Converter={StaticResource CountToVis}}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                          <Button Classes="resourceRow"
+                                  Classes.selected="{Binding IsSelected}"
+                                  Click="OnResourceRowClick">
+                            <StackPanel Spacing="3">
+                              <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="{Binding Name}" Classes="h3" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Grid.Column="1" Text="{Binding StatusText}" Classes="meta" />
+                              </Grid>
+                              <TextBlock Text="{Binding Endpoint}" Classes="mono"
+                                         TextTrimming="CharacterEllipsis" />
+                              <TextBlock Text="{Binding TagsText}" Classes="meta" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                          </Button>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="暂无 Git 仓库" Classes="muted"
+                               IsVisible="{Binding GitResources.Count, Converter={StaticResource InverseCountToVis}}" />
+                  </StackPanel>
+
+                  <!-- 数据库 -->
+                  <StackPanel Margin="0,0,0,14">
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,6">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Border Width="20" Height="20" CornerRadius="5"
+                                Background="{DynamicResource BlueSoftBrush}"
+                                BorderBrush="{DynamicResource BlueBrush}" BorderThickness="1">
+                          <TextBlock Text="db" Classes="mono" FontSize="9" HorizontalAlignment="Center"
+                                     VerticalAlignment="Center" Foreground="{DynamicResource BlueBrush}" />
+                        </Border>
+                        <TextBlock Text="数据库" Classes="h3" VerticalAlignment="Center" />
+                      </StackPanel>
+                      <TextBlock Grid.Column="1" Text="{Binding DatabaseResources.Count}" Classes="meta" VerticalAlignment="Center" />
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding DatabaseResources}"
+                                  IsVisible="{Binding DatabaseResources.Count, Converter={StaticResource CountToVis}}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                          <Button Classes="resourceRow"
+                                  Classes.selected="{Binding IsSelected}"
+                                  Click="OnResourceRowClick">
+                            <StackPanel Spacing="3">
+                              <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="{Binding Name}" Classes="h3" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Grid.Column="1" Text="{Binding StatusText}" Classes="meta" />
+                              </Grid>
+                              <TextBlock Text="{Binding Endpoint}" Classes="mono" TextTrimming="CharacterEllipsis" />
+                              <TextBlock Text="{Binding TagsText}" Classes="meta" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                          </Button>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="暂无数据库" Classes="muted"
+                               IsVisible="{Binding DatabaseResources.Count, Converter={StaticResource InverseCountToVis}}" />
+                  </StackPanel>
+
+                  <!-- SSH -->
+                  <StackPanel Margin="0,0,0,14">
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,6">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Border Width="20" Height="20" CornerRadius="5"
+                                Background="{DynamicResource GreenSoftBrush}"
+                                BorderBrush="{DynamicResource GreenBrush}" BorderThickness="1">
+                          <TextBlock Text="ssh" Classes="mono" FontSize="9" HorizontalAlignment="Center"
+                                     VerticalAlignment="Center" Foreground="{DynamicResource GreenBrush}" />
+                        </Border>
+                        <TextBlock Text="SSH 主机" Classes="h3" VerticalAlignment="Center" />
+                      </StackPanel>
+                      <TextBlock Grid.Column="1" Text="{Binding SshResources.Count}" Classes="meta" VerticalAlignment="Center" />
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding SshResources}"
+                                  IsVisible="{Binding SshResources.Count, Converter={StaticResource CountToVis}}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                          <Button Classes="resourceRow"
+                                  Classes.selected="{Binding IsSelected}"
+                                  Click="OnResourceRowClick">
+                            <StackPanel Spacing="3">
+                              <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="{Binding Name}" Classes="h3" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Grid.Column="1" Text="{Binding StatusText}" Classes="meta" />
+                              </Grid>
+                              <TextBlock Text="{Binding Endpoint}" Classes="mono" TextTrimming="CharacterEllipsis" />
+                              <TextBlock Text="{Binding TagsText}" Classes="meta" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                          </Button>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="暂无 SSH 主机" Classes="muted"
+                               IsVisible="{Binding SshResources.Count, Converter={StaticResource InverseCountToVis}}" />
+                  </StackPanel>
+
+                  <!-- Docker -->
+                  <StackPanel Margin="0,0,0,14">
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,6">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Border Width="20" Height="20" CornerRadius="5"
+                                Background="{DynamicResource Surface2Brush}"
+                                BorderBrush="{DynamicResource LineStrongBrush}" BorderThickness="1">
+                          <TextBlock Text="dock" Classes="mono" FontSize="9" HorizontalAlignment="Center"
+                                     VerticalAlignment="Center" Foreground="{DynamicResource Text2Brush}" />
+                        </Border>
+                        <TextBlock Text="Docker 端点" Classes="h3" VerticalAlignment="Center" />
+                      </StackPanel>
+                      <TextBlock Grid.Column="1" Text="{Binding DockerResources.Count}" Classes="meta" VerticalAlignment="Center" />
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding DockerResources}"
+                                  IsVisible="{Binding DockerResources.Count, Converter={StaticResource CountToVis}}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                          <Button Classes="resourceRow"
+                                  Classes.selected="{Binding IsSelected}"
+                                  Click="OnResourceRowClick">
+                            <StackPanel Spacing="3">
+                              <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="{Binding Name}" Classes="h3" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Grid.Column="1" Text="{Binding StatusText}" Classes="meta" />
+                              </Grid>
+                              <TextBlock Text="{Binding Endpoint}" Classes="mono" TextTrimming="CharacterEllipsis" />
+                              <TextBlock Text="{Binding TagsText}" Classes="meta" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                          </Button>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="暂无 Docker 端点" Classes="muted"
+                               IsVisible="{Binding DockerResources.Count, Converter={StaticResource InverseCountToVis}}" />
+                  </StackPanel>
+                </StackPanel>
+              </ScrollViewer>
+
+              <!-- 检查器 -->
+              <Border Grid.Column="1" Classes="card" Padding="14" Margin="16,0,0,0"
+                      VerticalAlignment="Stretch">
+                <Grid RowDefinitions="Auto,*">
+                  <StackPanel Spacing="4">
+                    <TextBlock Text="检查器" Classes="label" />
+                    <TextBlock Text="选中一个资源查看连接信息" Classes="h3"
+                               IsVisible="{Binding HasSelectedResource, Converter={StaticResource InverseBoolToVis}}" />
+                  </StackPanel>
+                  <ScrollViewer Grid.Row="1" IsVisible="{Binding HasSelectedResource}"
+                                VerticalScrollBarVisibility="Auto"
+                                HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Spacing="10" Margin="0,10,0,0">
+                      <TextBlock Text="{Binding SelectedResource.Name}" Classes="h2" TextWrapping="Wrap" />
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <Border Classes="accentTag">
+                          <TextBlock Text="{Binding SelectedResource.TypeName}" FontSize="10"
+                                     Foreground="{DynamicResource AccentBrush}" />
+                        </Border>
+                        <TextBlock Text="{Binding SelectedResource.StatusText}" Classes="meta"
+                                   VerticalAlignment="Center" />
+                      </StackPanel>
+
+                      <TextBlock Text="端点" Classes="label" Margin="0,6,0,0" />
+                      <Border Background="{DynamicResource Surface2Brush}"
+                              BorderBrush="{DynamicResource LineBrush}" BorderThickness="1"
+                              CornerRadius="6" Padding="9">
+                        <TextBlock Text="{Binding SelectedResource.Endpoint}" Classes="mono"
+                                   TextWrapping="Wrap" />
+                      </Border>
+
+                      <TextBlock Text="标签" Classes="label" Margin="0,6,0,0" />
+                      <TextBlock Text="{Binding SelectedResource.TagsText}" Classes="body"
+                                 TextWrapping="Wrap" />
+
+                      <TextBlock Text="元数据" Classes="label" Margin="0,6,0,0" />
+                      <Border Background="{DynamicResource Surface2Brush}"
+                              BorderBrush="{DynamicResource LineBrush}" BorderThickness="1"
+                              CornerRadius="6" Padding="9">
+                        <TextBlock Text="{Binding SelectedResource.MetadataDisplay}" Classes="mono"
+                                   TextWrapping="Wrap" />
+                      </Border>
+
+                      <TextBlock Text="凭据不在此处显示；连接动作会在后续切片接入。"
+                                 Classes="muted" TextWrapping="Wrap" Margin="0,8,0,0" />
+
+                      <Grid ColumnDefinitions="*,*" ColumnSpacing="8" Margin="0,6,0,0">
+                        <Button Content="编辑资源" Classes="ghost" HorizontalAlignment="Stretch"
+                                Command="{Binding OpenEditResourceCommand}" />
+                        <Button Grid.Column="1" Content="删除" Classes="danger"
+                                HorizontalAlignment="Stretch"
+                                Command="{Binding RequestDeleteResourceCommand}" />
+                      </Grid>
+                    </StackPanel>
+                  </ScrollViewer>
+                </Grid>
+              </Border>
+            </Grid>
+          </Grid>
+        </Grid>
+      </Border>
+    </Grid>
+
+    <!-- ===== 状态栏 ===== -->
+    <Border Grid.Row="2" Background="{DynamicResource SurfaceBrush}"
+            BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0">
+      <Grid ColumnDefinitions="Auto,*,Auto" Margin="12,0">
+        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+          <Ellipse Classes="dot" Fill="{DynamicResource AccentBrush}" />
+          <TextBlock Text="{Binding StatusMessage}" Classes="muted" />
+        </StackPanel>
+        <TextBlock Grid.Column="1" Text="{Binding ApiBaseText}" Classes="meta"
+                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="2" Text="{Binding TenantBadge}" Classes="meta" VerticalAlignment="Center" />
+      </Grid>
+    </Border>
+
+    <!-- ===== 工作区编辑 ===== -->
+    <Grid Grid.RowSpan="3" IsVisible="{Binding IsWorkspaceEditorOpen}" Background="#66000000">
+      <Border Classes="card" Width="500" Padding="24"
+              HorizontalAlignment="Center" VerticalAlignment="Center">
+        <StackPanel Spacing="10">
+          <TextBlock Text="{Binding WorkspaceEditorTitle}" Classes="h1" />
+          <TextBlock Text="名称在团队内用于识别工作区；说明会显示在列表和详情。" Classes="muted"
+                     TextWrapping="Wrap" />
+
+          <TextBlock Text="名称" Classes="label" Margin="0,4,0,0" />
+          <TextBox Text="{Binding WorkspaceEditorName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                   Watermark="例如：RCS 主控仓库" MaxLength="128" />
+
+          <TextBlock Text="说明" Classes="label" />
+          <TextBox Text="{Binding WorkspaceEditorDescription, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                   Watermark="这个工作区负责什么、给谁用"
+                   AcceptsReturn="True" TextWrapping="Wrap" Height="88" MaxLength="512" />
+
+          <CheckBox Content="启用该工作区" IsChecked="{Binding WorkspaceEditorIsActive, Mode=TwoWay}"
+                    IsVisible="{Binding IsWorkspaceEditing}" />
+
+          <TextBlock Text="{Binding WorkspaceEditorError}" Classes="error" TextWrapping="Wrap"
+                     IsVisible="{Binding WorkspaceEditorError, Converter={StaticResource StringNotEmptyToVis}}" />
+
+          <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsWorkspaceEditorSaving}" />
+
+          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,4,0,0">
+            <Button Content="取消" Classes="ghost" Command="{Binding CancelWorkspaceEditorCommand}"
+                    IsEnabled="{Binding IsWorkspaceEditorSaving, Converter={StaticResource InverseBoolToVis}}" />
+            <Button Content="保存" Classes="primary" Command="{Binding SaveWorkspaceCommand}"
+                    IsEnabled="{Binding IsWorkspaceEditorSaving, Converter={StaticResource InverseBoolToVis}}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <!-- ===== 资源编辑 ===== -->
+    <Grid Grid.RowSpan="3" IsVisible="{Binding IsResourceEditorOpen}" Background="#66000000">
+      <Border Classes="card" Width="560" Padding="24"
+              HorizontalAlignment="Center" VerticalAlignment="Center">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="660"
+                      HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Spacing="8">
+            <TextBlock Text="{Binding ResourceEditorTitle}" Classes="h1" />
+            <TextBlock Text="只登记连接信息，不在本切片测试连接；凭据请放服务端引用，不要写进元数据。"
+                       Classes="muted" TextWrapping="Wrap" />
+
+            <TextBlock Text="类型" Classes="label" Margin="0,4,0,0" />
+            <ComboBox ItemsSource="{Binding ResourceTypeOptions}"
+                      SelectedIndex="{Binding ResourceEditorTypeIndex, Mode=TwoWay}"
+                      HorizontalAlignment="Stretch" />
+
+            <TextBlock Text="名称" Classes="label" />
+            <TextBox Text="{Binding ResourceEditorName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                     Watermark="例如：gitdesk-desktop" MaxLength="128" />
+
+            <TextBlock Text="端点" Classes="label" />
+            <TextBox Text="{Binding ResourceEditorEndpoint, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                     Watermark="git@host:group/repo.git、postgres://host:5432/db、ssh://user@host:22"
+                     MaxLength="512" />
+
+            <TextBlock Text="标签" Classes="label" />
+            <TextBox Text="{Binding ResourceEditorTags, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                     Watermark="用逗号分隔，例如：core, git, desktop" />
+
+            <TextBlock Text="元数据（JSON，可选）" Classes="label" />
+            <TextBox Text="{Binding ResourceEditorMetadataJson, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                     Watermark="可选；填写时必须是合法 JSON"
+                     AcceptsReturn="True" TextWrapping="Wrap" Height="110" MaxLength="4096"
+                     FontFamily="{DynamicResource MonoFont}" />
+
+            <CheckBox Content="启用该资源" IsChecked="{Binding ResourceEditorIsEnabled, Mode=TwoWay}"
+                      IsVisible="{Binding IsResourceEditing}" />
+
+            <TextBlock Text="{Binding ResourceEditorError}" Classes="error" TextWrapping="Wrap"
+                       IsVisible="{Binding ResourceEditorError, Converter={StaticResource StringNotEmptyToVis}}" />
+
+            <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsResourceEditorSaving}" />
+
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,4,0,0">
+              <Button Content="取消" Classes="ghost" Command="{Binding CancelResourceEditorCommand}"
+                      IsEnabled="{Binding IsResourceEditorSaving, Converter={StaticResource InverseBoolToVis}}" />
+              <Button Content="保存" Classes="primary" Command="{Binding SaveResourceCommand}"
+                      IsEnabled="{Binding IsResourceEditorSaving, Converter={StaticResource InverseBoolToVis}}" />
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+    </Grid>
+
+    <!-- ===== 删除确认 ===== -->
+    <Grid Grid.RowSpan="3" IsVisible="{Binding IsDeleteConfirmOpen}" Background="#66000000">
+      <Border Classes="card" Width="460" Padding="24"
+              HorizontalAlignment="Center" VerticalAlignment="Center">
+        <StackPanel Spacing="10">
+          <TextBlock Text="{Binding DeleteConfirmTitle}" Classes="h1" />
+          <TextBlock Text="{Binding DeleteConfirmMessage}" Classes="body" TextWrapping="Wrap" />
+
+          <TextBlock Text="{Binding DeleteConfirmError}" Classes="error" TextWrapping="Wrap"
+                     IsVisible="{Binding DeleteConfirmError, Converter={StaticResource StringNotEmptyToVis}}" />
+
+          <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsDeleting}" />
+
+          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+            <Button x:Name="CancelDeleteButton" Content="取消" Classes="ghost" Command="{Binding CancelDeleteCommand}"
+                    IsCancel="True"
+                    IsEnabled="{Binding IsDeleting, Converter={StaticResource InverseBoolToVis}}" />
+            <Button x:Name="DeleteConfirmButton" Content="确认删除" Classes="danger" Command="{Binding ConfirmDeleteCommand}"
+                    IsDefault="True"
+                    IsEnabled="{Binding IsDeleting, Converter={StaticResource InverseBoolToVis}}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <!-- ===== 提交差异（只读） ===== -->
+    <Grid Grid.RowSpan="3" IsVisible="{Binding IsCommitDetailOpen}" Background="#66000000">
+      <Border Classes="card" Width="820" Height="680" Padding="20"
+              HorizontalAlignment="Center" VerticalAlignment="Center">
+        <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto">
+          <StackPanel Spacing="2">
+            <TextBlock Text="{Binding CommitDetailTitle}" Classes="h3" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding CommitDetailMeta}" Classes="meta" />
+          </StackPanel>
+
+          <ItemsControl Grid.Row="1" ItemsSource="{Binding CommitDetailFiles}" Margin="0,8,0,0">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Grid ColumnDefinitions="68,*,Auto" Margin="0,1,0,0">
+                  <TextBlock Text="{Binding Label}" Classes="meta" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Grid.Column="1" Text="{Binding PathText}" Classes="mono"
+                             TextTrimming="CharacterEllipsis" />
+                  <TextBlock Grid.Column="2" Text="{Binding StatText}" Classes="mono"
+                             Foreground="{DynamicResource Text3Brush}" Margin="12,0,0,0"
+                             VerticalAlignment="Center" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <Grid Grid.Row="2" Margin="0,8,0,0" ColumnDefinitions="*,Auto">
+            <StackPanel Spacing="3">
+              <TextBlock Text="{Binding CommitDetailDiffSummary}" Classes="meta"
+                       VerticalAlignment="Center" />
+              <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding HasCommitDetailDiff}">
+              <TextBlock Text="跳到行" Classes="meta" VerticalAlignment="Center" />
+              <TextBox x:Name="JumpLineBox" Width="66" Height="22" MinHeight="22"
+                       Padding="6,2" FontSize="11" Watermark="行号"
+                       Text="{Binding JumpLineInput, Mode=TwoWay}"
+                       KeyDown="OnJumpLineKeyDown" />
+              <Button x:Name="JumpLineButton" Content="定位" Classes="ghost"
+                      Height="22" MinWidth="0" Padding="8,0" FontSize="11"
+                      Command="{Binding JumpToLineCommand}" />
+              <TextBlock Text="{Binding CurrentLineText}" Classes="meta"
+                         VerticalAlignment="Center" IsVisible="{Binding HasCurrentLine}" />
+              <Button x:Name="ClearCurrentLineButton" Content="取消定位" Classes="ghost"
+                      Height="22" MinWidth="0" Padding="8,0" FontSize="11"
+                      Command="{Binding ClearCurrentLineCommand}"
+                      IsVisible="{Binding HasCurrentLine}" />
+              <TextBlock Text="{Binding UnpairedReplaceText}" VerticalAlignment="Center" FontSize="11"
+                         Foreground="{DynamicResource AccentBrush}"
+                         IsVisible="{Binding HasUnpairedReplace}" />
+              <Button x:Name="PairWholeReplaceButton" Content="勾齐成组" Classes="ghost"
+                      Height="22" MinWidth="0" Padding="8,0" FontSize="11"
+                      Command="{Binding PairWholeReplaceCommand}"
+                      IsVisible="{Binding HasUnpairedReplace}" />
+              </StackPanel>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+              <Button x:Name="ShowBlameButton" Content="逐行 blame" Classes="ghost"
+                      Height="22" MinWidth="0" Padding="8,0" FontSize="11"
+                      Command="{Binding ShowBlameCommand}"
+                      IsVisible="{Binding HasFilePathHistory}" />
+              <Button x:Name="ShowFileHistoryButton" Content="文件历史" Classes="ghost"
+                      Height="22" MinWidth="0" Padding="8,0" FontSize="11"
+                      Command="{Binding ShowFileHistoryCommand}"
+                      IsVisible="{Binding HasFilePathHistory}" />
+              <Button x:Name="SelectAllHunksButton" Content="{Binding SelectAllLabel}"
+                      Classes="ghost" Height="22" MinWidth="0" Padding="8,0" FontSize="11"
+                      Command="{Binding ToggleSelectAllHunksCommand}"
+                      IsVisible="{Binding HasSelectableHunks}" />
+              <Button x:Name="ApplySelectedHunksButton" Content="{Binding ApplySelectedLabel}"
+                      Classes="ghost" Height="22" MinWidth="0" Padding="8,0" FontSize="11"
+                      Command="{Binding ApplySelectedHunksCommand}"
+                      IsEnabled="{Binding CanApplySelectedHunks}"
+                      IsVisible="{Binding HasSelectableHunks}" />
+              <Button x:Name="CollapseAllHunksButton" Content="全部折叠" Classes="ghost"
+                      Height="22" MinWidth="0" Padding="8,0" FontSize="11"
+                      Command="{Binding CollapseAllHunksCommand}"
+                      IsVisible="{Binding CanCollapseOrExpandHunks}" />
+              <Button x:Name="ExpandAllHunksButton" Content="全部展开" Classes="ghost"
+                      Height="22" MinWidth="0" Padding="8,0" FontSize="11"
+                      Command="{Binding ExpandAllHunksCommand}"
+                      IsVisible="{Binding CanCollapseOrExpandHunks}" />
+              <CheckBox Content="只看改动"
+                        IsChecked="{Binding ShowOnlyDiffChanges, Mode=TwoWay}"
+                        IsVisible="{Binding HasCommitDetailDiff}" />
+            </StackPanel>
+          </Grid>
+
+          <TextBlock Grid.Row="3" Text="{Binding CommitDetailError}" Classes="error"
+                     TextWrapping="Wrap" Margin="0,6,0,0"
+                     IsVisible="{Binding HasCommitDetailError}" />
+
+          <Border Grid.Row="4" Margin="0,6,0,0" BorderBrush="{DynamicResource LineBrush}"
+                  BorderThickness="1" CornerRadius="4">
+            <ScrollViewer x:Name="CommitDetailScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+              <ItemsControl ItemsSource="{Binding CommitDetailLines}" Padding="6,4">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Grid ColumnDefinitions="24,34,34,1,Auto" Classes="diffRow"
+                          Classes.diffAdded="{Binding IsAdded}"
+                          Classes.diffRemoved="{Binding IsRemoved}"
+                          Classes.diffHunk="{Binding IsHunk}"
+                          Classes.diffCurrent="{Binding IsCurrent}"
+                          Tapped="OnDiffRowTapped"
+                          PointerPressed="OnDiffRowPointerPressed"
+                          PointerMoved="OnDiffRowPointerMoved"
+                          PointerReleased="OnDiffRowPointerReleased"
+                          PointerCaptureLost="OnDiffRowPointerCaptureLost">
+                      <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                IsVisible="{Binding CanSelectHunk}"
+                                HorizontalAlignment="Center" VerticalAlignment="Center"
+                                MinWidth="0" Padding="0"
+                                ToolTip.Tip="勾选后可一次处理多段" />
+                      <CheckBox Grid.Column="0" IsChecked="{Binding IsLineSelected, Mode=TwoWay}"
+                                IsVisible="{Binding CanSelectLine}"
+                                HorizontalAlignment="Center" VerticalAlignment="Center"
+                                MinWidth="0" Padding="0"
+                                ToolTip.Tip="勾选这一行，随“暂存选中”一起落盘" />
+                      <TextBlock Grid.Column="1" Text="{Binding OldText}" FontFamily="{DynamicResource MonoFont}"
+                                 FontSize="12" TextAlignment="Right" Margin="0,1,6,1"
+                                 Foreground="{DynamicResource Text3Brush}" />
+                      <TextBlock Grid.Column="2" Text="{Binding NewText}" FontFamily="{DynamicResource MonoFont}"
+                                 FontSize="12" TextAlignment="Right" Margin="0,1,6,1"
+                                 Foreground="{DynamicResource Text3Brush}" />
+                      <Border Grid.Column="3" Background="{DynamicResource LineBrush}" />
+                      <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="8" Margin="6,1,4,1">
+                        <Button Content="暂存此段" IsVisible="{Binding CanStageHunk}"
+                                Command="{Binding StageHunkCommand}" Classes="ghost"
+                                Height="16" MinWidth="0" Padding="4,0" FontSize="10"
+                                VerticalAlignment="Center" />
+                        <Button Content="取消此段" IsVisible="{Binding CanUnstageHunk}"
+                                Command="{Binding UnstageHunkCommand}" Classes="ghost"
+                                Height="16" MinWidth="0" Padding="4,0" FontSize="10"
+                                VerticalAlignment="Center"
+                                ToolTip.Tip="只把这一段从索引撤回，工作区文件不变" />
+                        <Button Content="{Binding ToggleLabel}" IsVisible="{Binding CanToggle}"
+                                Command="{Binding ToggleCommand}" Classes="ghost"
+                                Height="16" MinWidth="36" Padding="6,0" FontSize="10"
+                                VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding Text}" FontFamily="{DynamicResource MonoFont}"
+                                   FontSize="12" TextWrapping="NoWrap" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding HiddenText}" IsVisible="{Binding HasHiddenText}"
+                                   FontSize="10" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource Text3Brush}" />
+                      </StackPanel>
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </Border>
+
+          <StackPanel Grid.Row="5" Orientation="Horizontal" Spacing="8"
+                      HorizontalAlignment="Right" Margin="0,10,0,0">
+            <Button Content="关闭" Classes="ghost" Command="{Binding CloseCommitDetailCommand}"
+                    IsCancel="True" />
+          </StackPanel>
+        </Grid>
+      </Border>
+    </Grid>
+
+    <!-- ===== 单文件历史（只读，git log follow） ===== -->
+    <Grid Grid.RowSpan="3" IsVisible="{Binding IsFileHistoryOpen}" Background="#66000000">
+      <Border Classes="card" Width="620" Padding="22"
+              HorizontalAlignment="Center" VerticalAlignment="Center">
+        <Grid RowDefinitions="Auto,Auto,*,Auto">
+          <StackPanel Spacing="3">
+            <TextBlock Text="这个文件的历史" Classes="h3" />
+            <TextBlock Text="{Binding FileHistoryTitle}" Classes="mono" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding FileHistoryHint}" Classes="muted" TextWrapping="Wrap" />
+          </StackPanel>
+
+          <Border Grid.Row="1" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1"
+                  CornerRadius="4" Margin="0,10,0,0" MaxHeight="380">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+              <ItemsControl ItemsSource="{Binding FileHistoryItems}" Margin="8,6">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Grid ColumnDefinitions="62,88,*,150" Margin="0,2">
+                      <TextBlock Text="{Binding ShortHash}" Classes="mono" FontSize="12" />
+                      <TextBlock Grid.Column="1" Text="{Binding Date}" Classes="meta"
+                                 TextTrimming="CharacterEllipsis" />
+                      <TextBlock Grid.Column="2" Text="{Binding Subject}" FontSize="12"
+                                 TextTrimming="CharacterEllipsis" Margin="6,0" />
+                      <TextBlock Grid.Column="3" Text="{Binding Author}" Classes="muted"
+                                 FontSize="11" TextTrimming="CharacterEllipsis" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </Border>
+
+          <TextBlock Grid.Row="2" Classes="muted" TextWrapping="Wrap" Margin="0,8,0,0"
+                     Text="改名前的提交也会列出来：git log --follow 会跟着改名继续往前追。这里只看不改，任何内容都不会被动。" />
+
+          <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="8"
+                      HorizontalAlignment="Right" Margin="0,10,0,0">
+            <Button x:Name="CloseFileHistoryButton" Content="关闭" Classes="ghost"
+                    Command="{Binding CloseFileHistoryCommand}" IsCancel="True" />
+          </StackPanel>
+        </Grid>
+      </Border>
+    </Grid>
+
+    <!-- ===== 逐行 blame（只读，基于 HEAD） ===== -->
+    <Grid Grid.RowSpan="3" IsVisible="{Binding IsBlameOpen}" Background="#66000000">
+      <Border Classes="card" Width="760" Padding="22"
+              HorizontalAlignment="Center" VerticalAlignment="Center">
+        <Grid RowDefinitions="Auto,Auto,Auto,*,Auto,Auto">
+          <StackPanel Spacing="3">
+            <TextBlock Text="逐行 blame" Classes="h3" />
+            <TextBlock Text="{Binding BlameTitle}" Classes="mono" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding BlameNote}" Classes="muted" TextWrapping="Wrap" />
+          </StackPanel>
+
+          <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="14" Margin="0,8,0,0">
+            <CheckBox x:Name="IgnoreBlameWhitespaceCheck" Content="忽略只改空白"
+                      FontSize="11" IsChecked="{Binding IgnoreBlameWhitespace, Mode=TwoWay}" />
+            <CheckBox x:Name="IgnoreBlameRevsCheck" Content="跳过 .git-blame-ignore-revs"
+                      FontSize="11" IsChecked="{Binding IgnoreBlameRevs, Mode=TwoWay}" />
+            <TextBlock Text="{Binding BlameSummary}" Classes="meta" VerticalAlignment="Center" />
+          </StackPanel>
+
+          <Border Grid.Row="2" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1"
+                  CornerRadius="4" Margin="0,8,0,0" Padding="8,6"
+                  Background="{DynamicResource RedSoftBrush}"
+                  IsVisible="{Binding IsBlameLargePrompt}">
+            <StackPanel Spacing="6">
+              <TextBlock x:Name="BlameLargePromptText" Text="{Binding BlameLargePrompt}"
+                         Classes="body" TextWrapping="Wrap" />
+              <Button x:Name="ConfirmBlameLargeButton" Content="仍然计算" Classes="primary"
+                      HorizontalAlignment="Left" Command="{Binding ConfirmBlameLargeCommand}" />
+            </StackPanel>
+          </Border>
+
+          <Border Grid.Row="3" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1"
+                  CornerRadius="4" Margin="0,10,0,0" MaxHeight="420">
+            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+              <StackPanel>
+                <Grid ColumnDefinitions="52,70,176,1,*" Margin="6,2,6,4">
+                  <TextBlock Text="行" Classes="meta" FontSize="10" TextAlignment="Right" Margin="0,0,6,0" />
+                  <TextBlock Grid.Column="1" Text="提交" Classes="meta" FontSize="10" />
+                  <TextBlock Grid.Column="2" Text="作者 · 日期" Classes="meta" FontSize="10" Margin="2,0,6,0" />
+                  <TextBlock Grid.Column="4" Text="这一行的内容（HEAD）" Classes="meta" FontSize="10" Margin="8,0,0,0" />
+                </Grid>
+                <ItemsControl ItemsSource="{Binding BlameItems}" Margin="6,0">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Grid ColumnDefinitions="52,70,176,1,*" Margin="0,1"
+                            Background="Transparent"
+                            DoubleTapped="OnBlameRowDoubleTapped">
+                        <TextBlock Text="{Binding LineNumber}" Classes="mono" FontSize="11"
+                                   Foreground="{DynamicResource Text3Brush}" TextAlignment="Right"
+                                   Margin="0,0,6,0" />
+                        <TextBlock Grid.Column="1" Text="{Binding ShortHash}" Classes="mono" FontSize="11"
+                                   Foreground="{DynamicResource AccentBrush}" />
+                        <TextBlock Grid.Column="2" Text="{Binding AuthorLine}" Classes="meta" FontSize="10"
+                                   IsVisible="{Binding !SameAsPrevious}"
+                                   TextTrimming="CharacterEllipsis" Margin="2,0,6,0" />
+                        <Border Grid.Column="3" Background="{DynamicResource LineBrush}" />
+                        <TextBlock Grid.Column="4" Text="{Binding Content}" Classes="mono" FontSize="11"
+                                   TextWrapping="NoWrap" Margin="8,0,0,0" />
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </ScrollViewer>
+          </Border>
+
+          <TextBlock Grid.Row="4" Classes="muted" TextWrapping="Wrap" Margin="0,8,0,0"
+                     Text="点某一行会打开那条提交。blame 只看不改，不会动仓库里任何东西。" />
+
+          <StackPanel Grid.Row="5" Orientation="Horizontal" Spacing="8"
+                      HorizontalAlignment="Right" Margin="0,10,0,0">
+            <Button x:Name="CancelBlameButton" Content="停止" Classes="ghost"
+                    Command="{Binding CancelBlameCommand}" IsVisible="{Binding IsBlameBusy}" />
+            <Button x:Name="CloseBlameButton" Content="关闭" Classes="ghost"
+                    Command="{Binding CloseBlameCommand}" IsCancel="True" />
+          </StackPanel>
+        </Grid>
+      </Border>
+    </Grid>
+
+    <!-- ===== 分支面板（新建 / 切换 / 合并 / 删除本地分支） ===== -->
+    <Grid Grid.RowSpan="3" IsVisible="{Binding IsBranchPanelOpen}" Background="#66000000">
+      <Border Classes="card" Width="640" Padding="22"
+              HorizontalAlignment="Center" VerticalAlignment="Center">
+        <Grid RowDefinitions="Auto,Auto,Auto,*,Auto,Auto,Auto">
+          <StackPanel Spacing="3">
+            <TextBlock Text="分支" Classes="h3" />
+            <TextBlock Text="{Binding BranchPanelHint}" Classes="muted" TextWrapping="Wrap" />
+          </StackPanel>
+
+          <StackPanel Grid.Row="1" Spacing="6" Margin="0,10,0,0">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBox x:Name="NewBranchNameBox" Text="{Binding NewBranchName, Mode=TwoWay}"
+                       Watermark="新分支名" FontSize="12" Height="28" />
+              <Button Grid.Column="1" Content="新建分支" Classes="primary" FontSize="12"
+                      Margin="8,0,0,0" VerticalAlignment="Center"
+                      Command="{Binding CreateBranchCommand}" />
+            </Grid>
+            <Grid ColumnDefinitions="Auto,*,Auto,150">
+              <TextBlock Text="起点" Classes="label" VerticalAlignment="Center" Margin="0,0,6,0" />
+              <ComboBox Grid.Column="1" x:Name="BranchStartPointBox" Height="28" FontSize="12"
+                        IsEditable="True"
+                        ItemsSource="{Binding BranchStartPointOptions}"
+                        Text="{Binding BranchStartPoint, Mode=TwoWay}"
+                        PlaceholderText="留空=当前 HEAD；也可选远程分支或填提交" />
+              <TextBlock Grid.Column="2" Text="改动" Classes="label" VerticalAlignment="Center" Margin="10,0,6,0" />
+              <ComboBox Grid.Column="3" x:Name="DirtyActionBox" Height="28" FontSize="12"
+                        ItemsSource="{Binding DirtyActionOptions}"
+                        SelectedItem="{Binding SelectedDirtyAction, Mode=TwoWay}"
+                        ToolTip.Tip="工作区有未提交改动时的处理方式" />
+            </Grid>
+            <StackPanel Orientation="Horizontal" Spacing="14">
+              <CheckBox x:Name="SwitchToNewBranchBox" FontSize="12" IsChecked="{Binding SwitchToNewBranch, Mode=TwoWay}"
+                        Content="建完直接切过去" />
+              <CheckBox x:Name="SetUpstreamBox" FontSize="12" IsChecked="{Binding SetUpstreamAfterCreate, Mode=TwoWay}"
+                        Content="把上游设成起点" ToolTip.Tip="从 origin/xxx 这类远程分支起时，顺手 git branch --track" />
+              <TextBlock x:Name="BranchNameHintText" Classes="error" FontSize="11" VerticalAlignment="Center"
+                         Text="{Binding NewBranchNameHint}" TextWrapping="Wrap"
+                         IsVisible="{Binding NewBranchNameHint, Converter={StaticResource StringNotEmptyToVis}}" />
+            </StackPanel>
+            <Grid ColumnDefinitions="Auto,170,Auto,*">
+              <TextBlock Text="合并策略" Classes="label" VerticalAlignment="Center" Margin="0,0,6,0" />
+              <ComboBox Grid.Column="1" x:Name="MergeStrategyBox" Height="28" FontSize="12"
+                        ItemsSource="{Binding MergeStrategyOptions}"
+                        SelectedItem="{Binding SelectedMergeStrategy, Mode=TwoWay}" />
+              <TextBlock Grid.Column="2" Text="合并信息" Classes="label" VerticalAlignment="Center" Margin="10,0,6,0" />
+              <TextBox Grid.Column="3" x:Name="MergeMessageBox" Text="{Binding MergeMessage, Mode=TwoWay}"
+                       Watermark="只对“强制合并提交 / 压成一个提交”生效" FontSize="12" Height="28" />
+            </Grid>
+          </StackPanel>
+
+          <Border Grid.Row="3" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1"
+                  CornerRadius="4" Margin="0,10,0,0" MaxHeight="320">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+              <ItemsControl ItemsSource="{Binding BranchRows}" Margin="8,6">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto" Margin="0,3">
+                      <TextBlock Text="{Binding Name}" Classes="mono" FontSize="12"
+                                 VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Grid.Column="1" Text="当前" Classes="meta" FontSize="11"
+                                 Margin="6,0" VerticalAlignment="Center"
+                                 IsVisible="{Binding IsCurrent}" />
+                      <Button Grid.Column="2" Content="切过去" Classes="ghost" FontSize="11" Padding="7,1"
+                              VerticalAlignment="Center" IsVisible="{Binding CanAct}"
+                              Command="{Binding SwitchCommand}" />
+                      <Button Grid.Column="3" Content="合并到当前" Classes="ghost" FontSize="11" Padding="7,1"
+                              Margin="4,0,0,0" VerticalAlignment="Center" IsVisible="{Binding CanAct}"
+                              Command="{Binding MergeCommand}" />
+                      <Button Grid.Column="4" Content="删除" Classes="ghost" FontSize="11" Padding="7,1"
+                              Margin="4,0,0,0" VerticalAlignment="Center" IsVisible="{Binding CanAct}"
+                              Command="{Binding DeleteCommand}" />
+                      <Button Grid.Column="5" Content="强删" Classes="ghost" FontSize="11" Padding="7,1"
+                              Margin="4,0,0,0" VerticalAlignment="Center" IsVisible="{Binding CanAct}"
+                              ToolTip.Tip="连没合进来的提交一起删掉"
+                              Command="{Binding ForceDeleteCommand}" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </Border>
+
+          <Border Grid.Row="4" IsVisible="{Binding IsMergeConfirmOpen}"
+                  Background="{DynamicResource Surface2Brush}"
+                  BorderBrush="{DynamicResource AccentLineBrush}" BorderThickness="1"
+                  CornerRadius="4" Padding="10,8" Margin="0,10,0,0">
+            <StackPanel Spacing="6">
+              <TextBlock Text="{Binding MergePreviewText}" Classes="body" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding MergeCandidateName, StringFormat='把 {0} 合进当前分支？'}"
+                         Classes="meta" />
+              <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                <Button x:Name="CancelMergeButton" Content="先不合" Classes="ghost" FontSize="12"
+                        Command="{Binding CancelMergeCommand}" />
+                <Button x:Name="ConfirmMergeButton" Content="确认合并" Classes="primary" FontSize="12"
+                        Command="{Binding ConfirmMergeCommand}" />
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
+          <StackPanel Grid.Row="5" Spacing="4" Margin="0,8,0,0">
+            <TextBlock Classes="muted" TextWrapping="Wrap"
+                       Text="合并、删除都只动这个本地仓库：不推远端、不改写远端。删除只删已合进当前分支的，没合进来的要走强删。" />
+            <TextBlock x:Name="SubmoduleStatusText" Classes="meta" FontSize="11"
+                       TextWrapping="Wrap"
+                       Text="{Binding SubmoduleStatusText}"
+                       IsVisible="{Binding SubmoduleStatusText, Converter={StaticResource StringNotEmptyToVis}}" />
+          </StackPanel>
+
+          <StackPanel Grid.Row="6" Orientation="Horizontal" Spacing="8"
+                      HorizontalAlignment="Right" Margin="0,10,0,0">
+            <Button x:Name="CloseBranchPanelButton" Content="关闭" Classes="ghost"
+                    Command="{Binding CloseBranchPanelCommand}" IsCancel="True" />
+          </StackPanel>
+        </Grid>
+      </Border>
+    </Grid>
+
+    <!-- ===== Stash 面板（存 / 看差异 / 应用 / 弹出 / 删除） ===== -->
+    <Grid Grid.RowSpan="3" IsVisible="{Binding IsStashPanelOpen}" Background="#66000000">
+      <Border Classes="card" Width="680" Padding="22"
+              HorizontalAlignment="Center" VerticalAlignment="Center">
+        <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto">
+          <StackPanel Spacing="3">
+            <TextBlock Text="Stash" Classes="h3" />
+            <TextBlock Text="{Binding StashHint}" Classes="muted" TextWrapping="Wrap" />
+          </StackPanel>
+
+          <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" Margin="0,10,0,0">
+            <TextBox x:Name="StashMessageBox" Text="{Binding StashMessage, Mode=TwoWay}"
+                     Watermark="说明（可留空）" FontSize="12" Height="28" />
+            <CheckBox Grid.Column="1" x:Name="StashUntrackedBox" FontSize="12" Margin="10,0,6,0"
+                      VerticalAlignment="Center"
+                      IsChecked="{Binding StashIncludeUntracked, Mode=TwoWay}"
+                      Content="带上未跟踪文件" />
+            <Button Grid.Column="2" x:Name="SaveStashButton" Content="暂存当前改动" Classes="primary" FontSize="12"
+                    VerticalAlignment="Center" Command="{Binding SaveStashCommand}" />
+          </Grid>
+
+          <Border Grid.Row="2" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1"
+                  CornerRadius="4" Margin="0,10,0,0" MaxHeight="220">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+              <ItemsControl ItemsSource="{Binding StashRows}" Margin="8,6">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" Margin="0,3">
+                      <StackPanel>
+                        <TextBlock Text="{Binding Message}" Classes="body" FontSize="12"
+                                   TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding Reference}" Classes="meta" FontSize="10" />
+                      </StackPanel>
+                      <Button Grid.Column="1" Content="看差异" Classes="ghost" FontSize="11" Padding="7,1"
+                              VerticalAlignment="Center" Command="{Binding PreviewCommand}" />
+                      <Button Grid.Column="2" Content="应用" Classes="ghost" FontSize="11" Padding="7,1"
+                              Margin="4,0,0,0" VerticalAlignment="Center" Command="{Binding ApplyCommand}" />
+                      <Button Grid.Column="3" Content="弹出" Classes="ghost" FontSize="11" Padding="7,1"
+                              Margin="4,0,0,0" VerticalAlignment="Center"
+                              ToolTip.Tip="应用并删掉这条 stash；有冲突就保留" Command="{Binding PopCommand}" />
+                      <Button Grid.Column="4" Content="删除" Classes="ghost" FontSize="11" Padding="7,1"
+                              Margin="4,0,0,0" VerticalAlignment="Center"
+                              ToolTip.Tip="只删 stash，不动工作区；删了找不回来" Command="{Binding DropCommand}" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </Border>
+
+          <Border Grid.Row="3" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1"
+                  CornerRadius="4" Margin="0,8,0,0" MaxHeight="200"
+                  IsVisible="{Binding HasStashPreview}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+              <TextBlock x:Name="StashPreviewBlock" Text="{Binding StashPreviewText}"
+                         Classes="mono" FontSize="11" TextWrapping="NoWrap" Margin="8,6" />
+            </ScrollViewer>
+          </Border>
+
+          <TextBlock Grid.Row="4" Classes="muted" FontSize="11" TextWrapping="Wrap" Margin="0,8,0,0"
+                     Text="stash 只存在这个本地仓库里，不推远端；应用冲突时 stash 不会自动删除，处理完再决定 drop。" />
+
+          <StackPanel Grid.Row="5" Orientation="Horizontal" Spacing="8"
+                      HorizontalAlignment="Right" Margin="0,10,0,0">
+            <Button x:Name="CloseStashPanelButton" Content="关闭" Classes="ghost"
+                    Command="{Binding CloseStashPanelCommand}" IsCancel="True" />
+          </StackPanel>
+        </Grid>
+      </Border>
+    </Grid>
+
+    <!-- ===== 仓库诊断（损坏时只读查看，不自动修） ===== -->
+    <Grid Grid.RowSpan="3" IsVisible="{Binding IsRepositoryDiagnosisOpen}" Background="#66000000">
+      <Border Classes="card" Width="720" Padding="22"
+              HorizontalAlignment="Center" VerticalAlignment="Center">
+        <StackPanel Spacing="10">
+          <TextBlock Text="{Binding RepositoryDiagnosisTitle}" Classes="h3" />
+          <TextBlock Text="下面是 git fsck 自己说的话，只读不修；要修先备份 .git 目录。"
+                     Classes="muted" TextWrapping="Wrap" />
+          <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="4"
+                  Padding="8,6" MaxHeight="320">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
+              <SelectableTextBlock x:Name="RepositoryDiagnosisBlock"
+                                   Text="{Binding RepositoryDiagnosisText}"
+                                   Classes="mono" FontSize="11" TextWrapping="NoWrap" />
+            </ScrollViewer>
+          </Border>
+          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,4,0,0">
+            <Button x:Name="CloseRepositoryDiagnosisButton" Content="关闭" Classes="ghost"
+                    Command="{Binding CloseRepositoryDiagnosisCommand}" IsCancel="True" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <!-- ===== 撤销改动确认（不可恢复，先确认） ===== -->
+    <Grid Grid.RowSpan="3" IsVisible="{Binding IsDiscardConfirmOpen}" Background="#66000000">
+      <Border Classes="card" Width="470" Padding="22"
+              HorizontalAlignment="Center" VerticalAlignment="Center">
+        <StackPanel Spacing="10">
+          <TextBlock Text="{Binding DiscardConfirmTitle}" Classes="h3" />
+          <TextBlock Text="{Binding DiscardConfirmText}" Classes="body" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding DiscardTargetPath}" Classes="mono" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding DiscardConfirmHint}"
+                     Classes="muted" TextWrapping="Wrap" />
+          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,4,0,0">
+            <Button Content="取消" Classes="ghost" Command="{Binding CancelDiscardCommand}" IsCancel="True" />
+            <Button Content="{Binding DiscardConfirmActionLabel}" Foreground="{DynamicResource RedBrush}"
+                    Command="{Binding ConfirmDiscardCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <!-- ===== 全部撤销工作区改动确认（批量、不可恢复） ===== -->
+    <Grid Grid.RowSpan="3" IsVisible="{Binding IsDiscardAllConfirmOpen}" Background="#66000000">
+      <Border Classes="card" Width="500" Padding="22"
+              HorizontalAlignment="Center" VerticalAlignment="Center">
+        <StackPanel Spacing="10">
+          <TextBlock Text="撤销全部工作区改动？" Classes="h3" />
+          <TextBlock Text="{Binding DiscardAllConfirmText}" Classes="body" TextWrapping="Wrap" />
+          <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="4"
+                  Padding="8,6" MaxHeight="150">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+              <SelectableTextBlock Text="{Binding DiscardAllFilesText}"
+                                   FontFamily="{DynamicResource MonoFont}" FontSize="12" />
+            </ScrollViewer>
+          </Border>
+          <TextBlock Text="只撤销未暂存的改动：已点过“暂存”的内容保持不动，未跟踪的新文件也不会被删除。撤销后无法恢复。"
+                     Classes="muted" TextWrapping="Wrap" />
+          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,4,0,0">
+            <Button Content="取消" Classes="ghost" Command="{Binding CancelDiscardAllCommand}" IsCancel="True" />
+            <Button Content="全部撤销" Foreground="{DynamicResource RedBrush}"
+                    Command="{Binding ConfirmDiscardAllCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <!-- ===== 推送确认框 ===== -->
+    <Grid Grid.RowSpan="3" IsVisible="{Binding IsPushConfirmOpen}" Background="#66000000">
+      <Border Classes="card" Width="470" Padding="22"
+              HorizontalAlignment="Center" VerticalAlignment="Center">
+        <StackPanel Spacing="10">
+          <TextBlock Text="{Binding PushConfirmTitle}" Classes="h3" />
+          <TextBlock Text="{Binding PushConfirmHint}" Classes="body" TextWrapping="Wrap" />
+          <TextBlock Text="只推提交，不包含未提交的改动；不会 force，远端拒绝就停在这里。"
+                     Classes="muted" TextWrapping="Wrap" />
+          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,4,0,0">
+            <Button Content="取消" Classes="ghost" Command="{Binding CancelPushCommand}" IsCancel="True" />
+            <Button Content="推送" Command="{Binding ConfirmPushCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <!-- ===== 安全强制推送确认框（force-with-lease，不发裸 force） ===== -->
+    <Grid Grid.RowSpan="3" IsVisible="{Binding IsForcePushConfirmOpen}" Background="#66000000">
+      <Border Classes="card" Width="500" Padding="22"
+              HorizontalAlignment="Center" VerticalAlignment="Center">
+        <StackPanel Spacing="10">
+          <TextBlock Text="{Binding ForcePushConfirmTitle}" Classes="h3" />
+          <TextBlock Text="{Binding ForcePushConfirmHint}" Classes="body" TextWrapping="Wrap" />
+          <Border Background="{DynamicResource RedSoftBrush}" BorderBrush="{DynamicResource RedBrush}"
+                  BorderThickness="1" CornerRadius="3" Padding="8,5">
+            <TextBlock Text="远端那部分提交会从分支上消失（仍可在 reflog 里找回）。只发 --force-with-lease，不发裸 --force。"
+                       Foreground="{DynamicResource RedBrush}" FontSize="11" TextWrapping="Wrap" />
+          </Border>
+          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,4,0,0">
+            <Button Content="取消" Classes="ghost" Command="{Binding CancelForcePushCommand}" IsCancel="True" />
+            <Button Content="确认覆盖" Foreground="{DynamicResource RedBrush}"
+                    Command="{Binding ConfirmForcePushCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <!-- ===== 拉取确认框 ===== -->
+    <Grid Grid.RowSpan="3" IsVisible="{Binding IsPullConfirmOpen}" Background="#66000000">
+      <Border Classes="card" Width="470" Padding="22"
+              HorizontalAlignment="Center" VerticalAlignment="Center">
+        <StackPanel Spacing="10">
+          <TextBlock Text="{Binding PullConfirmTitle}" Classes="h3" />
+          <TextBlock Text="{Binding PullConfirmHint}" Classes="body" TextWrapping="Wrap" />
+          <TextBlock Text="fetch + merge，不 rebase、不 force；出现冲突时按下面的选择处理，不会留下半个合并态。" Classes="muted" TextWrapping="Wrap" />
+          <CheckBox IsChecked="{Binding KeepPullConflict, Mode=TwoWay}" MinWidth="0"
+                    Content="冲突时保留合并现场（在冲突面板里逐个解决）"
+                    ToolTip.Tip="不勾：冲突先列文件再自动回退到拉取前；勾选：停在冲突里，解决完手动完成合并" />
+          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,4,0,0">
+            <Button Content="取消" Classes="ghost" Command="{Binding CancelPullCommand}" IsCancel="True" />
+            <Button Content="拉取" Command="{Binding ConfirmPullCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <!-- ===== 冲突三方预览 + 解决结果编辑 ===== -->
+    <Grid Grid.RowSpan="3" IsVisible="{Binding IsConflictPreviewOpen}" Background="#66000000">
+      <Border Classes="card" Width="900" Padding="20"
+              HorizontalAlignment="Center" VerticalAlignment="Center">
+        <StackPanel Spacing="8">
+          <TextBlock Text="{Binding ConflictPreviewTitle}" Classes="h3" />
+          <TextBlock Text="上面三列是只读的整份文件（我的 / 共同祖先 / 对方的）；下面编辑框就是会写进工作区的内容，保存即标记已解决。含冲突标记的文件可以按“冲突块”逐处选边。"
+                     Classes="muted" TextWrapping="Wrap" />
+          <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+            <StackPanel Spacing="2">
+              <TextBlock Text="我的（HEAD）" Classes="label" />
+              <Border Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource LineBrush}"
+                      BorderThickness="1" CornerRadius="3" Padding="6" Height="150">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
+                  <SelectableTextBlock Text="{Binding ConflictOursText}" FontFamily="{StaticResource MonoFont}"
+                                       FontSize="11" TextWrapping="NoWrap" />
+                </ScrollViewer>
+              </Border>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Spacing="2">
+              <TextBlock Text="共同祖先（base）" Classes="label" />
+              <Border Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource LineBrush}"
+                      BorderThickness="1" CornerRadius="3" Padding="6" Height="150">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
+                  <SelectableTextBlock Text="{Binding ConflictBaseText}" FontFamily="{StaticResource MonoFont}"
+                                       FontSize="11" TextWrapping="NoWrap" />
+                </ScrollViewer>
+              </Border>
+            </StackPanel>
+            <StackPanel Grid.Column="2" Spacing="2">
+              <TextBlock Text="对方的（待合入）" Classes="label" />
+              <Border Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource LineBrush}"
+                      BorderThickness="1" CornerRadius="3" Padding="6" Height="150">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
+                  <SelectableTextBlock Text="{Binding ConflictTheirsText}" FontFamily="{StaticResource MonoFont}"
+                                       FontSize="11" TextWrapping="NoWrap" />
+                </ScrollViewer>
+              </Border>
+            </StackPanel>
+          </Grid>
+          <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,2,0,0">
+            <TextBlock Text="解决结果（保存即写入文件并标记已解决）" Classes="label" VerticalAlignment="Center" />
+            <Button Grid.Column="1" Content="填入我的" Classes="ghost" FontSize="11" Padding="6,2"
+                    HorizontalContentAlignment="Center" Margin="6,0,0,0"
+                    Command="{Binding FillConflictOursCommand}" />
+            <Button Grid.Column="2" Content="填入对方的" Classes="ghost" FontSize="11" Padding="6,2"
+                    HorizontalContentAlignment="Center" Margin="6,0,0,0"
+                    Command="{Binding FillConflictTheirsCommand}" />
+          </Grid>
+          <Border Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource LineBrush}"
+                  BorderThickness="1" CornerRadius="3" Padding="4">
+            <TextBox Text="{Binding ConflictEditText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                     AcceptsReturn="True" TextWrapping="NoWrap" Height="150"
+                     FontFamily="{StaticResource MonoFont}" FontSize="11"
+                     Background="Transparent" BorderThickness="0" />
+          </Border>
+          <Border Background="{DynamicResource RedSoftBrush}" BorderBrush="{DynamicResource RedBrush}"
+                  BorderThickness="1" CornerRadius="3" Padding="6,3"
+                  IsVisible="{Binding HasConflictSaveBlocked}">
+            <TextBlock Text="{Binding ConflictSaveBlockedText}" Foreground="{DynamicResource RedBrush}"
+                       FontSize="11" TextWrapping="Wrap" />
+          </Border>
+          <TextBlock Text="{Binding ConflictEditStatText}" Classes="muted" />
+          <Grid ColumnDefinitions="Auto,*,Auto,Auto" Margin="0,2,0,0">
+            <TextBlock Text="冲突块" Classes="label" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="{Binding ConflictBlockHint}" Classes="muted"
+                       Margin="8,0,0,0" VerticalAlignment="Center" />
+            <Button Grid.Column="2" Content="全部用我的" Classes="ghost" FontSize="11" Padding="6,2"
+                    VerticalAlignment="Center" Margin="0,0,4,0"
+                    IsVisible="{Binding HasConflictBlocks}"
+                    Command="{Binding ConflictBlocksAllOursCommand}" />
+            <Button Grid.Column="3" Content="全部用对方的" Classes="ghost" FontSize="11" Padding="6,2"
+                    VerticalAlignment="Center"
+                    IsVisible="{Binding HasConflictBlocks}"
+                    Command="{Binding ConflictBlocksAllTheirsCommand}" />
+          </Grid>
+          <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}"
+                  BorderThickness="1" CornerRadius="3" Padding="6,4"
+                  IsVisible="{Binding HasConflictBlocks}">
+            <ScrollViewer MaxHeight="96" VerticalScrollBarVisibility="Auto">
+              <ItemsControl ItemsSource="{Binding ConflictBlocks}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Grid ColumnDefinitions="Auto,*,Auto,Auto" Margin="0,2">
+                      <TextBlock Text="{Binding Title}" Classes="muted" Width="54" VerticalAlignment="Center" />
+                      <StackPanel Grid.Column="1" Spacing="1" Margin="0,0,8,0">
+                        <TextBlock Text="{Binding OursLine}" Classes="mono" FontSize="11"
+                                   TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding TheirsLine}" Classes="mono" FontSize="11"
+                                   TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding HintText}" Classes="muted" FontSize="10" />
+                      </StackPanel>
+                      <Button Grid.Column="2" Content="用我的" Classes="ghost" FontSize="11" Padding="6,2"
+                              VerticalAlignment="Center" Margin="0,0,4,0"
+                              Command="{Binding ChooseOursCommand}" />
+                      <Button Grid.Column="3" Content="用对方的" Classes="ghost" FontSize="11" Padding="6,2"
+                              VerticalAlignment="Center"
+                              Command="{Binding ChooseTheirsCommand}" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </Border>
+          <TextBlock Text="{Binding ConflictPreviewNote}" Classes="muted" TextWrapping="Wrap"
+                     IsVisible="{Binding ConflictPreviewNote, Converter={StaticResource StringNotEmptyToVis}}" />
+          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,2,0,0">
+            <Button Content="关闭" Classes="ghost" Command="{Binding CloseConflictPreviewCommand}" IsCancel="True" />
+            <Button Content="保存并标记已解决" Classes="primary" IsEnabled="{Binding CanSaveConflictEdit}"
+                    Command="{Binding SaveConflictEditCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <!-- ===== 放弃合并确认框 ===== -->
+    <Grid Grid.RowSpan="3" IsVisible="{Binding IsAbortMergeConfirmOpen}" Background="#66000000">
+      <Border Classes="card" Width="470" Padding="22"
+              HorizontalAlignment="Center" VerticalAlignment="Center">
+        <StackPanel Spacing="10">
+          <TextBlock Text="放弃这次合并？" Classes="h3" />
+          <TextBlock Text="会执行 git merge --abort：丢掉已经做出的冲突解决和这次合并现场，仓库回到拉取前的状态。已提交的内容不受影响。"
+                     Classes="body" TextWrapping="Wrap" />
+          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,4,0,0">
+            <Button Content="取消" Classes="ghost" Command="{Binding CancelAbortMergeCommand}" IsCancel="True" />
+            <Button Content="放弃合并" Foreground="{DynamicResource RedBrush}" Command="{Binding ConfirmAbortMergeCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <!-- ===== 改写最后一条提交确认框 ===== -->
+    <Grid Grid.RowSpan="3" IsVisible="{Binding IsAmendConfirmOpen}" Background="#66000000">
+      <Border Classes="card" Width="470" Padding="22"
+              HorizontalAlignment="Center" VerticalAlignment="Center">
+        <StackPanel Spacing="10">
+          <TextBlock Text="{Binding AmendConfirmTitle}" Classes="h3" />
+          <TextBlock Text="{Binding AmendConfirmHint}" Classes="body" TextWrapping="Wrap" />
+          <TextBlock Text="改写只发生在本地：提交数量不变、内容换成新的快照。已经在远端上的最后一条提交会被直接拒绝，不提供 force 入口。"
+                     Classes="muted" TextWrapping="Wrap" />
+          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,4,0,0">
+            <Button Content="取消" Classes="ghost" Command="{Binding CancelAmendCommand}" IsCancel="True" />
+            <Button Content="改写" Command="{Binding ConfirmAmendCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <!-- ===== 改写中间提交的信息（reword） ===== -->
+    <Grid Grid.RowSpan="3" IsVisible="{Binding IsRewordOpen}" Background="#66000000">
+      <Border Classes="card" Width="560" Padding="22"
+              HorizontalAlignment="Center" VerticalAlignment="Center">
+        <StackPanel Spacing="10">
+          <TextBlock Text="改写这条提交的信息" Classes="h3" />
+          <TextBlock Text="{Binding RewordTargetText}" Classes="mono" FontSize="11" TextTrimming="CharacterEllipsis" />
+          <TextBlock Text="提交信息" Classes="label" />
+          <Border Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource LineBrush}"
+                  BorderThickness="1" CornerRadius="3" Padding="4">
+            <TextBox Text="{Binding RewordMessage, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                     AcceptsReturn="True" TextWrapping="Wrap" Height="120"
+                     FontFamily="{StaticResource MonoFont}" FontSize="11"
+                     Background="Transparent" BorderThickness="0" />
+          </Border>
+          <TextBlock Text="{Binding RewordStatText}" Classes="muted" />
+          <TextBlock Text="{Binding RewordHint}" Classes="muted" TextWrapping="Wrap" />
+          <TextBlock Text="只换提交对象、不动代码树；原提交的作者与作者时间保留，提交者改成你。工作区必须干净。"
+                     Classes="muted" TextWrapping="Wrap" FontSize="10" />
+          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,4,0,0">
+            <Button Content="取消" Classes="ghost" Command="{Binding CancelRewordCommand}" IsCancel="True" />
+            <Button Content="改写信息" IsEnabled="{Binding CanConfirmReword}"
+                    Command="{Binding ConfirmRewordCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <!-- ===== 提交前校验 hook 输出（COMMIT 05） ===== -->
+    <Grid Grid.RowSpan="3" IsVisible="{Binding IsCommitHookOpen}" Background="#66000000">
+      <Border Classes="card" Width="760" Padding="22"
+              HorizontalAlignment="Center" VerticalAlignment="Center">
+        <StackPanel Spacing="10">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="{Binding CommitHookTitle}" Classes="h3" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="正在跑，输出实时往下刷…" Classes="meta" VerticalAlignment="Center"
+                       IsVisible="{Binding IsCommitHookRunning}" />
+          </Grid>
+          <TextBlock Text="{Binding CommitHookSummary}" Classes="body" TextWrapping="Wrap" />
+          <ScrollViewer MaxHeight="300" VerticalScrollBarVisibility="Auto">
+            <Border Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource LineBrush}"
+                    BorderThickness="1" CornerRadius="3" Padding="8">
+              <SelectableTextBlock Text="{Binding CommitHookOutput}" FontFamily="{StaticResource MonoFont}"
+                                   FontSize="11" TextWrapping="Wrap" IsVisible="{Binding HasCommitHookOutput}" />
+            </Border>
+          </ScrollViewer>
+          <TextBlock Text="{Binding CommitHookLogPath}" Classes="mono" FontSize="10"
+                     TextTrimming="CharacterEllipsis" IsVisible="{Binding HasCommitHookLogPath}" />
+          <TextBlock Text="失败了不丢东西：暂存区和提交信息都原样保留，改完直接再点提交即可。超时默认 300 秒，可在设置里调。"
+                     Classes="muted" TextWrapping="Wrap" FontSize="10" />
+          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,4,0,0">
+            <Button Content="复制日志" Classes="ghost" Command="{Binding CopyCommitHookLogCommand}" />
+            <Button Content="终止" Classes="ghost" Foreground="{DynamicResource RedBrush}"
+                    IsVisible="{Binding CanCancelCommitHook}" Command="{Binding CancelCommitHooksCommand}" />
+            <Button Content="关闭" Command="{Binding CloseCommitHookCommand}" IsCancel="True" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <!-- ===== 诊断包（只读采集 + 逐项勾选 + 脱敏导出） ===== -->
+    <Grid Grid.RowSpan="3" IsVisible="{Binding IsDiagnosticsOpen}" Background="#66000000">
+      <Border Classes="card" Width="660" Padding="22"
+              HorizontalAlignment="Center" VerticalAlignment="Center">
+        <Grid RowDefinitions="Auto,Auto,Auto,Auto">
+          <StackPanel Spacing="3">
+            <TextBlock Text="导出诊断包" Classes="h3" />
+            <TextBlock x:Name="DiagnosticsHintText" Text="{Binding DiagnosticsHint}" Classes="muted" TextWrapping="Wrap" />
+          </StackPanel>
+
+          <Border Grid.Row="1" Background="{DynamicResource Surface2Brush}"
+                  BorderBrush="{DynamicResource LineBrush}" BorderThickness="1"
+                  CornerRadius="4" Padding="12,10" Margin="0,10,0,0">
+            <ItemsControl x:Name="DiagnosticsItemsList" ItemsSource="{Binding DiagnosticsItems}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Grid ColumnDefinitions="Auto,*" Margin="0,3,0,0">
+                    <CheckBox IsChecked="{Binding IsIncluded, Mode=TwoWay}" VerticalAlignment="Top" />
+                    <StackPanel Grid.Column="1" Spacing="1" Margin="4,0,0,0">
+                      <TextBlock Text="{Binding Title}" Classes="body" />
+                      <TextBlock Text="{Binding Detail}" Classes="meta" TextWrapping="Wrap" />
+                    </StackPanel>
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </Border>
+
+          <TextBlock Grid.Row="2" x:Name="DiagnosticsResultLine" Text="{Binding DiagnosticsResultText}"
+                     Classes="meta" TextWrapping="Wrap" Margin="0,8,0,0"
+                     IsVisible="{Binding HasDiagnosticsResult}" />
+
+          <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="6" Margin="0,12,0,0">
+            <Button x:Name="ExportDiagnosticsButton" Content="导出压缩包" Classes="primary" FontSize="12"
+                    Command="{Binding ExportDiagnosticsPackageCommand}" />
+            <Button x:Name="SelectAllDiagnosticsButton" Content="全选" Classes="ghost" FontSize="12"
+                    Command="{Binding SelectAllDiagnosticsCommand}" />
+            <Button x:Name="CloseDiagnosticsButton" Content="关闭" Classes="ghost" FontSize="12"
+                    Command="{Binding CloseDiagnosticsPanelCommand}" />
+            <TextBlock Text="凭据、用户名、用户目录都会写成 *** 或 %USERPROFILE%；不会上传任何东西。" Classes="meta"
+                       VerticalAlignment="Center" Margin="4,0,0,0" />
+          </StackPanel>
+        </Grid>
+      </Border>
+    </Grid>
+
+    <!-- ===== 变基与重置（都动历史：先说后果，再动手） ===== -->
+    <Grid Grid.RowSpan="3" IsVisible="{Binding IsRebasePanelOpen}" Background="#66000000">
+      <Border Classes="card" Width="720" Padding="22"
+              HorizontalAlignment="Center" VerticalAlignment="Center">
+        <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto">
+          <StackPanel Spacing="3">
+            <TextBlock Text="变基与重置" Classes="h3" />
+            <TextBlock x:Name="RebaseHintText" Text="{Binding RebaseHint}" Classes="muted" TextWrapping="Wrap" />
+          </StackPanel>
+
+          <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto" Margin="0,10,0,0">
+            <TextBlock Text="目标" Classes="label" VerticalAlignment="Center" Margin="0,0,6,0" />
+            <ComboBox Grid.Column="1" x:Name="RebaseTargetBox" Height="28" FontSize="12" IsEditable="True"
+                      ItemsSource="{Binding RebaseTargetOptions}"
+                      Text="{Binding RebaseTarget, Mode=TwoWay}"
+                      PlaceholderText="分支、标签或提交（HEAD~2 也行）" />
+            <Button Grid.Column="2" x:Name="PreviewRebaseButton" Content="预演变基" Classes="ghost" FontSize="12"
+                    Margin="8,0,0,0" VerticalAlignment="Center"
+                    Command="{Binding PreviewRebaseCommand}" />
+          </Grid>
+
+          <Border Grid.Row="2" Background="{DynamicResource Surface2Brush}"
+                  BorderBrush="{DynamicResource LineBrush}" BorderThickness="1"
+                  CornerRadius="4" Padding="10,8" Margin="0,8,0,0">
+            <StackPanel Spacing="5">
+              <TextBlock x:Name="RebaseStateText" Text="{Binding RebaseStateText}" Classes="body"
+                         TextWrapping="Wrap" />
+              <TextBlock x:Name="RebaseConflictText" Text="{Binding RebaseConflictText}" Classes="error"
+                         FontSize="11" TextWrapping="Wrap" IsVisible="{Binding HasRebaseConflict}" />
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <Button x:Name="StartRebaseButton" Content="开始变基" Classes="primary" FontSize="12"
+                        IsEnabled="{Binding !IsRebasing}" Command="{Binding StartRebaseCommand}" />
+                <Button x:Name="ContinueRebaseButton" Content="继续" Classes="ghost" FontSize="12"
+                        IsVisible="{Binding IsRebasing}" IsEnabled="{Binding !HasRebaseConflict}"
+                        ToolTip.Tip="冲突都解决并 git add 之后再继续重放"
+                        Command="{Binding ContinueRebaseCommand}" />
+                <Button x:Name="SkipRebaseButton" Content="跳过这个提交" Classes="ghost" FontSize="12"
+                        IsVisible="{Binding IsRebasing}" Command="{Binding SkipRebaseCommitCommand}" />
+                <Button x:Name="AbortRebaseButton" Content="中止变基" Classes="ghost" FontSize="12"
+                        IsVisible="{Binding IsRebasing}" Foreground="{DynamicResource RedBrush}"
+                        Command="{Binding AbortRebaseCommand}" />
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
+          <Grid Grid.Row="3" ColumnDefinitions="Auto,236,Auto,Auto,*" Margin="0,12,0,0">
+            <TextBlock Text="重置模式" Classes="label" VerticalAlignment="Center" Margin="0,0,6,0" />
+            <ComboBox Grid.Column="1" x:Name="ResetModeBox" Height="28" FontSize="12"
+                      ItemsSource="{Binding ResetModeOptions}"
+                      SelectedItem="{Binding SelectedResetMode, Mode=TwoWay}" />
+            <Button Grid.Column="2" x:Name="PreviewResetButton" Content="预演重置" Classes="ghost" FontSize="12"
+                    Margin="8,0,0,0" VerticalAlignment="Center" Command="{Binding PreviewResetCommand}" />
+            <Button Grid.Column="3" x:Name="ResetButton" Content="重置到目标" Classes="ghost" FontSize="12"
+                    Margin="6,0,0,0" VerticalAlignment="Center" Command="{Binding RequestResetCommand}" />
+          </Grid>
+
+          <StackPanel Grid.Row="4" Spacing="6" Margin="0,10,0,0">
+            <TextBlock x:Name="ResetPreviewLine" Text="{Binding ResetPreviewText}" Classes="meta"
+                       TextWrapping="Wrap"
+                       IsVisible="{Binding ResetPreviewText, Converter={StaticResource StringNotEmptyToVis}}" />
+            <TextBlock Text="备份点（GitDesk 自己打的 ref，只在本地）" Classes="label" Margin="0,4,0,0" />
+            <Grid ColumnDefinitions="*,Auto">
+              <ComboBox x:Name="BackupRefBox" Height="28" FontSize="11"
+                        ItemsSource="{Binding BackupRows}"
+                        SelectedItem="{Binding SelectedBackup, Mode=TwoWay}"
+                        IsVisible="{Binding HasBackupRefs}"
+                        PlaceholderText="还没有备份点">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate>
+                    <TextBlock Text="{Binding Display}" Classes="mono" FontSize="11" />
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+              <TextBlock x:Name="NoBackupText" Text="还没有操作过的备份点" Classes="meta"
+                         VerticalAlignment="Center" IsVisible="{Binding !HasBackupRefs}" />
+              <Button Grid.Column="1" x:Name="ResetBackButton" Content="回到重置前" Classes="ghost" FontSize="12"
+                      Margin="8,0,0,0" VerticalAlignment="Center"
+                      IsVisible="{Binding HasBackupRefs}"
+                      Command="{Binding ResetBackToBackupCommand}" />
+            </Grid>
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,4,0,0">
+              <Button x:Name="CloseRebasePanelButton" Content="关闭" Classes="ghost" IsCancel="True"
+                      Command="{Binding CloseRebasePanelCommand}" />
+            </StackPanel>
+          </StackPanel>
+        </Grid>
+      </Border>
+    </Grid>
+
+    <!-- ===== 硬重置 / 已推送重置确认（BRANCH 08） ===== -->
+    <Grid Grid.RowSpan="3" IsVisible="{Binding IsResetConfirmOpen}" Background="#66000000">
+      <Border Classes="card" Width="560" Padding="22"
+              HorizontalAlignment="Center" VerticalAlignment="Center">
+        <StackPanel Spacing="10">
+          <TextBlock x:Name="ResetConfirmTitleText" Text="{Binding ResetConfirmTitle}" Classes="h3" />
+          <TextBlock x:Name="ResetConfirmHintText" Text="{Binding ResetConfirmHint}" Classes="body"
+                     TextWrapping="Wrap" />
+          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,4,0,0">
+            <Button x:Name="CancelResetButton" Content="先不重置" Classes="ghost"
+                    Command="{Binding CancelResetCommand}" IsCancel="True" />
+            <Button x:Name="ConfirmResetButton" Content="重置" Classes="primary"
+                    Foreground="White" Background="{DynamicResource RedBrush}"
+                    Command="{Binding ConfirmResetCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <!-- ===== 撤销这次提交确认（COMMIT 09） ===== -->
+    <Grid Grid.RowSpan="3" IsVisible="{Binding IsUndoCommitConfirmOpen}" Background="#66000000">
+      <Border Classes="card" Width="520" Padding="22"
+              HorizontalAlignment="Center" VerticalAlignment="Center">
+        <StackPanel Spacing="10">
+          <TextBlock Text="{Binding UndoCommitTitle}" Classes="h3" />
+          <TextBlock Text="{Binding UndoCommitHint}" Classes="body" TextWrapping="Wrap" />
+          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,4,0,0">
+            <Button Content="取消" Classes="ghost" Command="{Binding CancelUndoCommitCommand}" IsCancel="True" />
+            <Button Content="{Binding UndoCommitActionLabel}" Classes="primary"
+                    Foreground="White" Background="{DynamicResource RedBrush}"
+                    Command="{Binding ConfirmUndoCommitCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <!-- ===== 登录覆盖层 ===== -->
+    <Grid Grid.RowSpan="3" IsVisible="{Binding IsLoginVisible}" Background="#66000000">
+      <Border Classes="card" Width="410" Padding="24"
+              HorizontalAlignment="Center" VerticalAlignment="Center">
+        <StackPanel Spacing="10">
+          <TextBlock Text="连接 GitDesk 服务" Classes="h1" />
+          <TextBlock Text="登录后读取团队工作区与资源；访问令牌只保存在本次会话内存中。"
+                     Classes="body" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding LoginServerText}" Classes="meta" />
+          <TextBlock Text="用户名" Classes="label" Margin="0,6,0,0" />
+          <TextBox Text="{Binding LoginUserName, Mode=TwoWay}" Watermark="用户名" />
+          <TextBlock Text="密码" Classes="label" />
+          <TextBox Text="{Binding LoginPassword, Mode=TwoWay}" PasswordChar="*" Watermark="密码" />
+          <TextBlock Text="租户（可选）" Classes="label" />
+          <TextBox Text="{Binding LoginTenantId, Mode=TwoWay}" Watermark="租户 ID 或名称，留空为默认租户" />
+          <TextBlock Text="{Binding LoginError}" Classes="error" TextWrapping="Wrap"
+                     IsVisible="{Binding LoginError, Converter={StaticResource StringNotEmptyToVis}}" />
+          <Button Content="{Binding LoginActionText}" Classes="primary" HorizontalAlignment="Stretch"
+                  Command="{Binding LoginCommand}"
+                  IsEnabled="{Binding IsLoggingIn, Converter={StaticResource InverseBoolToVis}}" />
+          <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsLoggingIn}" />
+          <TextBlock Text="开发环境默认地址为 https://localhost:44359；账号由租户管理员提供。"
+                     Classes="muted" TextWrapping="Wrap" />
+        </StackPanel>
+      </Border>
+    </Grid>
+  </Grid>
+</Window>

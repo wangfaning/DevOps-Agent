@@ -1,0 +1,32 @@
+@page
+@using MingXin.GitDesk.Localization
+@using MingXin.GitDesk.Permissions
+@using MingXin.GitDesk.Web.Pages.Authors
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.Extensions.Localization
+@model IndexModel
+@inject IStringLocalizer<GitDeskResource> L
+@inject IAuthorizationService AuthorizationService
+@section scripts
+{
+    <abp-script src="/Pages/Authors/Index.js" />
+}
+<abp-card>
+    <abp-card-header>
+        <abp-row>
+            <abp-column size-md="_6">
+                <abp-card-title>@L["Menu:Authors"]</abp-card-title>
+            </abp-column>
+            <abp-column size-md="_6" class="text-end">
+                <abp-button id="ExportAuthorsToExcelButton" text="@L["ExportToExcel"].Value" icon="download" button-type="Secondary" />
+                @if (await AuthorizationService.IsGrantedAsync(GitDeskPermissions.Authors.Create))
+                {
+                    <abp-button id="NewAuthorButton" text="@L["NewAuthor"].Value" icon="plus" button-type="Primary" class="ms-2" />
+                }
+            </abp-column>
+        </abp-row>
+    </abp-card-header>
+    <abp-card-body>
+        <abp-table striped-rows="true" id="AuthorsTable"></abp-table>
+    </abp-card-body>
+</abp-card>

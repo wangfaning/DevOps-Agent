@@ -1,0 +1,52 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Light">
+      <SolidColorBrush x:Key="BgBrush" Color="#F7F8FA" />
+      <SolidColorBrush x:Key="SurfaceBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="Surface2Brush" Color="#EEF1F4" />
+      <SolidColorBrush x:Key="Surface3Brush" Color="#E7EBEF" />
+      <SolidColorBrush x:Key="TextBrush" Color="#101828" />
+      <SolidColorBrush x:Key="Text2Brush" Color="#475467" />
+      <SolidColorBrush x:Key="Text3Brush" Color="#98A2B3" />
+      <SolidColorBrush x:Key="LineBrush" Color="#1A101828" />
+      <SolidColorBrush x:Key="LineStrongBrush" Color="#2E101828" />
+      <SolidColorBrush x:Key="AccentBrush" Color="#8A5A22" />
+      <SolidColorBrush x:Key="AccentSoftBrush" Color="#F2E7D6" />
+      <SolidColorBrush x:Key="AccentLineBrush" Color="#478A5A22" />
+      <SolidColorBrush x:Key="OnAccentBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="GreenBrush" Color="#3E7A52" />
+      <SolidColorBrush x:Key="GreenSoftBrush" Color="#E8F1EB" />
+      <SolidColorBrush x:Key="RedBrush" Color="#A0483F" />
+      <SolidColorBrush x:Key="RedSoftBrush" Color="#F7E9E7" />
+      <SolidColorBrush x:Key="BlueBrush" Color="#355C8A" />
+      <SolidColorBrush x:Key="BlueSoftBrush" Color="#E8EFF7" />
+      <SolidColorBrush x:Key="KeyBorderBrush" Color="#C9CFD6" />
+    </ResourceDictionary>
+    <ResourceDictionary x:Key="Dark">
+      <SolidColorBrush x:Key="BgBrush" Color="#15171B" />
+      <SolidColorBrush x:Key="SurfaceBrush" Color="#1B1E23" />
+      <SolidColorBrush x:Key="Surface2Brush" Color="#22262C" />
+      <SolidColorBrush x:Key="Surface3Brush" Color="#2A2F36" />
+      <SolidColorBrush x:Key="TextBrush" Color="#E6E8EB" />
+      <SolidColorBrush x:Key="Text2Brush" Color="#A8B0BA" />
+      <SolidColorBrush x:Key="Text3Brush" Color="#6B7480" />
+      <SolidColorBrush x:Key="LineBrush" Color="#1AE6E8EB" />
+      <SolidColorBrush x:Key="LineStrongBrush" Color="#33E6E8EB" />
+      <SolidColorBrush x:Key="AccentBrush" Color="#C08A4A" />
+      <SolidColorBrush x:Key="AccentSoftBrush" Color="#2C2419" />
+      <SolidColorBrush x:Key="AccentLineBrush" Color="#59C08A4A" />
+      <SolidColorBrush x:Key="OnAccentBrush" Color="#15171B" />
+      <SolidColorBrush x:Key="GreenBrush" Color="#6FA57F" />
+      <SolidColorBrush x:Key="GreenSoftBrush" Color="#1D2A22" />
+      <SolidColorBrush x:Key="RedBrush" Color="#C97C72" />
+      <SolidColorBrush x:Key="RedSoftBrush" Color="#2E1F1D" />
+      <SolidColorBrush x:Key="BlueBrush" Color="#8CB3DD" />
+      <SolidColorBrush x:Key="BlueSoftBrush" Color="#1B2632" />
+      <SolidColorBrush x:Key="KeyBorderBrush" Color="#4A5058" />
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
+
+  <FontFamily x:Key="UiFont">Segoe UI Variable, Segoe UI, Noto Sans SC, PingFang SC, Microsoft YaHei</FontFamily>
+  <FontFamily x:Key="MonoFont">Cascadia Mono, SF Mono, JetBrains Mono, Consolas, Noto Sans Mono</FontFamily>
+</ResourceDictionary>

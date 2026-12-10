@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GitDesk 功能开发方案与落地计划 v1.5</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23171A1D'/%3E%3Cpath d='M8 22V10h3l5 7 5-7h3v12h-3v-7l-5 7-5-7v7z' fill='%23C08A4A'/%3E%3C/svg%3E">
+<style>
+:root{
+  --paper:#ECE9E1;--doc:#FCFBF7;--ink:#171A1D;--muted:#62676D;--slate:#3F444A;
+  --line:#D9D5CA;--line2:#E8E4DA;--brass:#8A5A22;--brass2:#C08A4A;
+  --green:#3E7A52;--red:#A0483F;--blue:#2F5D8A;
+  --mono:"Cascadia Mono","SFMono-Regular",Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Segoe UI Variable","Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC",sans-serif;font-size:14.6px;line-height:1.72;-webkit-font-smoothing:antialiased}
+.shell{max-width:1400px;margin:0 auto;display:grid;grid-template-columns:238px minmax(0,1fr)}
+.toc{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:28px 20px 40px 24px;border-right:1px solid var(--line);font-size:12.6px}
+.toc b{display:block;font-size:12px;letter-spacing:.02em;color:var(--muted);margin-bottom:12px}
+.toc a{display:block;color:var(--slate);text-decoration:none;padding:3px 0;border-bottom:1px solid transparent}
+.toc a:hover{color:var(--brass);border-bottom-color:var(--line)}
+.toc .gap{height:10px}
+.doc{max-width:1060px;min-height:100vh;padding:54px 64px 72px;background:var(--doc);border-left:1px solid var(--line);border-right:1px solid var(--line);box-shadow:0 0 0 1px rgba(23,26,29,.03)}
+.kicker{font:11.5px var(--mono);letter-spacing:.14em;color:var(--brass);text-transform:uppercase}
+h1{font-size:42px;line-height:1.18;letter-spacing:-.02em;margin:14px 0 14px;font-weight:650}
+.sub{font-size:15.5px;color:var(--muted);max-width:820px;margin:0 0 26px}
+.meta{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:1px solid var(--ink);border-bottom:1px solid var(--line);margin-bottom:26px}
+.meta div{padding:10px 12px 10px 0;border-right:1px solid var(--line2)}
+.meta div:last-child{border-right:0}
+.meta span{display:block;font-size:11px;color:var(--muted);margin-bottom:2px}
+.meta b{font-size:12.6px;font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);margin:18px 0 30px}
+.stats div{padding:14px 12px 14px 0;border-right:1px solid var(--line2)}
+.stats div:last-child{border-right:0}
+.stats .n{display:block;font:600 25px/1.2 var(--mono);color:var(--ink)}
+.stats .l{display:block;font-size:11.5px;color:var(--muted);margin-top:4px}
+h2{font-size:24px;line-height:1.3;margin:54px 0 12px;padding-top:16px;border-top:2px solid var(--ink);font-weight:650}
+h2 .num{display:inline-block;min-width:40px;font:12px var(--mono);color:var(--brass);vertical-align:2px;letter-spacing:.04em}
+h3{font-size:17.5px;line-height:1.4;margin:28px 0 8px;font-weight:650}
+h4{font-size:14.5px;margin:18px 0 5px;font-weight:650}
+p{margin:8px 0 12px}
+.lead{font-size:15px;color:var(--slate);max-width:900px}
+.muted{color:var(--muted)}
+.small{font-size:12.4px}
+.mono{font-family:var(--mono);font-size:12.6px}
+a{color:var(--blue);text-decoration:none;border-bottom:1px solid rgba(47,93,138,.35)}
+a:hover{color:var(--brass);border-bottom-color:var(--brass)}
+table{width:100%;border-collapse:collapse;table-layout:fixed;margin:12px 0 18px;font-size:12.6px;line-height:1.55}
+th{background:#F1EEE6;color:var(--ink);font-weight:600;text-align:left;padding:8px 9px;border-bottom:1px solid #CFC9BB;vertical-align:top}
+td{padding:7px 9px;border-bottom:1px solid var(--line2);vertical-align:top;word-break:break-word}
+tr{break-inside:avoid}
+td b{font-weight:650}
+td .id{font-family:var(--mono);font-size:12px;white-space:nowrap}
+.note,.warn,.ok{margin:15px 0 18px;padding:11px 15px;border-left:3px solid var(--brass);background:#F5F1E7;font-size:13.4px}
+.warn{border-left-color:var(--red);background:#FAF1EF}
+.ok{border-left-color:var(--green);background:#F0F5F0}
+.note b,.warn b,.ok b{font-weight:650}
+.code{font-family:var(--mono);font-size:12.4px;background:#F0EDE4;padding:0 4px;border:1px solid #E3DED2}
+pre.tree{background:#F4F1E8;border:1px solid var(--line);padding:16px 18px;overflow:auto;font:12.3px/1.62 var(--mono);color:#262A2E;margin:12px 0 18px;white-space:pre}
+pre.tree .c{color:#7A7F84}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:16px 0 22px}
+.card{border-top:1px solid var(--ink);padding:10px 0 0}
+.card h4{margin:2px 0 6px;font-size:14px}
+.card p{margin:0;font-size:13.2px;color:var(--slate)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:14px 0 20px}
+.mini{border-left:2px solid var(--brass);padding:2px 0 2px 12px}
+.mini b{display:block;font-size:13px;margin-bottom:3px}
+.mini span{display:block;font-size:12.2px;color:var(--muted)}
+.tag{display:inline-block;border:1px solid #CFC9BB;padding:0 5px;margin-left:5px;font:11px var(--mono);color:var(--slate);white-space:nowrap}
+.p0{color:var(--red);font-weight:650}
+.p1{color:var(--blue);font-weight:650}
+.p2{color:var(--muted);font-weight:650}
+.tag-p0{border-color:#D9B8B2;color:#7A302A;background:#FAF1EF;padding:0 5px;font:11px var(--mono);white-space:nowrap}
+.tag-p1{border-color:#B9C9D9;color:#24496F;background:#EFF4F9;padding:0 5px;font:11px var(--mono);white-space:nowrap}
+.tag-p2{border-color:#D5D2C8;color:#5A5F64;background:#F3F2ED;padding:0 5px;font:11px var(--mono);white-space:nowrap}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 18px;font-size:12.2px}
+.chain .item{border:1px solid var(--line);background:#F7F4EC;padding:6px 9px}
+.chain .arr{color:var(--brass);font-family:var(--mono)}
+.timeline{display:grid;grid-template-columns:100px 26px 1fr;margin:14px 0 8px}
+.tl-row{display:contents}
+.tl-w{padding:12px 0 0;font:12px var(--mono);color:var(--muted);border-top:1px solid var(--line)}
+.tl-axis{position:relative;border-top:1px solid var(--line)}
+.tl-axis::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--line)}
+.tl-axis .dot{position:absolute;left:50%;top:17px;transform:translate(-50%,-50%);width:9px;height:9px;border-radius:50%;background:var(--brass);border:2px solid var(--doc)}
+.tl-body{padding:6px 0 18px 16px;border-top:1px solid var(--line)}
+.tl-body b{font-size:13.4px}
+.tl-body span{display:block;font-size:12.3px;color:var(--muted);margin-top:2px}
+figure{margin:18px 0 22px}
+figcaption{font-size:11.8px;color:var(--muted);margin-top:6px;text-align:center}
+svg{max-width:100%;height:auto}
+.footer{margin-top:58px;padding-top:14px;border-top:1px solid var(--line);font-size:11.8px;color:var(--muted)}
+@media (max-width:1000px){
+  .shell{grid-template-columns:1fr}
+  .toc{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line)}
+  .doc{padding:34px 26px 56px;border:0}
+  h1{font-size:32px}
+  .stats,.meta{grid-template-columns:1fr 1fr}
+  .cards,.grid3{grid-template-columns:1fr}
+  table{font-size:12px}
+}
+@media print{
+  body{background:#fff}
+  .toc{display:none}
+  .shell{display:block}
+  .doc{max-width:none;border:0;box-shadow:none;padding:0}
+  h2{page-break-after:avoid}
+  table,figure{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="toc">
+  <b>目录</b>
+  <a href="#s0">摘要：三套排期，先选一套</a>
+  <a href="#s1">1 功能开发方案：从 PRD 到代码</a>
+  <a href="#s2">2 功能开发清单：22 模块 × 159 条</a>
+  <a href="#s3">3 开发任务清单：128 个 WBS 任务</a>
+  <a href="#s4">4 落地评估：A/B/C 三套组合</a>
+  <a href="#s5">5 分阶段计划与关键路径</a>
+  <a href="#s6">6 前 90 天：从立项到 G0</a>
+  <a href="#s7">7 验收与质量门</a>
+  <a href="#s8">8 风险、依赖与决策点</a>
+  <a href="#s9">9 治理与交付物</a>
+</aside>
+
+<main class="doc">
+<div class="kicker">ENGINEERING PLAN / STACK DECISION V1.2</div>
+<h1>GitDesk 功能开发方案<br>与落地评估</h1>
+<p class="sub">不是再画一张架构图，而是把 PRD v0.9.2 的 159 条需求拆成 22 个模块、21 个工作包、128 个可验收任务，并给出三套能写进项目计划的排期组合。桌面基线 C#/.NET 10 + Avalonia 11，后端基线 .NET 10 + ABP v10.6.1 + DDD/CQRS；Java/Kotlin 已排除。结论先说：技术可行，但 109 条 P0 不能同时绑定“17 人、50–56 周、零降级”三个条件。</p>
+
+<div class="meta">
+  <div><span>依据</span><b>GitDesk PRD v0.9.2</b></div>
+  <div><span>文档版本</span><b>v1.5 命名空间与官方脚手架统一</b></div>
+  <div><span>日期</span><b>2026-11-18</b></div>
+  <div><span>读者</span><b>研发 / 测试 / DevOps / 产品</b></div>
+</div>
+
+<div class="stats">
+  <div><span class="n">109</span><span class="l">P0 需求（全量交付门槛）</span></div>
+  <div><span class="n">128</span><span class="l">WBS 任务（可派工粒度）</span></div>
+  <div><span class="n">150.5</span><span class="l">人月（WBS 估算，非报价）</span></div>
+  <div><span class="n">3</span><span class="l">排期组合（A / B / C）</span></div>
+  <div><span class="n">6</span><span class="l">阶段 / 6 道门（G0–G5）</span></div>
+  <div><span class="n">6</span><span class="l">硬点（G0 必须给结论）</span></div>
+</div>
+
+<h2 id="s0"><span class="num">00</span>摘要：三套排期，先选一套</h2>
+<p class="lead"><b>一句话：</b>v1.0 的“13–14 人、50–56 周、97 条 P0”是<b>历史下限方案</b>，不再作为本轮承诺。本版按 109 条 P0（含 12 条 P0 服务面）拆成 A/B/C 三套：保范围加人、保范围用 17–18 人、保时间降范围。三套都给出阶段、任务和验收，不再用“加班压缩”填缺口。</p>
+
+<div class="grid3">
+  <div class="mini"><b>技术可行性：高</b><span>Git CLI、Avalonia、DB 驱动、SSH、Docker API、原生采集、打包都是成熟技术；后端 ABP v10.6.1 + .NET 10 是成熟框架组合。Java 已排除，没有需要科研攻关的模块。</span></div>
+  <div class="mini"><b>交付可行性：取决于组合</b><span>109 P0 + 17–18 人 + 50–56 周是高风险；109 P0 + 20–21 人 + 56–60 周，或 109 P0 + 17–18 人 + 60–68 周，才进入可承诺区间。</span></div>
+  <div class="mini"><b>推荐：B，或 A</b><span>团队固定、范围不砍，选 B（17–18 人，基线 64 周）；能加到 20–21 人，选 A（58–60 周）；56 周是硬约束，只能选 C 并把 12–15 条 P0 降 P1。</span></div>
+</div>
+
+<table>
+  <tr><th style="width:92px">组合</th><th style="width:132px">范围</th><th style="width:96px">团队</th><th style="width:110px">周期 / GA</th><th style="width:80px">置信度</th><th>适用条件</th></tr>
+  <tr><td><b>A 保范围 · 加人</b></td><td>109 条 P0 全保</td><td>20–21 FTE</td><td>56–60 周 / W58–W60</td><td>中高</td><td>桌面 15–16 + 服务面 4 + 1 QA/DevOps；六个硬点 G0 全过。</td></tr>
+  <tr><td><b>B 保范围 · 现团队</b></td><td>109 条 P0 全保</td><td>17–18 FTE</td><td>60–68 周 / W64 基线</td><td>中高</td><td>桌面 13–14 + 服务面 4；团队固定、不能加人；接受 GA 从 W56 推到 W64 左右。</td></tr>
+  <tr><td><b>C 保时间 · 降范围</b></td><td>94–97 条 P0</td><td>17–18 FTE</td><td>50–56 周 / W56</td><td>中</td><td>56 周是硬约束；把 12–15 条 P0 降 P1（优先插件分发/许可），必须同步改 PRD 与验收口径。</td></tr>
+  <tr><td><b>D 三者全要</b></td><td>109 条 P0</td><td>17–18 FTE</td><td>50–56 周 / W56</td><td>低</td><td>不推荐。结果通常是延期 8–12 周、偷偷降级 10–15 条，或质量门失守。</td></tr>
+</table>
+
+<div class="warn"><b>与 v1.0 的关系：</b>v1.0 仍可作为架构与工作包基线；本版是“能拿去立项/排期”的落地版，并把技术栈从“既定 .NET”改为“基线 + 备选”。两版排期差异只有一处：<b>本版不再把 50–56 周当作 109 P0 的默认承诺，而是把它标成 C 套（降范围）的周期</b>。这样项目一开始就不会把“下限”当“目标”。</div>
+
+<div class="note"><b>技术栈口径（v1.4）：</b>桌面端 C#/.NET 10 + Avalonia 11 为基线，后端锁定 .NET 10 + ABP v10.6.1；Java/Kotlin 已明确排除。桌面备选顺序与 G0 验证动作见 <b>1.3</b>，排期数字按“桌面基线未切换、后端基线已锁定”给出。</div>
+
+<h2 id="s1"><span class="num">01</span>功能开发方案：从 PRD 到代码</h2>
+<p class="lead">这一章只回答“怎么落成工程”，不重复 PRD 的需求描述。架构原则改为：<b>桌面模块化单体 + 端口/适配器 + 风险能力独立进程；后端 ABP v10.6.1 模块化单体 + 五层 + CQRS</b>；不做微服务、不做 API 网关、不引入 Electron。桌面断网仍可完成本地 Git 闭环。</p>
+
+<h3>1.1 七层架构落到工程</h3>
+<table>
+  <tr><th style="width:104px">PRD 层</th><th style="width:190px">落地工程</th><th>关键接口 / 规则</th><th style="width:190px">失败边界</th></tr>
+  <tr><td><b>展示层</b></td><td><span class="code">src/modules/Desk</span>（Avalonia 11 + MVVM；Tauri/Qt 可替换）</td><td>View/ViewModel 只依赖应用服务；版本图、终端、DB 网格、录屏预览各自独立控件；平台差异走样式/命令映射。</td><td>UI 不直接调 Git/HTTP/驱动；渲染异常不拖垮主进程。</td></tr>
+  <tr><td><b>应用服务层</b></td><td><span class="code">src/modules/Desk</span> 的 Application 子层；跨模块用例后续收敛到 <span class="code">src/shared/Application</span></td><td>用例编排、权限确认、任务调度、撤销/重做、审计；所有写操作先过用例，不直接进适配器。</td><td>取消/超时/重复提交有明确状态；不留下半完成仓库。</td></tr>
+  <tr><td><b>Git 适配层</b></td><td><span class="code">src/modules/GitExtension</span></td><td><span class="code">GitExecutor</span>（ArgumentList，不经 shell）、porcelain v2 / <span class="code">-z</span> 解析、单仓库写锁、备份 ref。</td><td>写一律走系统 CLI；读以 CLI 为准；解析失败给结构化错误，不猜。</td></tr>
+  <tr><td><b>本地数据层</b></td><td><span class="code">src/modules/Desk</span> 的 Data 子层；共享索引与日志后续收敛到 <span class="code">src/shared/Data</span></td><td>SQLite（索引、操作日志、审计、查询历史）；设置文件 JSON，可导出/回滚。</td><td>不存明文凭据；数据库损坏进入诊断，不白屏。</td></tr>
+  <tr><td><b>集成扩展层</b></td><td><span class="code">src/modules/Desk</span> 的 Integrations 子层</td><td>Explorer/Finder/Nautilus 菜单、CLI、通知、文件监视、插件宿主契约。</td><td>平台能力不可用时降级并提示，不假装支持。</td></tr>
+  <tr><td><b>资源连接层</b></td><td><span class="code">src/modules/Docker</span>、<span class="code">src/modules/AI</span>、<span class="code">src/modules/Desk</span>（DB/SSH/SFTP 子模块）</td><td>DB Provider + 能力矩阵；SSH 终端/SFTP/隧道；Docker Engine API + CLI；AI Provider/MCP。</td><td>连接失败按网络/认证/证书/权限分类；不自动改直连、不静默换模型。</td></tr>
+  <tr><td><b>平台适配层</b></td><td><span class="code">src/shared/Platform</span>（后续建立）</td><td>凭据库、文件监视、DPI、菜单、打包、签名/公证、更新。</td><td>业务层无平台分支；平台实现跑同一套契约测试。</td></tr>
+</table>
+<div class="note"><b>模块内部结构：</b><span class="code">src/modules</span> 下五个目录目前是空目录占位；每个模块内部按 Domain / Application / Infrastructure / UI（或更薄的分层）组织，具体项目类型与是否进入 <span class="code">.slnx</span> 由 G0 决策，不在本轮擅自生成。</div>
+
+<h3>1.2 技术选型与替代方案</h3>
+<table>
+  <tr><th style="width:112px">领域</th><th style="width:210px">选择</th><th>理由</th><th style="width:190px">备选 / 代价</th></tr>
+  <tr><td>桌面 UI</td><td>C#/.NET 10 + Avalonia 11（基线）</td><td>一套代码跨三平台；自绘版本图/终端/网格可控；无 Electron 运行时。</td><td>Rust + Tauri 2（非 .NET 首选）；C++ + Qt 6（原生性能备选）；Electron 不作为录屏客户端。</td></tr>
+  <tr><td>服务端</td><td>.NET 10 + ABP v10.6.1（模块化单体）</td><td>DDD + CQRS；EF Core 10 + Fluent + Migration；UnitOfWork 统一事务；不做微服务/网关/MQ。</td><td>自研轻量服务：省框架成本，但认证/多租户/审计/模块边界全要自建，长期更贵。</td></tr>
+  <tr><td>Git 执行</td><td>系统 <span class="code">git</span> CLI 唯一写路径</td><td>与用户终端一致、hook 生效、行为可解释；避免 libgit2 写路径差异。</td><td>纯 libgit2 写仓库：快，但 hook/边缘行为不一致，不可接受。</td></tr>
+  <tr><td>本地存储</td><td>SQLite + 设置 JSON</td><td>本地优先、可备份、可诊断；索引与日志分开；团队元数据来自服务面缓存。</td><td>LiteDB 生态小；JSON 全量不适合大索引。</td></tr>
+  <tr><td>数据库</td><td>ADO.NET Provider（基线）+ 能力矩阵</td><td>15 引擎统一接口；高级编辑/DDL 按能力开关，不让 UI 假装支持。</td><td>非 .NET 栈走 ODBC + 厂商驱动；驱动差异/许可/arm64 风险更高，只适合兜底。</td></tr>
+  <tr><td>SSH / 终端</td><td>SSH.NET + VtNetCore（基线）</td><td>纯托管、跨平台、易打包；终端 UI 可自绘。</td><td>非 .NET 栈用 russh / OpenSSH + PTY；不达标切系统 OpenSSH + ConPTY/forkpty，打包复杂度上升。</td></tr>
+  <tr><td>Docker</td><td>本地/TCP+TLS 走 Engine API；远程 SSH 走 CLI</td><td>本地低延迟；远程复用用户 <span class="code">docker</span> 配置与上下文。</td><td>全走 CLI：简单但解析成本高；全走 API：远程 TLS/上下文复杂。</td></tr>
+  <tr><td>AI / MCP</td><td>OpenAI 兼容 + Ollama + MCP</td><td>BYOK，不锁定厂商；工具调用可审批、可审计。</td><td>自建模型服务：服务面不中转模型内容；多厂商 SDK：维护面过大。</td></tr>
+  <tr><td>录屏</td><td>原生采集 helper + 系统编码器</td><td>Windows WGC/WASAPI、macOS SCK/AVF、Linux PipeWire/Portal；FFmpeg 只封装/转码。</td><td>Electron/FFmpeg 全包：体积、权限、性能都更差。</td></tr>
+  <tr><td>打包/更新</td><td>Velopack + 平台签名/公证</td><td>差分更新、失败回滚、三平台原生产物。</td><td>自研更新器：签名/回滚/灰度全要自己做，不值得。</td></tr>
+  <tr><td>测试</td><td>xUnit + Testcontainers + UI Headless（基线）</td><td>解析/策略单测；外部资源容器化；UI 截图基线。</td><td>非 .NET 栈用 cargo test / Playwright / Qt Test；测试矩阵不变，工具换壳。</td></tr>
+</table>
+
+<h3>1.3 技术栈决策：桌面不绑定 .NET，后端锁定 .NET 10 + ABP</h3>
+<p class="lead">桌面技术栈不是 PRD 的约束，是交付风险的选择。排序只看四件事：<b>15 个数据库引擎的驱动覆盖</b>、<b>三平台终端/版本图/大表格的自绘能力</b>、<b>团队上手与交付速度</b>、<b>打包/签名/录屏原生集成</b>。后端不再参与“换不换”的评分：按用户要求锁定 .NET 10 + ABP v10.6.1 + DDD/CQRS。Java 和 Kotlin（JVM/Compose Desktop）因明确约束直接排除。</p>
+
+<table>
+  <tr><th style="width:160px">候选</th><th style="width:150px">三平台桌面</th><th style="width:190px">DB 驱动（关键）</th><th style="width:150px">终端 / 自绘</th><th style="width:120px">团队 / 交付</th><th>结论</th></tr>
+  <tr><td><b>C#/.NET 10 + Avalonia 11</b></td><td>强：一套代码、原生窗口、无 WebView 差异</td><td><b>最强</b>：ADO.NET + Oracle/达梦/金仓等厂商 Provider 最完整</td><td>强：版本图/终端/网格可自绘，控件生态成熟</td><td><b>最快</b>：与现有 C# 经验匹配</td><td><b>基线</b>：风险最低，但不是唯一选择</td></tr>
+  <tr><td><b>Rust + Tauri 2 + TypeScript</b></td><td>中强：Windows WebView2 / macOS WKWebView / Linux WebKitGTK 有差异</td><td>中：主要靠 ODBC + 厂商驱动，需自建统一适配层</td><td>强：russh / alacritty_terminal / WebGL 可做，但自研量大</td><td>慢 15–25%：Rust + 前端双栈</td><td><b>非 .NET 首选</b>：体积小、性能好，DB 是主要代价</td></tr>
+  <tr><td><b>C++ + Qt 6</b></td><td>强：原生三平台，成熟桌面能力</td><td>强：Qt SQL / ODBC + 厂商驱动，需处理许可</td><td><b>最强</b>：QTermWidget / QGraphicsView 原生性能</td><td>慢 10–20%：C++ 门槛与内存安全成本</td><td><b>原生备选</b>：性能优先时选，交付速度换质量</td></tr>
+  <tr><td><b>TypeScript + Electron</b></td><td>强：渲染一致，但包体和内存高</td><td>弱：Node ODBC / 原生 addon，驱动链最脆</td><td>中：xterm.js 可用，版本图/大网格易卡</td><td>快：前端团队上手快</td><td><b>排除</b>：不满足录屏 CPU/包体/终端性能</td></tr>
+  <tr><td><b>Flutter / Dart</b></td><td>中：桌面插件生态弱于移动端</td><td>弱：ODBC FFI，缺少成熟企业级适配</td><td>中：终端/大表格需重度自研</td><td>中：跨端经验可迁移</td><td><b>不推荐</b>：省 UI 时间，赔 DB/终端时间</td></tr>
+  <tr><td><b>Java / Kotlin（JVM）</b></td><td>—</td><td>—</td><td>—</td><td>—</td><td><b>排除</b>：用户明确约束；Kotlin Multiplatform 同属 JVM，一并排除</td></tr>
+</table>
+
+<div class="note"><b>推荐顺序：</b>桌面 C#/Avalonia 基线 → 若团队明确“去 .NET”，选 Rust + Tauri，不选 Electron → 只有在“必须原生性能、且能接受 C++ 交付速度”时才选 Qt。后端固定 .NET 10 + ABP v10.6.1，不随桌面备选切换。<b>架构原则不换</b>：桌面模块化单体、端口/适配器、Git 写走 CLI；后端五层、CQRS、UnitOfWork；换栈只换适配器实现，不重写业务规则。</div>
+
+<table>
+  <tr><th style="width:190px">切换方案</th><th style="width:120px">估算增量</th><th style="width:150px">周期影响</th><th>主要新增工作</th></tr>
+  <tr><td>C#/.NET + Avalonia（基线）</td><td>150.5 人月</td><td>GA W64（B 套）</td><td>无；按本文件 WBS 执行；含服务面 20 任务/630 人日。</td></tr>
+  <tr><td>Rust + Tauri 2</td><td>+15–25% → 173–188 人月</td><td>GA 约 W70–W78</td><td>ODBC/厂商驱动适配、终端自研、三平台 WebView 差异、Tauri 打包/签名。</td></tr>
+  <tr><td>C++ + Qt 6</td><td>+10–20% → 166–181 人月</td><td>GA 约 W68–W76</td><td>Qt 许可与部署、ODBC 驱动链、C++ 内存安全与团队磨合、Qt 终端/图形控件。</td></tr>
+  <tr><td>Electron / Flutter</td><td>不报价</td><td>不进入排期</td><td>录屏 CPU、终端保真、DB 驱动三项不同时满足，先排除。</td></tr>
+</table>
+
+<div class="warn"><b>G0 增加两个 2 周 spike：</b>桌面 stack spike 用同一套最小用例（打开 100k 仓库、连 3 个 DB、跑 vim/top、录 1 分钟）在基线和备选上各跑一遍；后端 compatibility spike 验证 .NET 10 + ABP v10.6.1 + EF Core 10 的模块装配、五层依赖、CQRS 装饰器与 Migration。谁通过硬点、谁的工期增量可接受，就在 W6 定稿。</div>
+
+<h3>1.4 四条关键链路</h3>
+<div class="chain">
+  <span class="item">Git 写：UI → 用例 → GitExecutor → git CLI → 解析 → 状态机 → 备份 ref</span>
+  <span class="arr">/</span>
+  <span class="item">Git 读：UI → 查询用例 → CLI porcelain/format → 缓存 → 版本图</span>
+</div>
+<div class="chain">
+  <span class="item">DB：连接 → Provider → 能力矩阵 → 查询/流式结果 → 网格/导出</span>
+  <span class="arr">/</span>
+  <span class="item">SSH：凭据 → SSH.NET → 终端解析 → 渲染/输入 → SFTP/隧道</span>
+</div>
+<div class="chain">
+  <span class="item">录屏：权限 → 原生采集 → 音频混流 → 硬件编码 → MP4/GIF → sidecar</span>
+  <span class="arr">/</span>
+  <span class="item">AI：上下文 → 脱敏 → Provider → 工具审批 → 执行 → 审计</span>
+</div>
+
+<h3>1.5 工程目录（建议基线）</h3>
+<pre class="tree">MingXin.GitDesk/
+├── src/
+│   ├── abp/                      <span class="c"># 服务面：ABP 严格五层与官方附加项目</span>
+│   │   ├── MingXin.GitDesk.Domain/
+│   │   ├── MingXin.GitDesk.Application/
+│   │   ├── MingXin.GitDesk.Application.Contracts/
+│   │   ├── MingXin.GitDesk.EntityFrameworkCore/
+│   │   ├── MingXin.GitDesk.Domain.Shared/
+│   │   ├── MingXin.GitDesk.HttpApi/
+│   │   ├── MingXin.GitDesk.HttpApi.Client/
+│   │   ├── MingXin.GitDesk.Web/
+│   │   └── MingXin.GitDesk.DbMigrator/
+│   │   └── Modules/                            <span class="c"># 服务面业务模块：每模块六项目（四层 + EFCore + HttpApi）</span>
+│   │       ├── Identity/
+│   │       │   ├── MingXin.GitDesk.Identity.Domain/
+│   │       │   ├── MingXin.GitDesk.Identity.Domain.Shared/
+│   │       │   ├── MingXin.GitDesk.Identity.Application.Contracts/
+│   │       │   ├── MingXin.GitDesk.Identity.Application/
+│   │       │   ├── MingXin.GitDesk.Identity.EntityFrameworkCore/
+│   │       │   └── MingXin.GitDesk.Identity.HttpApi/
+│   │       ├── Workspace/
+│   │       │   ├── MingXin.GitDesk.Workspace.Domain/
+│   │       │   ├── MingXin.GitDesk.Workspace.Domain.Shared/
+│   │       │   ├── MingXin.GitDesk.Workspace.Application.Contracts/
+│   │       │   ├── MingXin.GitDesk.Workspace.Application/
+│   │       │   ├── MingXin.GitDesk.Workspace.EntityFrameworkCore/
+│   │       │   └── MingXin.GitDesk.Workspace.HttpApi/
+│   │       ├── Policy/
+│   │       │   ├── MingXin.GitDesk.Policy.Domain/
+│   │       │   ├── MingXin.GitDesk.Policy.Domain.Shared/
+│   │       │   ├── MingXin.GitDesk.Policy.Application.Contracts/
+│   │       │   ├── MingXin.GitDesk.Policy.Application/
+│   │       │   ├── MingXin.GitDesk.Policy.EntityFrameworkCore/
+│   │       │   └── MingXin.GitDesk.Policy.HttpApi/
+│   │       ├── Audit/
+│   │       │   ├── MingXin.GitDesk.Audit.Domain/
+│   │       │   ├── MingXin.GitDesk.Audit.Domain.Shared/
+│   │       │   ├── MingXin.GitDesk.Audit.Application.Contracts/
+│   │       │   ├── MingXin.GitDesk.Audit.Application/
+│   │       │   ├── MingXin.GitDesk.Audit.EntityFrameworkCore/
+│   │       │   └── MingXin.GitDesk.Audit.HttpApi/
+│   │       ├── Registry/
+│   │       │   ├── MingXin.GitDesk.Registry.Domain/
+│   │       │   ├── MingXin.GitDesk.Registry.Domain.Shared/
+│   │       │   ├── MingXin.GitDesk.Registry.Application.Contracts/
+│   │       │   ├── MingXin.GitDesk.Registry.Application/
+│   │       │   ├── MingXin.GitDesk.Registry.EntityFrameworkCore/
+│   │       │   └── MingXin.GitDesk.Registry.HttpApi/
+│   │       └── License/
+│   │           ├── MingXin.GitDesk.License.Domain/
+│   │           ├── MingXin.GitDesk.License.Domain.Shared/
+│   │           ├── MingXin.GitDesk.License.Application.Contracts/
+│   │           ├── MingXin.GitDesk.License.Application/
+│   │           ├── MingXin.GitDesk.License.EntityFrameworkCore/
+│   │           └── MingXin.GitDesk.License.HttpApi/
+│   │   └── Modules/                            <span class="c"># 服务面业务模块：每模块六项目（四层 + EFCore + HttpApi）</span>
+│   │       ├── Identity/
+│   │       │   ├── MingXin.GitDesk.Identity.Domain/
+│   │       │   ├── MingXin.GitDesk.Identity.Domain.Shared/
+│   │       │   ├── MingXin.GitDesk.Identity.Application.Contracts/
+│   │       │   ├── MingXin.GitDesk.Identity.Application/
+│   │       │   ├── MingXin.GitDesk.Identity.EntityFrameworkCore/
+│   │       │   └── MingXin.GitDesk.Identity.HttpApi/
+│   │       ├── Workspace/
+│   │       │   ├── MingXin.GitDesk.Workspace.Domain/
+│   │       │   ├── MingXin.GitDesk.Workspace.Domain.Shared/
+│   │       │   ├── MingXin.GitDesk.Workspace.Application.Contracts/
+│   │       │   ├── MingXin.GitDesk.Workspace.Application/
+│   │       │   ├── MingXin.GitDesk.Workspace.EntityFrameworkCore/
+│   │       │   └── MingXin.GitDesk.Workspace.HttpApi/
+│   │       ├── Policy/
+│   │       │   ├── MingXin.GitDesk.Policy.Domain/
+│   │       │   ├── MingXin.GitDesk.Policy.Domain.Shared/
+│   │       │   ├── MingXin.GitDesk.Policy.Application.Contracts/
+│   │       │   ├── MingXin.GitDesk.Policy.Application/
+│   │       │   ├── MingXin.GitDesk.Policy.EntityFrameworkCore/
+│   │       │   └── MingXin.GitDesk.Policy.HttpApi/
+│   │       ├── Audit/
+│   │       │   ├── MingXin.GitDesk.Audit.Domain/
+│   │       │   ├── MingXin.GitDesk.Audit.Domain.Shared/
+│   │       │   ├── MingXin.GitDesk.Audit.Application.Contracts/
+│   │       │   ├── MingXin.GitDesk.Audit.Application/
+│   │       │   ├── MingXin.GitDesk.Audit.EntityFrameworkCore/
+│   │       │   └── MingXin.GitDesk.Audit.HttpApi/
+│   │       ├── Registry/
+│   │       │   ├── MingXin.GitDesk.Registry.Domain/
+│   │       │   ├── MingXin.GitDesk.Registry.Domain.Shared/
+│   │       │   ├── MingXin.GitDesk.Registry.Application.Contracts/
+│   │       │   ├── MingXin.GitDesk.Registry.Application/
+│   │       │   ├── MingXin.GitDesk.Registry.EntityFrameworkCore/
+│   │       │   └── MingXin.GitDesk.Registry.HttpApi/
+│   │       └── License/
+│   │           ├── MingXin.GitDesk.License.Domain/
+│   │           ├── MingXin.GitDesk.License.Domain.Shared/
+│   │           ├── MingXin.GitDesk.License.Application.Contracts/
+│   │           ├── MingXin.GitDesk.License.Application/
+│   │           ├── MingXin.GitDesk.License.EntityFrameworkCore/
+│   │           └── MingXin.GitDesk.License.HttpApi/
+│   │   └── Modules/                            <span class="c"># 服务面业务模块：每模块六项目（四层 + EFCore + HttpApi）</span>
+│   │       ├── Identity/
+│   │       │   ├── MingXin.GitDesk.Identity.Domain/
+│   │       │   ├── MingXin.GitDesk.Identity.Domain.Shared/
+│   │       │   ├── MingXin.GitDesk.Identity.Application.Contracts/
+│   │       │   ├── MingXin.GitDesk.Identity.Application/
+│   │       │   ├── MingXin.GitDesk.Identity.EntityFrameworkCore/
+│   │       │   └── MingXin.GitDesk.Identity.HttpApi/
+│   │       ├── Workspace/
+│   │       │   ├── MingXin.GitDesk.Workspace.Domain/
+│   │       │   ├── MingXin.GitDesk.Workspace.Domain.Shared/
+│   │       │   ├── MingXin.GitDesk.Workspace.Application.Contracts/
+│   │       │   ├── MingXin.GitDesk.Workspace.Application/
+│   │       │   ├── MingXin.GitDesk.Workspace.EntityFrameworkCore/
+│   │       │   └── MingXin.GitDesk.Workspace.HttpApi/
+│   │       ├── Policy/
+│   │       │   ├── MingXin.GitDesk.Policy.Domain/
+│   │       │   ├── MingXin.GitDesk.Policy.Domain.Shared/
+│   │       │   ├── MingXin.GitDesk.Policy.Application.Contracts/
+│   │       │   ├── MingXin.GitDesk.Policy.Application/
+│   │       │   ├── MingXin.GitDesk.Policy.EntityFrameworkCore/
+│   │       │   └── MingXin.GitDesk.Policy.HttpApi/
+│   │       ├── Audit/
+│   │       │   ├── MingXin.GitDesk.Audit.Domain/
+│   │       │   ├── MingXin.GitDesk.Audit.Domain.Shared/
+│   │       │   ├── MingXin.GitDesk.Audit.Application.Contracts/
+│   │       │   ├── MingXin.GitDesk.Audit.Application/
+│   │       │   ├── MingXin.GitDesk.Audit.EntityFrameworkCore/
+│   │       │   └── MingXin.GitDesk.Audit.HttpApi/
+│   │       ├── Registry/
+│   │       │   ├── MingXin.GitDesk.Registry.Domain/
+│   │       │   ├── MingXin.GitDesk.Registry.Domain.Shared/
+│   │       │   ├── MingXin.GitDesk.Registry.Application.Contracts/
+│   │       │   ├── MingXin.GitDesk.Registry.Application/
+│   │       │   ├── MingXin.GitDesk.Registry.EntityFrameworkCore/
+│   │       │   └── MingXin.GitDesk.Registry.HttpApi/
+│   │       └── License/
+│   │           ├── MingXin.GitDesk.License.Domain/
+│   │           ├── MingXin.GitDesk.License.Domain.Shared/
+│   │           ├── MingXin.GitDesk.License.Application.Contracts/
+│   │           ├── MingXin.GitDesk.License.Application/
+│   │           ├── MingXin.GitDesk.License.EntityFrameworkCore/
+│   │           └── MingXin.GitDesk.License.HttpApi/
+│   └── modules/                                <span class="c"># 桌面产品模块：只经 REST/OpenAPI 调服务面</span>
+│       ├── GitExtension/                       <span class="c"># Git 引擎、仓库发现、历史图、冲突、远端与凭据</span>
+│       ├── Desk/                               <span class="c"># Avalonia Shell、工作台、导航、主题、设置</span>
+│       ├── Docker/                             <span class="c"># Engine API、容器/镜像/Compose/日志/终端</span>
+│       ├── AI/                                 <span class="c"># Provider、Agent、MCP、脱敏、审批与审计</span>
+│       └── ScreenRecording/                    <span class="c"># 采集抽象、音频混流、编码、MP4/GIF、sidecar</span>
+├── test/
+│   ├── ArchitectureTests/                     <span class="c"># 分层依赖、命名、Handler 规则</span>
+│   ├── UnitTests/  IntegrationTests/          <span class="c"># Testcontainers + 真实数据库</span>
+│   └── ContractTests/                         <span class="c"># OpenAPI 与桌面客户端契约</span>
+└── build/  docs/                              <span class="c"># Dockerfile、Migration、ADR、错误码、运维</span></pre>
+<div class="note"><b>目录边界与依赖方向：</b><span class="code">src/abp/</span> 只承载服务面，<span class="code">src/modules/</span> 只承载桌面产品模块。服务面已按限界上下文在 <span class="code">src/abp/Modules</span> 下拆分六个模块，每个模块独立拥有 <span class="code">Domain / Domain.Shared / Application.Contracts / Application / EntityFrameworkCore / HttpApi</span> 六个项目；四层是语义分层，EFCore 与 HttpApi 是落实现。桌面模块不得引用 <span class="code">src/abp/MingXin.GitDesk.Domain</span> 或 <span class="code">src/abp/MingXin.GitDesk.EntityFrameworkCore</span>，也不得直连数据库；跨端契约以 <span class="code">Application.Contracts</span> 的 REST 资源与 OpenAPI 为准。<span class="code">src/modules</span> 下五个模块可独立编译、独立测试，共享代码后续收敛到 <span class="code">src/shared/</span>。</div>
+<div class="note"><b>模块化单体，不是微服务：</b>每个限界上下文是一个 ABP Module，独立 DbContext/Migration/Contracts；进程仍是一个 Host。这样保留模块边界与独立迁移，又不引入网关、服务发现、分布式事务与消息队列。</div>
+
+<h3>1.7.1 RESTful API：桌面只经资源接口访问</h3>
+<p class="lead">桌面端不直连数据库、不直接调用 Handler，也不手写 RPC URL。服务面按资源建模，开放 <b>OpenAPI 3.1</b>，桌面端用生成的类型化客户端。接口变更先改 Contracts，再生成客户端；破坏性变更走版本与弃用期。REST 成熟度按 Richardson Level 2；HATEOAS 只用于分页链接与长任务操作资源。</p>
+<table>
+  <tr><th style="width:150px">约束</th><th>基线</th><th style="width:270px">硬规则</th></tr>
+  <tr><td>资源化 URL</td><td><span class="code">/api/v1</span> + 复数资源名；嵌套 ≤2 层；动作落子资源</td><td>不写 <span class="code">/getX</span>、<span class="code">/createX</span>；审计批量用 <span class="code">/audit-event-batches</span>；撤回用 <span class="code">/revocations</span>；激活用 <span class="code">/activations</span>。</td></tr>
+  <tr><td>方法与状态码</td><td>GET/POST/PUT/PATCH/DELETE；HEAD/OPTIONS 只读</td><td>201 + Location；202 + Location；204；304；409；412；422；429 + Retry-After；禁止 200 包 <span class="code">success=false</span>。</td></tr>
+  <tr><td>版本与弃用</td><td>URL <span class="code">/api/v1</span>；媒体类型 <span class="code">application/vnd.gitdesk.v1+json</span></td><td>破坏性变更升 v2；弃用带 <span class="code">Deprecation</span>、<span class="code">Sunset</span>、<span class="code">Link rel=successor-version</span>；同版本不改字段语义。</td></tr>
+  <tr><td>分页与过滤</td><td>审计/事件/插件索引用游标；默认 50，上限 100</td><td><span class="code">page[size]</span> / <span class="code">page[cursor]</span> / <span class="code">filter[field]</span> / <span class="code">sort</span>；返回 <span class="code">links.self/next/prev</span>；字段白名单；排序带 ID 兜底。</td></tr>
+  <tr><td>幂等与并发</td><td><span class="code">Idempotency-Key</span>；<span class="code">ETag</span> + <span class="code">If-Match</span></td><td>同键同体返回首次结果；同键不同体 409/422；幂等记录 ≥24 h；ETag 不匹配 412；领域冲突 409。</td></tr>
+  <tr><td>错误与长任务</td><td>RFC 9457 <span class="code">ProblemDetails</span>；202 + <span class="code">/operations/{id}</span></td><td>错误含 code/traceId/errors，不含堆栈/SQL/令牌；轮询带 Retry-After；上传 SHA-256；禁止 base64 文件进 JSON。</td></tr>
+  <tr><td>桌面客户端</td><td>OpenAPI 3.1 生成类型化客户端；统一 ApiClient</td><td>仅 GET/幂等命令重试；408/429/5xx 退避 + 抖动；4xx 不重试；base URL 允许列表；断网进本地队列。</td></tr>
+</table>
+<div class="warn"><b>OpenAPI 版本实测：</b>当前 ABP 10.6.1 + Swashbuckle 实际输出 <span class="code">openapi: 3.0.4</span>，<span class="code">/swagger/v1/swagger.json</span> 可访问（约 486 KB）。3.1 是目标口径，不是现状；G0 需验证 Swashbuckle 升级或 3.0→3.1 转换，未完成前桌面端按 3.0.4 生成客户端并记录差异。</div>
+<pre class="tree">GET    /api/v1/workspaces/{workspaceId}/repositories
+POST   /api/v1/workspaces/{workspaceId}/repositories
+GET    /api/v1/audit-events?filter[action]=force-push&amp;page[size]=50&amp;page[cursor]=...
+POST   /api/v1/audit-event-batches
+POST   /api/v1/plugins/{pluginId}/releases/{releaseId}/revocations
+POST   /api/v1/licenses/{licenseId}/activations
+GET    /api/v1/operations/{operationId}</pre>
+
+<h3>1.7.2 官方脚手架与命名空间</h3>
+<p class="lead">后端骨架统一由 <b>ABP CLI（本机 3.1.6）官方模板</b>生成，生成后把框架包统一固定为 <b>ABP 10.6.1</b>；解决方案名、根命名空间、项目前缀固定为 <b>MingXin.GitDesk</b>。不允许手写解决方案目录，不允许先按临时命名空间生成再全局替换。</p>
+<pre class="tree">abp new MingXin.GitDesk -dbms SQLServer -m none --theme leptonx-lite -csf -scp --connection-string "Server=127.0.0.1,1433;Database=GitDesk;User Id=sa;Password=SiasunPassw0rd!@#$;Encrypt=True;TrustServerCertificate=True"</pre>
+<div class="note"><b>命令语义（已实测）：</b><span class="code">-m none</span> 是“不生成移动端”，不是“不生成模块”；<span class="code">-scp</span> 是“生成 BookStore 示例 CRUD 页面”，不是“跳过客户端项目”；未指定 UI 时默认 <span class="code">mvc</span>。本机实际生成 <span class="code">Web</span>、<span class="code">HttpApi.Client</span>、<span class="code">Domain.Shared</span> 与 Books/Authors 示例。若只要纯 REST 服务面，G0 重生成时使用 <span class="code">--ui-framework no-ui</span> 并去掉 <span class="code">-scp</span>；当前按原命令保留。</div>
+<div class="note"><b>版本固定与中心包管理：</b>本机 ABP CLI 3.1.6 默认拉取 ABP 10.7.0；现已在解决方案根落地 <span class="code">Directory.Packages.props</span> 与 <span class="code">Volo.Abp / Microsoft / Other</span> 三个分组 props，15 个 <span class="code">csproj</span> 共移除 105 处 <span class="code">PackageReference Version</span>。ABP 统一为 <b>10.6.1</b>，LeptonXLite 统一为 <b>5.6.1</b>；依赖 ABP 10.7.0 的 ABP Studio Client 已移除包与代码引用。<span class="code">dotnet build</span> 通过（0 错误 / 42 警告，均为示例可空属性、Mapperly 映射提示与测试 SDK 入口点，非阻断），依赖图无 <span class="code">Volo.Abp.*/10.7.0</span> 残留。后续升级必须整包同步，不允许混版。</div>
+<div class="note"><b>五层与官方项目名对齐：</b>严格五层中的 Contracts 使用官方 <span class="code">MingXin.GitDesk.Application.Contracts</span>，不另建非官方 <span class="code">.Contracts</span> 项目；Domain、Application、EntityFrameworkCore、HttpApi、DbMigrator 保持官方项目名。官方 MVC 模板实际用 <span class="code">Web</span> 承担 Host/UI；纯 API 形态再新增或替换为 <span class="code">MingXin.GitDesk.HttpApi.Host</span>。业务模块命名 <span class="code">MingXin.GitDesk.&lt;Module&gt;</span>，用 ABP 官方 module 模板追加。</div>
+<div class="warn"><b>开工红线：</b>仓库内不得出现 <span class="code">GitDesk.Server.*</span> 命名空间；架构测试校验项目前缀、层间引用方向、Contracts 依赖边界。脚手架之后只允许在既有项目内加代码与模块，不允许重命名根命名空间或复制项目冒充分层。</div>
+
+<h2 id="s2"><span class="num">02</span>功能开发清单：22 模块 × 159 条</h2>
+<p class="lead">这一章是“开发什么”的清单。159 条需求逐条映射在 <span class="code">GitDesk-需求-工作包-追踪表-v1.2.csv</span>；下表按模块汇总，给每个模块一个工作包、关键交付和验收口径。P0 数量就是该模块的交付门槛，不以“页面做完”代替。M22 服务面 12 条 P0 单列，桌面离线降级是它的验收前提。</p>
+
+<table>
+  <tr><th style="width:100px">模块</th><th style="width:54px;white-space:nowrap">需求</th><th style="width:42px">P0</th><th style="width:86px">工作包</th><th style="width:228px">关键交付</th><th>验收 / 依赖</th></tr>
+  <tr><td><b>M1</b> 仓库接入</td><td>7</td><td class="p0">4</td><td>WP-02</td><td>打开/克隆/初始化/最近仓库；UNC、长路径、worktree、submodule。</td><td>1 次交互打开；非仓库/权限/损坏有明确去向；依赖 Git CLI。</td></tr>
+  <tr><td><b>M2</b> 历史与版本图</td><td>9</td><td class="p0">7</td><td>WP-02</td><td>提交列表、DAG 版本图、文件历史、blame、搜索；100k 仓库基准。</td><td>首屏 ≤2 s、滚动 ≤16 ms/帧；大仓库可取消/恢复。</td></tr>
+  <tr><td><b>M3</b> 暂存/提交/差异</td><td>9</td><td class="p0">8</td><td>WP-03</td><td>行级暂存、提交编辑器、hook 输出、文本/二进制/大文件 diff、CRLF。</td><td>暂存往返一致；hook 生效；大文件不卡。</td></tr>
+  <tr><td><b>M4</b> 分支/合并/变基</td><td>10</td><td class="p0">5</td><td>WP-04</td><td>分支 CRUD、合并、变基、交互式变基、冲突预检、撤销。</td><td>6 组 todo 组合可执行/中止/继续；未提交更改不丢。</td></tr>
+  <tr><td><b>M5</b> 远程/认证/LFS</td><td>8</td><td class="p0">6</td><td>WP-05</td><td>remote、fetch/pull/push、AskPass、LFS、代理、错误分类。</td><td>HTTPS/SSH 各一条真实链路；密码不进 argv/env/log。</td></tr>
+  <tr><td><b>M6</b> 冲突解决</td><td>6</td><td class="p0">4</td><td>WP-06</td><td>三方合并编辑器、冲突块动作、保存校验、恢复。</td><td>CRLF/重命名/删除冲突各有样本；保存不覆盖未合并内容。</td></tr>
+  <tr><td><b>M7</b> 历史改写/恢复</td><td>4</td><td class="p0">2</td><td>WP-07</td><td>reset/revert/cherry-pick、reflog、备份 ref、回滚、gc/fsck。</td><td>改写前自动备份；误操作可按 reflog 恢复。</td></tr>
+  <tr><td><b>M8</b> 补丁/工作树/子模块</td><td>7</td><td class="p0">1</td><td>WP-08</td><td>patch apply/export、worktree、submodule。</td><td>应用/导出往返一致；主工作区不被破坏。</td></tr>
+  <tr><td><b>M9</b> 维护/诊断</td><td>5</td><td class="p0">1</td><td>WP-07</td><td>维护任务、磁盘清理、诊断包、危险操作确认。</td><td>可取消；破坏性操作演练 100% 成功。</td></tr>
+  <tr><td><b>M10</b> 设置/个性化</td><td>8</td><td class="p0">3</td><td>WP-09</td><td>全局/仓库/会话设置、主题、DPI、快捷键、导入导出。</td><td>三级配置可编辑/回滚；200% DPI 可用。</td></tr>
+  <tr><td><b>M11</b> 系统集成/CLI</td><td>5</td><td class="p0">2</td><td>WP-09</td><td>Explorer/Finder/Nautilus 菜单、CLI、单实例、JSON 输出。</td><td>安装/卸载可逆；业务层无平台分支。</td></tr>
+  <tr><td><b>M12</b> 插件体系</td><td>4</td><td>0</td><td>WP-10</td><td>插件 SDK、host、权限、签名、崩溃隔离。</td><td>P1/P2；插件崩溃不影响主程序；不进 P0。</td></tr>
+  <tr><td><b>M13</b> 企业增强</td><td>4</td><td>0</td><td>WP-10</td><td>策略、审计、批量（P2）。</td><td>商业化前评估；不进 P0。</td></tr>
+  <tr><td><b>M14</b> 缺陷修复/体验</td><td>6</td><td class="p0">3</td><td>WP-11/01/02/09</td><td>6 条真实 issue 修复：路径/编码、状态机、长路径、集成、崩溃、回归。</td><td>每条有回归用例；修复不回退。</td></tr>
+  <tr><td><b>M15</b> 跨平台底座/打包</td><td>4</td><td class="p0">4</td><td>WP-11</td><td>Windows/macOS/Linux 产物、签名、公证、更新、回滚。</td><td>三平台安装/卸载/升级可逆；Gatekeeper 通过。</td></tr>
+  <tr><td><b>M16</b> 数据库工作台</td><td>12</td><td class="p0">12</td><td>WP-12</td><td>15 引擎连接+查询；A/B/C 能力分层；SQL 编辑器、结果网格、导出、危险 SQL。</td><td>每引擎连接+查询矩阵；C 层驱动不可用则显式降级。</td></tr>
+  <tr><td><b>M17</b> SSH/终端/SFTP</td><td>9</td><td class="p0">9</td><td>WP-13</td><td>SSH 库（基线 SSH.NET）、终端解析/UI、resize/IME、SFTP、隧道、X11、lrzsz。</td><td>vim/top/resize/IME 三平台用例；host key 变更拒绝。</td></tr>
+  <tr><td><b>M18</b> Docker</td><td>8</td><td class="p0">8</td><td>WP-14</td><td>本地 socket、TCP+TLS、远程 SSH；容器/镜像/网络/卷/Compose/logs。</td><td>三端点 + Compose 冒烟；10 万行日志不卡。</td></tr>
+  <tr><td><b>M19</b> AI/MCP</td><td>7</td><td class="p0">7</td><td>WP-15</td><td>Provider、流式、Agent/工具、MCP、脱敏、审计、BYOK。</td><td>首 token ≤3 s；工具调用可审批；凭据零泄露。</td></tr>
+  <tr><td><b>M20</b> 一体化工作台</td><td>5</td><td class="p0">5</td><td>WP-16</td><td>统一资源树、标签/搜索/通知、跨域动作。</td><td>四类资源可统一搜索；越权/失效有降级。</td></tr>
+  <tr><td><b>M21</b> 录屏与演示</td><td>10</td><td class="p0">6</td><td>WP-17</td><td>三平台采集、音频、MP4/GIF、裁剪/标注、Git 上下文 sidecar。</td><td>10 分钟录制；音画偏差 <100 ms；Wayland 真机通过。</td></tr>
+  <tr><td><b>M22</b> 服务面</td><td>12</td><td class="p0">12</td><td>WP-20</td><td>身份/租户、成员角色、工作区、策略、审计、插件分发、许可、离线降级；RESTful API + OpenAPI 3.1。</td><td>五层零违规；CQRS/UoW 四组事务测试；REST 规约 lint 与契约测试通过；跨租户零越权；断网本地 Git 可用。</td></tr>
+</table>
+
+<div class="note"><b>开发顺序不是按模块编号：</b>先把 WP-01（GitExecutor/状态机）做成唯一出口，再并行 WP-02/03/04/05/06；WP-07/08/09/11 在 T1 后段收口。资源域 WP-12/13/14 从 W12 起与 Git 并行，但必须先过各自 G0 spike；WP-15/16 依赖资源域只读能力，WP-17 可在 W30 后独立开工。服务面 WP-19 从 W8 并行开工，WP-20 在 W30 前冻结 Contracts，WP-21 在 W44 后收口；服务面延期不阻塞桌面本地 Git。</div>
+
+<h2 id="s3"><span class="num">03</span>开发任务清单：128 个 WBS 任务</h2>
+<p class="lead">WBS 清单把 21 个工作包拆到“一个人一周左右能接手”的粒度：128 个任务、3,271 人日、约 150.5 人月。逐条任务在 <span class="code">GitDesk-开发任务清单.csv</span>；下表是工作包汇总。<b>估算按 C#/Avalonia + .NET 10/ABP v10.6.1 基线</b>；若桌面 G0 改 Rust/Tauri 或 Qt，任务结构不变，按 1.3 的增量区间重算人月。</p>
+
+<table>
+  <tr><th style="width:64px">WP</th><th style="width:172px">工作包</th><th style="width:44px">任务</th><th style="width:64px">人日</th><th>主要任务</th><th style="width:150px">阶段 / 退出</th></tr>
+  <tr><td>00</td><td>工程底座与预研</td><td>5</td><td>65</td><td>仓库骨架、UI Shell（基线 Avalonia）、IPC/日志、6 个能力 spike + stack spike、三平台 CI。</td><td>Stage 0 / G0</td></tr>
+  <tr><td>01</td><td>Git 执行与状态机</td><td>5</td><td>87</td><td>GitExecutor、porcelain 解析、状态机/锁、备份 ref、并发测试。</td><td>Stage 1 / G1</td></tr>
+  <tr><td>02</td><td>仓库接入与历史浏览</td><td>6</td><td>228</td><td>打开/克隆、历史分页、DAG 布局/渲染、文件树/diff/blame、搜索/性能。</td><td>Stage 1 / G1</td></tr>
+  <tr><td>03</td><td>提交、暂存与差异</td><td>5</td><td>130</td><td>行级暂存、提交/hook、二进制/大文件 diff、CRLF/编码。</td><td>Stage 1 / G1</td></tr>
+  <tr><td>04</td><td>分支、合并与变基</td><td>6</td><td>152</td><td>分支 CRUD、merge/rebase、交互式变基、冲突预检、撤销。</td><td>Stage 1 / G1</td></tr>
+  <tr><td>05</td><td>远程、认证与 LFS</td><td>6</td><td>109</td><td>remote、fetch/pull/push、AskPass、LFS、代理/错误。</td><td>Stage 1 / G1</td></tr>
+  <tr><td>06</td><td>冲突解决编辑器</td><td>5</td><td>130</td><td>三方模型、三栏 UI、冲突动作、保存校验/恢复。</td><td>Stage 1 / G1</td></tr>
+  <tr><td>07</td><td>历史改写/恢复/维护</td><td>5</td><td>87</td><td>reset/revert/cherry-pick、reflog、备份/回滚、gc/fsck。</td><td>Stage 1 / G1</td></tr>
+  <tr><td>08</td><td>补丁/工作树/子模块</td><td>4</td><td>65</td><td>patch、worktree、submodule、fixture。</td><td>Stage 1 / G1</td></tr>
+  <tr><td>09</td><td>设置/集成/CLI</td><td>5</td><td>87</td><td>设置模型、主题/DPI/快捷键、文件管理器、CLI。</td><td>Stage 1 / G1</td></tr>
+  <tr><td>10</td><td>插件与企业增强</td><td>5</td><td>109</td><td>SDK、host/隔离、权限/签名、企业钩子。</td><td>GA 后 / T5</td></tr>
+  <tr><td>11</td><td>跨平台底座与打包</td><td>5</td><td>109</td><td>Windows/macOS/Linux 包、签名/公证、Velopack、安装卸载。</td><td>Stage 1 / G1</td></tr>
+  <tr><td>12</td><td>数据库工作台</td><td>7</td><td>306</td><td>Provider/能力矩阵、A/B/C 层引擎、SQL 编辑器/网格、导出/危险 SQL。</td><td>Stage 3 / G3</td></tr>
+  <tr><td>13</td><td>SSH / 终端 / SFTP</td><td>7</td><td>204</td><td>transport、host key、终端解析/UI、SFTP、隧道/X11/lrzsz。</td><td>Stage 3 / G3</td></tr>
+  <tr><td>14</td><td>Docker 管理</td><td>6</td><td>162</td><td>Engine API/端点、容器/镜像/网络/卷、Compose、logs/stats/exec。</td><td>Stage 3 / G3</td></tr>
+  <tr><td>15</td><td>AI Agent 与 MCP</td><td>5</td><td>130</td><td>Provider/流式、Agent/工具、MCP、脱敏/审计、UI。</td><td>Stage 3 / G3</td></tr>
+  <tr><td>16</td><td>一体化工作台</td><td>5</td><td>87</td><td>统一资源树、标签/搜索、通知、跨域动作、权限。</td><td>Stage 3 / G3</td></tr>
+  <tr><td>17</td><td>录屏与上下文</td><td>7</td><td>158</td><td>采集抽象、Win/mac/Linux 采集、音频/编码、GIF/sidecar。</td><td>Stage 4 / G4</td></tr>
+  <tr><td>18</td><td>质量、安全与发布</td><td>7</td><td>220</td><td>测试基建/黄金仓库、CI、安全、性能/无障碍、发布/soak/GWT。</td><td>Stage 5 / G5</td></tr>
+  <tr><td>19</td><td>服务面底座（ABP v10.6.1）</td><td>9</td><td>210</td><td>五层骨架、CQRS 总线/装饰器、UoW、EF Core、认证、架构测试。</td><td>Stage 2–3 / G3</td></tr>
+  <tr><td>20</td><td>服务面业务模块</td><td>6</td><td>300</td><td>身份/租户、工作区、策略、审计、插件、许可六域闭环。</td><td>Stage 3–4 / G4</td></tr>
+  <tr><td>21</td><td>桌面-服务面集成</td><td>5</td><td>120</td><td>登录、缓存、补传、权益门禁、E2E 与灰度回滚。</td><td>Stage 4–5 / G5</td></tr>
+  <tr><td colspan="2"><b>合计</b></td><td><b>128</b></td><td style="white-space:nowrap"><b>3,271</b></td><td colspan="2"><b>约 150.5 人月；不含管理开销、差旅、采购与供应商等待。</b></td></tr>
+</table>
+
+<h3>3.1 先派工的 16 个任务</h3>
+<table>
+  <tr><th style="width:88px">任务 ID</th><th style="width:170px">任务</th><th style="width:210px">交付物</th><th style="width:56px">人日</th><th>完成判据</th></tr>
+  <tr><td class="mono">T01-01</td><td>GitExecutor 与进程边界</td><td>ArgumentList、超时、取消、进程树</td><td>20</td><td>不经 shell；取消后无残留 git 进程。</td></tr>
+  <tr><td class="mono">T01-02</td><td>porcelain v2/-z 解析</td><td>状态/日志/差异解析器</td><td>20</td><td>黄金样本逐字段比对通过。</td></tr>
+  <tr><td class="mono">T02-03</td><td>版本图布局与渲染</td><td>DAG 布局、虚拟化、缩放</td><td>45</td><td>100k 仓库滚动 ≤16 ms/帧。</td></tr>
+  <tr><td class="mono">T03-01</td><td>暂存/取消/行级暂存</td><td>索引操作、部分暂存</td><td>25</td><td>行级暂存往返一致；冲突不丢。</td></tr>
+  <tr><td class="mono">T04-04</td><td>交互式变基</td><td>pick/edit/squash/fixup/drop</td><td>35</td><td>6 组 todo 组合可执行/中止/继续。</td></tr>
+  <tr><td class="mono">T05-03</td><td>认证与 AskPass</td><td>凭据库、一次性令牌、helper</td><td>20</td><td>密码不进 argv/env/log。</td></tr>
+  <tr><td class="mono">T06-02</td><td>合并编辑器 UI</td><td>三栏、语法高亮、应用块</td><td>35</td><td>大冲突不卡；键盘可操作。</td></tr>
+  <tr><td class="mono">T12-04</td><td>C 层 4 引擎</td><td>Oracle/达梦/金仓/OceanBase(Oracle)</td><td>45</td><td>驱动可用；不可用则显式降级。</td></tr>
+  <tr><td class="mono">T13-03</td><td>终端解析器</td><td>xterm 子集、颜色、滚动</td><td>35</td><td>vim/top 基本可用；resize 不错行。</td></tr>
+  <tr><td class="mono">T14-01</td><td>Engine API/端点/TLS</td><td>本地/TCP+TLS/远程</td><td>30</td><td>三端点可连；证书错误可读。</td></tr>
+  <tr><td class="mono">T17-04</td><td>Linux PipeWire/Portal</td><td>Wayland portal、X11 回退</td><td>28</td><td>Ubuntu 22.04 真机通过。</td></tr>
+  <tr><td class="mono">T18-05</td><td>发布/签名/文档</td><td>三平台签名、检查单、文档</td><td>25</td><td>三平台产物可复现；回滚演练成功。</td></tr>
+  <tr><td class="mono">T19-01</td><td>ABP 模块骨架与五层依赖</td><td>模块注册、项目引用、ArchUnit 规则</td><td>30</td><td>五层零违规；Domain 无 EF/Http。</td></tr>
+  <tr><td class="mono">T19-03</td><td>CQRS 总线与装饰器</td><td>CommandBus/QueryBus、校验/授权/UoW/Outbox</td><td>35</td><td>命令/查询管线各一组集成测试通过。</td></tr>
+  <tr><td class="mono">T20-01</td><td>身份/租户/成员</td><td>OIDC、租户、角色、邀请</td><td>45</td><td>登录/切换租户/邀请/移除全链路；越权零命中。</td></tr>
+  <tr><td class="mono">T21-01</td><td>桌面登录与离线缓存</td><td>令牌存储、租户切换、缓存策略</td><td>30</td><td>断网启动可进本地 Git；恢复后刷新。</td></tr>
+</table>
+
+<h2 id="s4"><span class="num">04</span>落地评估：A/B/C 三套组合</h2>
+<p class="lead">评估不是“能不能做”，而是“用多少人、多长时间、保多少范围”。WBS 估算 150.5 人月，是<b>按 C#/Avalonia + .NET 10/ABP v10.6.1 基线</b>的工程人月，不含管理、差旅、采购和供应商等待；若桌面改 Rust/Tauri 或 Qt，按 1.3 的 +15–25% / +10–20% 重算。这也解释了为什么 17–18 人、50–56 周只能算下限。</p>
+
+<h3>4.1 三套排期的账</h3>
+<table>
+  <tr><th style="width:72px">组合</th><th style="width:96px">范围</th><th style="width:86px">团队</th><th style="width:112px">周期</th><th style="width:90px">容量</th><th>账怎么算</th></tr>
+  <tr><td><b>A</b></td><td>109 P0</td><td>20–21 FTE</td><td>56–60 周</td><td>224–252 人月</td><td>WBS 150.5 人月，利用率 60–67%；有 74–102 人月缓冲，够覆盖 6 个硬点和跨域返工。代价是协调与工位。</td></tr>
+  <tr><td><b>B</b></td><td>109 P0</td><td>17–18 FTE</td><td>60–68 周</td><td>170–204 人月</td><td>利用率 74–89%；基线 64 周约 176 人月，缓冲 26 人月。推荐：范围不砍、团队不加。</td></tr>
+  <tr><td><b>C</b></td><td>94–97 P0</td><td>17–18 FTE</td><td>50–56 周</td><td>150–168 人月</td><td>109 P0 的 150.5 人月要压到 94–97 条，约 134–138 人月；利用率 80–92%，仍无大缓冲。</td></tr>
+  <tr><td><b>D</b></td><td>109 P0</td><td>17–18 FTE</td><td>50–56 周</td><td>150–168 人月</td><td>150.5 人月对 150–168 容量，利用率 90–100%；任何硬点都击穿。v1.0 就是这套，本方案不再推荐。</td></tr>
+</table>
+
+<h3>4.2 关键路径</h3>
+<div class="chain">
+  <span class="item">G0 W6</span><span class="arr">→</span>
+  <span class="item">WP-01 GitExecutor W7–W12</span><span class="arr">→</span>
+  <span class="item">WP-02 仓库/历史 W10–W24</span><span class="arr">→</span>
+  <span class="item">WP-04 分支/变基 W14–W26</span><span class="arr">→</span>
+  <span class="item">WP-06 冲突 W18–W28</span><span class="arr">→</span>
+  <span class="item">WP-11 打包 W10–W30</span><span class="arr">→</span>
+  <span class="item">G1 W30</span>
+</div>
+<div class="chain">
+  <span class="item">WP-12/13/14 资源 W12–W44</span><span class="arr">→</span>
+  <span class="item">G3 W44</span><span class="arr">→</span>
+  <span class="item">WP-17 录屏 W30–W52</span><span class="arr">→</span>
+  <span class="item">G4 W52</span><span class="arr">→</span>
+  <span class="item">G5 W64（B 基线）</span>
+</div>
+<div class="chain">
+  <span class="item">WP-19 服务面底座 W8–W24</span><span class="arr">→</span>
+  <span class="item">WP-20 六域主链路 W18–W44</span><span class="arr">→</span>
+  <span class="item">WP-21 桌面集成 W40–W52</span><span class="arr">→</span>
+  <span class="item">服务面 G3 W44 / G4 W52 / G5 W64</span>
+</div>
+<p class="small muted">关键路径不是“所有任务都串行”，而是这四段没有缓冲：Git 版本图性能、交互式变基状态机、C 层 DB 驱动、Linux Wayland 采集。任何一段延迟，都会直接推 G1/G3/G4/G5。</p>
+
+<h3>4.3 六个硬点：G0 必须给“继续/改 PRD”的结论</h3>
+<table>
+  <tr><th style="width:128px">硬点</th><th style="width:250px">G0 要拿到的证据</th><th>不通过时怎么办</th></tr>
+  <tr><td><b>C 层 DB 驱动</b></td><td>Oracle/达梦/金仓/OceanBase(Oracle) 在 Win/mac arm64 上真实连接+查询；许可允许分发。</td><td>用户自备驱动/仅远程连接/降 P1；UI 不得显示“已支持”。</td></tr>
+  <tr><td><b>SSH 终端保真</b></td><td>vim/top/resize/IME/X11/lrzsz 三平台各一条真实链路。</td><td>切系统 OpenSSH + ConPTY/forkpty；工期加 3–6 人月，重排 G1。</td></tr>
+  <tr><td><b>Linux Wayland 录屏</b></td><td>Ubuntu 22.04 Wayland 用 XDG Portal 拿到窗口/屏幕流，10 分钟不崩。</td><td>Linux 录屏降 P1 或 X11-only；改 PRD 与发布说明。</td></tr>
+  <tr><td><b>Git 大仓库性能</b></td><td>100k 提交首屏 ≤2 s、滚动 ≤16 ms/帧、取消可恢复。</td><td>默认加载深度/只读缓存/虚拟化降级；仍不达标则改性能预算。</td></tr>
+  <tr><td><b>三平台签名</b></td><td>Windows/macOS/Linux 各签出一个可安装产物；mac 公证通过。</td><td>延期发布；不以“先发未签名包”替代。</td></tr>
+  <tr><td><b>ABP / .NET 10 兼容</b></td><td>.NET 10 + ABP v10.6.1 + EF Core 10 在 CI 中完成模块装配、五层依赖、CQRS 装饰器与 Migration；无阻塞性兼容缺陷。</td><td>锁版本或调整 ABP 版本；不把兼容性风险带进 Stage 1；必要时先做最小服务面骨架。</td></tr>
+</table>
+
+<div class="warn"><b>推荐决策：</b>团队固定、范围不砍，选 <b>B</b>（17–18 人，基线 64 周，GA W64）；能加到 20–21 人，选 <b>A</b>（58–60 周）；56 周是硬约束，只能选 <b>C</b>，并把 12–15 条 P0 降 P1（优先插件分发/许可）。三条路都必须改一处：<b>PRD 第 11 章的 P0 卡片与 18.7 总表统一口径</b>，否则研发按旧卡片排、测试按新总表验收。</div>
+
+<h2 id="s5"><span class="num">05</span>分阶段计划与关键路径</h2>
+<p class="lead">下面按 <b>B 套基线</b>排：109 条 P0、17–18 人、GA W64，区间 60–68 周。A 套（加人）把 G5 提前到 W58–W60；C 套（降范围）把 G5 提前到 W56，但 P0 只保 94–97 条。阶段可以重叠，门不能重叠。</p>
+
+<div class="timeline">
+  <div class="tl-row"><div class="tl-w">W0–W6</div><div class="tl-axis"><span class="dot"></span></div><div class="tl-body"><b>Stage 0　工程底座与预研（Phase 0）</b><span>仓库骨架、UI Shell（基线 Avalonia）、IPC/日志、三平台 CI、6 个能力 spike + 1 个 stack spike、ADR、fixtures。目标不是写功能，而是把“不可行”提前暴露。</span></div></div>
+  <div class="tl-row"><div class="tl-w">W8–W64</div><div class="tl-axis"><span class="dot"></span></div><div class="tl-body"><b>Stage S　P0 服务面并行（ABP v10.6.1）</b><span>WP-19 底座、WP-20 六域、WP-21 桌面集成；W30 冻结 Contracts、W44 六域主链路、W52 离线与租户隔离验收、W64 随 GA 收口。服务面延期不阻塞桌面本地 Git。</span></div></div>
+  <div class="tl-row"><div class="tl-w">W7–W30</div><div class="tl-axis"><span class="dot"></span></div><div class="tl-body"><b>Stage 1　Git 核心闭环（T1 Alpha / G1）</b><span>WP-01～09、WP-11：仓库、历史/版本图、差异、暂存/提交、分支/合并/变基、远程、冲突、历史改写/恢复、设置/集成、打包；WP-19 服务面底座并行。50 条 P0 可演示，服务面骨架可登录。</span></div></div>
+  <div class="tl-row"><div class="tl-w">W24–W38</div><div class="tl-axis"><span class="dot"></span></div><div class="tl-body"><b>Stage 2　Git 完整与体验（G2）</b><span>交互式变基深化、LFS、worktree/submodule、主题/快捷键/IDE 集成、Git 域 P1、崩溃诊断与性能回归。G2 不对外发布，只冻结 Git 域质量。</span></div></div>
+  <div class="tl-row"><div class="tl-w">W12–W44</div><div class="tl-axis"><span class="dot"></span></div><div class="tl-body"><b>Stage 3　资源与工作台（T2 / G3）</b><span>WP-12～16：DB 15 引擎、SSH 终端/SFTP/隧道、Docker、AI/MCP、统一工作台；WP-20 六域主链路。累计 103 条 P0；三平台各一条真实链路；服务面六域可联调。</span></div></div>
+  <div class="tl-row"><div class="tl-w">W30–W52</div><div class="tl-axis"><span class="dot"></span></div><div class="tl-body"><b>Stage 4　录屏与全量收口（T3 / G4）</b><span>WP-17：三平台采集、音频、MP4/GIF、裁剪/标注、Git 上下文 sidecar；AI/工作台跨域联动与权限收口；WP-21 离线与权益门禁。累计 109 条 P0，进入 RC。</span></div></div>
+  <div class="tl-row"><div class="tl-w">W44–W64</div><div class="tl-axis"><span class="dot"></span></div><div class="tl-body"><b>Stage 5　硬化与 GA（G5）</b><span>性能、安全、无障碍、i18n、三平台签名/公证、更新回滚、两周 soak、全量 GWT 证据。对外 GA 只认这一道门。</span></div></div>
+</div>
+
+<table>
+  <tr><th style="width:64px">门</th><th style="width:64px">时间</th><th style="width:120px">主题</th><th>必须提交的证据</th><th style="width:180px">不通过时</th></tr>
+  <tr><td><b>G0</b></td><td>W6</td><td>架构与预研</td><td>ADR-001～017；6 个能力 spike + 桌面 stack spike + 后端兼容 spike 报告；三平台 CI 出包；100k 仓库基线；15 引擎驱动清单；SSH 终端用例；Wayland 采集结论；ABP 五层骨架。</td><td>砍掉/替换不可行方案；必要时改 PRD，不带假设进 Stage 1。</td></tr>
+  <tr><td><b>G1</b></td><td>W30</td><td>Git Alpha</td><td>50 条 P0 演示脚本；100k 仓库首屏/滚动；30 个真实仓库冒烟；三平台安装包；破坏性操作恢复 20 次全过；服务面可登录/租户切换。</td><td>延迟 T1；不降低“写走 CLI/备份可恢复”两条基线。</td></tr>
+  <tr><td><b>G2</b></td><td>W38</td><td>Git Beta</td><td>Git 50 P0 + P1 关键项；交互式变基 6 组；LFS/submodule/worktree 冒烟；崩溃看门狗；性能回归曲线。</td><td>冻结新功能，先修稳定性；资源团队继续并行。</td></tr>
+  <tr><td><b>G3</b></td><td>W44</td><td>资源内测</td><td>15 引擎连接/查询矩阵；SSH 三平台终端/SFTP/隧道；Docker 三端点/Compose；AI 脱敏/MCP 授权；凭据泄露扫描零命中。</td><td>按引擎/端点降级并更新 PRD；不允许“界面显示支持、实际失败”。</td></tr>
+  <tr><td><b>G4</b></td><td>W52</td><td>全量 P0 RC</td><td>109 条 P0 逐条演示；32 条 GWT 证据；REST 契约测试与错误映射；录屏三平台；服务面离线/租户隔离验收；更新回滚两次成功；P0 缺口清单。</td><td>进入 RC 只修缺陷；P0 缺口必须显性列在发布说明。</td></tr>
+  <tr><td><b>G5</b></td><td>W64</td><td>GA</td><td>三平台签名产物 + 公证；安全/性能/无障碍报告；两周 soak 无 P0/P1；回滚演练；发布检查单双人复核。</td><td>延期发布；不以“先发未签名包”替代。</td></tr>
+</table>
+
+<h3>5.1 每周怎么跑</h3>
+<div class="grid3">
+  <div class="mini"><b>周一：计划与风险</b><span>每个 WP 更新 1 个“本周可演示”目标；风险板上只留会改期的 3 条；跨域依赖当面对齐。</span></div>
+  <div class="mini"><b>周三：接口与联调</b><span>ADR/契约变更集中评审；Git/DB/SSH/录屏/服务面只在这一天做跨模块联调，避免每天互相打断。</span></div>
+  <div class="mini"><b>周五：演示与证据</b><span>只演示可运行的东西；截图/日志/性能数据进测试库；没证据的进度不算完成。</span></div>
+</div>
+
+<h3>5.2 变更控制</h3>
+<p>P0 范围变更必须走“变更单 + PRD 修订 + 追踪表更新”三件套；任何一项没做，视为未变更。P1/P2 可以让，P0 不能私下让。每两周一次风险复盘，每月一次 steering：只看三件事——关键路径是否偏移、硬点是否关闭、P0 缺口是否扩大。</p>
+
+<h2 id="s6"><span class="num">06</span>前 90 天：从立项到 G0</h2>
+<p class="lead">90 天不承担“做完 T1”的幻想，只承担三件事：把不可行项打掉、把接口冻结、把第一批 P0 跑通。G1 在 W30，不在 90 天内。</p>
+
+<table>
+  <tr><th style="width:74px">周</th><th style="width:320px">动作</th><th>交付 / 判据</th><th style="width:120px">负责人</th></tr>
+  <tr><td><b>W0–1</b></td><td>冻结范围；修 PRD 第 11 章与 18.7 的口径冲突；建 ADR 日志；确认 22 模块/21 WP/追踪表 v1.2 基线。</td><td>PRD 修订记录签字；追踪表 v1.2 上线；范围变更规则生效。</td><td>产品 / TL</td></tr>
+  <tr><td><b>W1–2</b></td><td>仓库骨架、依赖规则、UI Shell（基线 Avalonia）、CI 三平台、GitExecutor 骨架、AskPass 原型、黄金仓库 1k/10k。</td><td>三平台空壳可出包；CI PR ≤15 min；Git 命令可跑通。</td><td>TL / DevOps</td></tr>
+  <tr><td><b>W3–4</b></td><td>7 个 spike：Git 大仓库/版本图、C 层 DB 驱动、SSH 终端保真、Docker 三端点、录屏三平台、签名/公证、ABP/.NET 10 兼容。</td><td>每个 spike 有“继续/替换/降级”结论和证据，不写“应该可以”；后端兼容 spike 必须给出锁版本结论。</td><td>各域负责人</td></tr>
+  <tr><td><b>W5–6</b></td><td>G0 评审；冻结接口；确定 A/B/C 组合；排定 Stage 1 的 WP 负责人；测试环境/真机到位。</td><td>G0 签字；组合选择（A/B/C）写进项目计划；未通过项改 PRD。</td><td>TL / 产品 / 管理层</td></tr>
+  <tr><td><b>W7–8</b></td><td>WP-01 全速；WP-02 打开/克隆/历史分页；WP-19 服务面五层骨架；DB A 层连接；SSH transport；Windows 录屏采集原型。</td><td>打开/克隆/历史列表可演示；DB 7 引擎连接矩阵初版。</td><td>Git / DB / SSH / 录屏</td></tr>
+  <tr><td><b>W9–10</b></td><td>WP-03/04 起步；版本图布局；DB B 层；终端解析器；Docker Engine API；macOS 采集原型。</td><td>暂存/提交/分支可跑；版本图 10k 仓库可用；SSH 能进 shell；服务面可登录/租户切换。</td><td>各 WP owner</td></tr>
+  <tr><td><b>W11–12</b></td><td>第一批端到端：打开→历史→diff→暂存→提交→分支→push；DB 连接→查询→结果；SSH 连接→终端；录屏 1 分钟；服务面登录→工作区→策略拉取。</td><td>演示脚本无阻断；缺陷清单与 W13–W30 补齐计划签字；G1 预演，不替代 W30 G1。</td><td>TL / QA</td></tr>
+</table>
+
+<div class="note"><b>90 天的成功标准不是“功能多”，而是：</b>① 6 个 spike 都有结论；② 三平台空壳能出包；③ 第一批 P0 能端到端演示；④ 团队对“哪些 P0 可能降级”有书面共识。四条缺一条，G1 就不该按 W30 排。</div>
+
+<h2 id="s7"><span class="num">07</span>验收与质量门</h2>
+<p class="lead">验收不看“页面有没有”，看“行为是否可重复、失败是否可恢复”。每个 P0 至少 1 个成功场景 + 1 个与主要风险对应的失败/边界场景；32 条 GWT 是 GA 证据，不是测试用例全集。</p>
+
+<table>
+  <tr><th style="width:104px">层级</th><th>测什么</th><th style="width:210px">工具 / 方式</th><th style="width:190px">门槛</th></tr>
+  <tr><td><b>单元</b></td><td>Domain 规则、解析器、错误映射、路径/行尾、脱敏。</td><td>xUnit + FluentAssertions；边界属性测试。</td><td>关键模块行覆盖 ≥85%，整体 ≥70%（G0 校准）。</td></tr>
+  <tr><td><b>黄金样本</b></td><td>porcelain v2、log format、diff、conflict、reflog、LFS 指针。</td><td>固定 JSON/字节样本；Git 2.30/2.40/2.45/latest 各一套。</td><td>逐字段比对；新增 Git 版本先补样本再改代码。</td></tr>
+  <tr><td><b>集成</b></td><td>真实 git、临时仓库、克隆/推送/合并/变基、锁与取消；服务面事务/租户/离线补传。</td><td>本地 bare 仓库 + 脚本场景；Testcontainers 起 SSH/DB/Docker/PostgreSQL；服务面真实数据库事务。</td><td>每个 P0 至少 1 成功 + 1 失败/边界；UoW 四组事务测试通过；跨租户零越权。</td></tr>
+  <tr><td><b>契约</b></td><td>凭据库、文件监视、通知、菜单、文件管理器、打包；服务面 OpenAPI 与桌面客户端。</td><td>每个平台实现跑同一套契约测试；ContractTests 校验 OpenAPI/Contracts。</td><td>业务层无平台分支；契约破坏阻断合并；不可用能力有降级提示。</td></tr>
+  <tr><td><b>UI</b></td><td>主窗口、设置、提交、合并、终端、DB 网格、录屏对话框。</td><td>UI Headless（基线；非 .NET 栈用 Playwright/Qt Test）；100/125/150/200% × 中英文 × 浅/深色截图基线。</td><td>无截断/重叠/非预期横向滚动；主题切换不丢状态。</td></tr>
+  <tr><td><b>端到端</b></td><td>打开→提交→push→冲突→恢复；DB 连接→查询→导出；SSH→SFTP；录屏→导出。</td><td>脚本化真实仓库/容器/远端；三平台真机。</td><td>关键链路可重复；失败有可读恢复路径。</td></tr>
+  <tr><td><b>性能</b></td><td>冷启动、100k 仓库、版本图帧、10 万行日志、1000 行结果、1080p30 录制。</td><td>固定基准机 + 基准仓库 + 录制样本。</td><td>PRD 第 9 章预算；回归超 10% 阻断合并。</td></tr>
+  <tr><td><b>安全</b></td><td>凭据、AskPass、命令注入、路径穿越、AI 脱敏、MCP 授权、供应链。</td><td>Secret Scanning、CodeQL、SBOM、依赖许可、红队用例。</td><td>凭据零明文；高危零未修；越权拒绝可审计。</td></tr>
+</table>
+
+<h3>7.1 Definition of Done</h3>
+<div class="cards">
+  <div class="card"><h4>代码</h4><p>合并进主干；至少 2 人评审；无新增高危告警；不留 TODO 作为交付。</p></div>
+  <div class="card"><h4>测试</h4><p>单测/集成/契约通过；P0 有成功+失败用例；性能不回归超 10%。</p></div>
+  <div class="card"><h4>证据</h4><p>演示脚本、截图/日志、性能数据、GWT 证据进测试库；口头完成不算。</p></div>
+  <div class="card"><h4>可恢复</h4><p>取消/超时/崩溃/重复操作有明确状态；危险操作有备份或确认。</p></div>
+  <div class="card"><h4>可解释</h4><p>错误分类可读；不支持的能力显式提示；不静默降级。</p></div>
+  <div class="card"><h4>可交付</h4><p>三平台能出包；安装/卸载/升级可逆；文档与发布说明同步。</p></div>
+</div>
+
+<h2 id="s8"><span class="num">08</span>风险、依赖与决策点</h2>
+<table>
+  <tr><th style="width:138px">风险</th><th style="width:52px">概率</th><th style="width:52px">影响</th><th style="width:190px">触发信号</th><th>应对</th><th style="width:88px">owner</th></tr>
+  <tr><td>109 条 P0 范围过大</td><td>高</td><td>高</td><td>G1 时 P0 完成率 <70%；关键路径连续两周延期。</td><td>冻结 P1；按列车分批内测；重排非关键 WP；必要时提 PRD 变更。</td><td>TL / 产品</td></tr>
+  <tr><td>C 层 DB 驱动/许可</td><td>中高</td><td>高</td><td>mac arm64 无驱动；Oracle/达梦/金仓许可不允许分发。</td><td>用户自备驱动/仅远程/降 P1；UI 明确标注；不假装支持。</td><td>DB 负责人</td></tr>
+  <tr><td>SSH 终端保真</td><td>中</td><td>高</td><td>vim/top/resize/IME 三平台有两台失败。</td><td>切 OpenSSH + PTY；接受打包复杂度；重估 WP-13 +3–6 人月。</td><td>SSH 负责人</td></tr>
+  <tr><td>Linux Wayland 录屏</td><td>中高</td><td>中高</td><td>Ubuntu 22.04 Wayland 拿不到 portal 流。</td><td>Linux 录屏降 P1 或 X11-only；改 PRD 并显式标注。</td><td>录屏负责人</td></tr>
+  <tr><td>100k 版本图性能</td><td>中</td><td>高</td><td>首屏 >2 s 或滚动帧 >16 ms。</td><td>优化自绘/虚拟化/文本布局；仍不达标则限制默认加载深度并明示。</td><td>Git/UI 负责人</td></tr>
+  <tr><td>macOS 公证/权限</td><td>中</td><td>中高</td><td>Gatekeeper 拒绝；录屏/终端权限弹窗不出现。</td><td>G0 前跑通签名样包；准备权限引导文案与降级。</td><td>DevOps</td></tr>
+  <tr><td>AI 成本/安全</td><td>中</td><td>中</td><td>上下文/工具调用成本失控；脱敏漏检。</td><td>BYOK 成本可见；脱敏红线用例；工具最小权限；审计可回滚。</td><td>AI 负责人</td></tr>
+  <tr><td>测试环境/关键人</td><td>中</td><td>中高</td><td>15 引擎/三平台真机排队；版本图/终端/录屏只有一人能改。</td><td>G0 锁定实验室与云资源；关键模块至少两人可接手；外部专家顾问。</td><td>QA / TL</td></tr>
+  <tr><td>服务面拖慢桌面 GA</td><td>中高</td><td>高</td><td>登录/策略/许可进入桌面主路径，服务 5xx 导致桌面不可用。</td><td>桌面本地 Git 与服务面解耦；断网缓存/宽限；服务面从 W8 并行；不许用假接口填缺口。</td><td>TL / 服务面 owner</td></tr>
+  <tr><td>ABP v10.6.1 / .NET 10 兼容</td><td>中</td><td>高</td><td>模块装配、EF Core 10、CQRS 装饰器或 Migration 出现阻塞缺陷。</td><td>W8 兼容 spike；锁版本；升级走 ADR；不把兼容风险带进 Stage 1。</td><td>后端 TL</td></tr>
+</table>
+
+<div class="warn"><b>决策点只有三个：</b>① G0 后选 A/B/C 哪套；② C 层 DB 和 Linux Wayland 是否作为“条件 P0”；③ 56 周是不是硬约束。三个问题不回答，排期就只能是纸面数字。回答之后，所有周报都按同一套基线对齐。</div>
+
+<h2 id="s9"><span class="num">09</span>治理与交付物</h2>
+<p class="lead">这份文档不是“看完就算”，而是项目的控制面。每个门、每个 WP、每条 P0 都要能追溯到任务、证据和负责人。</p>
+
+<table>
+  <tr><th style="width:140px">机制</th><th>规则</th><th style="width:220px">产物</th></tr>
+  <tr><td><b>ADR 日志</b></td><td>每个架构决定记录背景、选项、决定、后果；变更走新 ADR，不改旧记录。</td><td><span class="code">docs/adr/ADR-001..017</span></td></tr>
+  <tr><td><b>需求追踪</b></td><td>159 条需求逐条有 ID、WP、阶段、列车、验证方式、状态；P0 缺口周报显性列出。</td><td><span class="code">GitDesk-需求-工作包-追踪表-v1.2.csv</span></td></tr>
+  <tr><td><b>任务追踪</b></td><td>128 个任务有 owner、估算、依赖、验收、状态；每周更新剩余人日；服务面任务单列 WP-19/20/21。</td><td><span class="code">GitDesk-开发任务清单.csv</span></td></tr>
+  <tr><td><b>质量门</b></td><td>G0–G5 逐条证据；不过门不进下一阶段；P0 缺口不隐藏在发布说明外。</td><td>门评审记录 / 测试报告</td></tr>
+  <tr><td><b>变更控制</b></td><td>P0 变更必须“变更单 + PRD 修订 + 追踪表更新”；P1/P2 可让，P0 不私下让。</td><td>变更单 / PRD diff</td></tr>
+  <tr><td><b>月度 steering</b></td><td>只看关键路径、硬点关闭、P0 缺口；必要时重排，不靠加班填。</td><td>月度状态包</td></tr>
+</table>
+
+<h3>9.1 交付物清单</h3>
+<table>
+  <tr><th style="width:280px">文件</th><th>用途</th><th style="width:150px">状态</th></tr>
+  <tr><td><span class="code">GitDesk-产品需求文档-v0.9.2.html</span></td><td>需求基线：159 条 / 109 P0 / 22 模块 / 32 GWT。</td><td>本轮交付，待验收</td></tr>
+  <tr><td><span class="code">GitDesk-开发方案与实施计划-v1.0.html</span></td><td>架构、ADR、工作包、阶段、团队、风险的历史基线。</td><td>已交付，历史版</td></tr>
+  <tr><td><span class="code">GitDesk-功能开发方案与落地计划-v1.5.html</span></td><td>本文件：开发方案 + 清单 + A/B/C 落地评估 + 后端基线统一。</td><td>本轮交付</td></tr>
+  <tr><td><span class="code">GitDesk-需求-工作包-追踪表-v1.2.csv</span></td><td>159 条需求逐条映射 WP/阶段/列车/验证。</td><td>本轮交付</td></tr>
+  <tr><td><span class="code">GitDesk-开发任务清单.csv</span></td><td>128 个 WBS 任务、3,271 人日、依赖与验收。</td><td>本轮交付</td></tr>
+  <tr><td><span class="code">GitDesk-后端架构基线-v1.2.html</span></td><td>五层、CQRS、UoW、EF Core、租户与 P0 验收门。</td><td>本轮交付</td></tr>
+  <tr><td><span class="code">docs/adr/、测试计划、接口契约</span></td><td>W0–W2 产出；不假装已经存在。</td><td>待创建</td></tr>
+</table>
+
+<div class="footer">GitDesk v1.5 · 2026-11-18 · 依据 PRD v0.9.2 · 桌面 C#/Avalonia + 后端 .NET 10/ABP v10.6.1 · 人月/周数为工程估算，不是报价或排期承诺 · 所有 P0 变更必须回到 PRD 与追踪表</div>
+</main>
+</div>
+
+</body>
+</html>

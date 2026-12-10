@@ -1,0 +1,18 @@
+<Project>
+  <!--
+    中心包管理 (Central Package Management)
+    各 csproj 的 PackageReference 不再写 Version，版本统一在下列文件中维护。
+    分组：
+      - Directory.Packages.Volo.Abp.props   ABP / LeptonXLite
+      - Directory.Packages.Microsoft.props Microsoft / System / EF Core / SqlClient
+      - Directory.Packages.Other.props     其他第三方包
+  -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
+  </PropertyGroup>
+
+  <Import Project="Directory.Packages.Microsoft.props" />
+  <Import Project="Directory.Packages.Volo.Abp.props" />
+  <Import Project="Directory.Packages.Other.props" />
+</Project>

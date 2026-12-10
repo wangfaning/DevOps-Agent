@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GitDesk 后端架构基线 v1.0｜.NET 10 + ABP v10.6.1 + DDD/CQRS</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23171A1D'/%3E%3Cpath d='M14 18h36v8H36v22h-8V26H14z' fill='%23C08A4A'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@500;700&family=Noto+Sans+SC:wght@300;400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --paper:#EFEBE2;--doc:#FBF9F4;--ink:#17191C;--slate:#3E444A;--muted:#6B7076;
+  --line:#D6D0C2;--line2:#E6E0D4;--brass:#8C5B22;--blue:#2D5578;--red:#8A342C;
+  --mono:"JetBrains Mono",Consolas,monospace;--sans:"Noto Sans SC","Microsoft YaHei",sans-serif;
+  --serif:"Noto Serif SC","Songti SC",serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 14px/1.75 var(--sans);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:36px 24px 64px}
+.doc{background:var(--doc);border:1px solid var(--line);box-shadow:0 22px 60px rgba(23,25,28,.06);padding:54px 58px 72px}
+.kicker{font:600 11px/1.4 var(--mono);letter-spacing:.12em;color:var(--brass);text-transform:uppercase}
+h1{font:700 34px/1.25 var(--serif);margin:10px 0 10px;letter-spacing:-.01em}
+.sub{max-width:860px;color:var(--slate);font-size:14.5px;margin:0 0 22px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 26px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0;margin-bottom:28px}
+.meta div{display:flex;gap:8px;align-items:baseline;font-size:12px}
+.meta span{color:var(--muted)}
+.meta b{font-weight:500;color:var(--ink)}
+.verdict{border-left:3px solid var(--brass);background:#F6F1E6;padding:14px 18px;margin:0 0 26px}
+.verdict b{font-weight:700}
+.verdict p{margin:6px 0 0;color:var(--slate)}
+h2{font:700 21px/1.35 var(--serif);margin:34px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h2 .n{font:600 11px var(--mono);color:var(--brass);margin-right:9px;vertical-align:2px}
+h3{font:600 15px/1.4 var(--sans);margin:22px 0 8px;color:var(--ink)}
+p{margin:8px 0;color:var(--slate)}
+.lead{font-size:14.5px;color:var(--slate);max-width:900px}
+.small{font-size:12.5px;color:var(--muted)}
+table{width:100%;table-layout:fixed;border-collapse:collapse;margin:12px 0 18px;font-size:12.6px}
+th{background:#F1EDE3;color:var(--ink);font-weight:600;text-align:left;padding:8px 9px;border-bottom:1px solid #CEC6B5;vertical-align:top}
+td{padding:7px 9px;border-bottom:1px solid var(--line2);vertical-align:top;word-break:break-word}
+tr:last-child td{border-bottom:0}
+code,.mono{font-family:var(--mono);font-size:12px}
+.code{background:#F2EEE5;border:1px solid #E0D8C8;padding:1px 5px;font:12px var(--mono);color:#25313D;white-space:nowrap}
+.p0{font:600 11px var(--mono);color:#7A302A;background:#FAF1EF;border:1px solid #D9B8B2;padding:1px 5px;white-space:nowrap}
+.p1{font:600 11px var(--mono);color:#24496F;background:#EFF4F9;border:1px solid #B9C9D9;padding:1px 5px;white-space:nowrap}
+.note{border-top:1px solid var(--line);padding-top:10px;margin:14px 0;color:var(--slate);font-size:12.6px}
+.warn{background:#FBF2EF;border:1px solid #E4C9C2;padding:12px 15px;margin:14px 0;color:#5D2A25;font-size:13px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:12px 0 18px}
+.grid2>div{border:1px solid var(--line);background:#F7F4EC;padding:12px 14px;min-width:0}
+.grid2 b{display:block;font-size:13px;margin-bottom:4px}
+.grid2 p{margin:2px 0;font-size:12.6px}
+.diagram{border:1px solid var(--line);background:#FCFAF5;padding:16px 14px;margin:14px 0 18px;overflow:auto}
+.diagram svg{display:block;width:100%;min-width:760px;height:auto}
+.pipe{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:12px 0 14px}
+.pipe div{border:1px solid var(--line);background:#F7F4EC;padding:10px 8px;min-width:0;text-align:center;font-size:11.5px;line-height:1.45}
+.pipe div b{display:block;font-size:12px;color:var(--ink);margin-bottom:2px}
+.pipe .accent{border-color:#B9C9D9;background:#F0F5FA}
+.pipe .final{border-color:#D9B8B2;background:#FAF1EF}
+.tree{background:#F4F0E6;border:1px solid var(--line);padding:14px 16px;overflow:auto;font:12px/1.75 var(--mono);color:#28323B;white-space:pre}
+.tree .c{color:#7A7F74}
+.rule{display:flex;gap:12px;align-items:flex-start;border-top:1px solid var(--line2);padding:10px 0}
+.rule .k{flex:0 0 86px;font:600 11px var(--mono);color:var(--brass)}
+.rule .v{flex:1;min-width:0;font-size:13px;color:var(--slate)}
+footer{margin-top:34px;padding-top:14px;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted)}
+@media(max-width:900px){
+  .wrap{padding:16px 10px 36px}
+  .doc{padding:30px 20px 40px}
+  h1{font-size:27px}
+  .grid2{grid-template-columns:1fr}
+  .pipe{grid-template-columns:1fr 1fr}
+  table{font-size:12px}
+}
+@media print{
+  body{background:#fff}.wrap{padding:0}.doc{border:0;box-shadow:none;padding:0}
+  h2{page-break-after:avoid}table,.diagram{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="wrap"><main class="doc">
+<div class="kicker">ARCHITECTURE BASELINE / GITDESK SERVICE PLANE</div>
+<h1>GitDesk 后端架构基线<br><span style="font-size:22px;color:var(--slate)">.NET 10 · ABP v10.6.1 · DDD + CQRS</span></h1>
+<p class="sub">这份文档不是“再画一张架构图”，而是把后端框架从“已取消的旧方案”改为可执行、可验收、可排期的 P0 基线。结论先说：桌面端仍以本地 Git 闭环为第一优先级；服务面按 ABP v10.6.1 模块化单体交付，严格五层、CQRS 总线、UnitOfWork 统一事务边界。</p>
+
+<div class="meta">
+  <div><span>依据</span><b>GitDesk PRD v0.9.1 / 开发方案 v1.3</b></div>
+  <div><span>文档版本</span><b>v1.0</b></div>
+  <div><span>日期</span><b>2026-11-18</b></div>
+  <div><span>定位</span><b>P0 服务面；桌面离线优先</b></div>
+</div>
+
+<div class="verdict">
+  <b>一句话口径：</b>桌面端 P0 不依赖网络完成打开、提交、分支、合并、推送与回滚；服务面 P0 承担身份/租户、工作区、策略、审计、插件分发、许可六类能力。服务不可用时，桌面端按缓存与宽限期降级，不阻断本地 Git 闭环。
+</div>
+
+<h2><span class="n">00</span>口径变更：旧结论作废，新基线生效</h2>
+<p class="lead">旧版 PRD/方案把“零服务端、原 ABP 方案已取消”写成产品决定。本轮按用户最新要求，恢复服务端并锁定框架规范；旧表述不再作为研发依据。</p>
+<table>
+  <colgroup><col style="width:22%"><col style="width:34%"><col style="width:44%"></colgroup>
+  <tr><th>维度</th><th>旧口径（v0.9 / v1.2）</th><th>新口径（本基线）</th></tr>
+  <tr><td>服务端</td><td>零服务端；不建账号、网关、微服务</td><td><b>P0 服务面</b>；ABP v10.6.1 模块化单体；不做微服务与消息队列</td></tr>
+  <tr><td>后端框架</td><td>ABP / LINGYUN 基线已取消</td><td><b>.NET 10 + ABP v10.6.1</b>；DDD + CQRS；EF Core 10</td></tr>
+  <tr><td>分层</td><td>未定义</td><td><b>Domain / Application / Contracts / EFCore / HttpApi</b> 五层，单向依赖</td></tr>
+  <tr><td>事务</td><td>本地 SQLite 事务</td><td><b>UnitOfWork 装饰器</b>统一命令事务边界；查询不包事务</td></tr>
+  <tr><td>桌面关系</td><td>完全离线</td><td><b>本地优先 + 服务面可选降级</b>；断网仍可完成本地 Git 闭环</td></tr>
+</table>
+
+<h2><span class="n">01</span>服务面边界：做什么，不做什么</h2>
+<div class="grid2">
+  <div><b>P0 必须做</b><p>身份与租户、成员与角色、团队工作区与资源元数据、策略模板与下发、审计采集与查询、插件/模板分发、许可与席位、离线缓存与降级。</p></div>
+  <div><b>明确不做</b><p>Git 托管、代码托管、CI/CD、仓库内容上传、服务端执行 Git、IDE 替代、移动端、多人实时协同编辑、云录制/直播、模型内容中转。</p></div>
+</div>
+<table>
+  <colgroup><col style="width:16%"><col style="width:26%"><col style="width:32%"><col style="width:26%"></colgroup>
+  <tr><th>域</th><th>服务面职责</th><th>桌面端职责</th><th>失败边界</th></tr>
+  <tr><td>Identity / Tenant</td><td>OIDC 登录、租户、成员、角色、邀请</td><td>令牌安全存储、租户切换、离线宽限</td><td>登录失败不阻断本地 Git；只阻断团队能力</td></tr>
+  <tr><td>Workspace</td><td>团队、资源注册、标签、权限</td><td>只上传元数据；不上传仓库内容与凭据明文</td><td>服务不可用时用本地缓存树</td></tr>
+  <tr><td>Policy</td><td>策略模板、版本、分配、签名下发</td><td>本地预检、缓存、冲突提示</td><td>策略拉取失败保留上一版并告警</td></tr>
+  <tr><td>Audit</td><td>事件采集、哈希链、查询、导出、留存</td><td>本地审计 + Outbox 补传</td><td>断网继续本地记录，恢复后幂等补传</td></tr>
+  <tr><td>Registry</td><td>插件包签名、版本、撤回、索引</td><td>下载校验、离线索引、撤回生效</td><td>签名失败拒绝安装，不静默降级</td></tr>
+  <tr><td>License</td><td>计划、席位、权益、激活、宽限</td><td>权益缓存、离线许可、功能门禁</td><td>超限/过期只降团队能力，不锁本地 Git</td></tr>
+</table>
+
+<h2><span class="n">02</span>严格五层：依赖只能向下，不能回指</h2>
+<div class="diagram" aria-label="五层依赖关系图">
+<svg viewBox="0 0 1000 400" role="img">
+  <defs>
+    <marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0l8 4-8 4z" fill="#2D5578"/></marker>
+  </defs>
+  <rect x="30" y="26" width="940" height="58" fill="#FAF1EF" stroke="#D9B8B2"/>
+  <text x="52" y="50" font-family="Noto Sans SC" font-size="15" font-weight="700" fill="#5D2A25">HttpApi</text>
+  <text x="52" y="70" font-family="Noto Sans SC" font-size="12" fill="#6B7076">Controller / Endpoint / Auth filter / OpenAPI / 异常映射；不写业务规则</text>
+  <rect x="30" y="112" width="940" height="58" fill="#F0F5FA" stroke="#B9C9D9"/>
+  <text x="52" y="136" font-family="Noto Sans SC" font-size="15" font-weight="700" fill="#24496F">Contracts</text>
+  <text x="52" y="156" font-family="Noto Sans SC" font-size="12" fill="#6B7076">DTO / Command / Query / ErrorCode / IntegrationEvent / API 版本；桌面与服务面共用</text>
+  <rect x="30" y="198" width="940" height="58" fill="#F6F1E6" stroke="#D9C7A7"/>
+  <text x="52" y="222" font-family="Noto Sans SC" font-size="15" font-weight="700" fill="#6B4419">Application</text>
+  <text x="52" y="242" font-family="Noto Sans SC" font-size="12" fill="#6B7076">CommandBus / QueryBus / Handler / 校验 / 授权 / UoW 装饰器；编排用例</text>
+  <rect x="30" y="284" width="940" height="58" fill="#F4F0E6" stroke="#CFC6B2"/>
+  <text x="52" y="308" font-family="Noto Sans SC" font-size="15" font-weight="700" fill="#3E444A">Domain</text>
+  <text x="52" y="328" font-family="Noto Sans SC" font-size="12" fill="#6B7076">聚合 / 实体 / 值对象 / 领域事件 / 仓储接口 / 不变量；不依赖 EF、ABP、Http</text>
+  <rect x="30" y="370" width="940" height="24" fill="#EFEBE2" stroke="#D6D0C2"/>
+  <text x="52" y="387" font-family="Noto Sans SC" font-size="11.5" fill="#6B7076">EFCore：DbContext / Fluent 映射 / Repository 实现 / Migration / Outbox；只实现 Domain 与 Application 的契约</text>
+  <path d="M500 84v26" stroke="#2D5578" stroke-width="1.5" marker-end="url(#a)"/>
+  <path d="M500 170v26" stroke="#2D5578" stroke-width="1.5" marker-end="url(#a)"/>
+  <path d="M500 256v26" stroke="#2D5578" stroke-width="1.5" marker-end="url(#a)"/>
+  <path d="M500 342v26" stroke="#2D5578" stroke-width="1.5" marker-end="url(#a)"/>
+  <text x="512" y="101" font-family="JetBrains Mono" font-size="10" fill="#6B7076">depends on</text>
+  <text x="512" y="187" font-family="JetBrains Mono" font-size="10" fill="#6B7076">depends on</text>
+  <text x="512" y="273" font-family="JetBrains Mono" font-size="10" fill="#6B7076">depends on</text>
+  <text x="512" y="359" font-family="JetBrains Mono" font-size="10" fill="#6B7076">implements</text>
+</svg>
+</div>
+<table>
+  <colgroup><col style="width:14%"><col style="width:30%"><col style="width:28%"><col style="width:28%"></colgroup>
+  <tr><th>层</th><th>允许引用</th><th>禁止引用</th><th>强制检查</th></tr>
+  <tr><td>Domain</td><td>BCL、领域内类型</td><td>EF Core、ABP Application、HttpApi、Contracts</td><td>ArchUnit：Domain 不得引用 EF/Http/Application</td></tr>
+  <tr><td>Application</td><td>Domain、Contracts、ABP 抽象</td><td>EF Core 实现、HttpApi、Controller</td><td>Handler 只依赖仓储接口与 UoW 抽象</td></tr>
+  <tr><td>Contracts</td><td>BCL、序列化特性</td><td>Domain、EF Core、HttpApi</td><td>契约包可被桌面端独立引用</td></tr>
+  <tr><td>EFCore</td><td>Domain、Application 抽象、EF Core 10</td><td>HttpApi、Controller</td><td>Fluent 映射；Repository 只实现接口</td></tr>
+  <tr><td>HttpApi</td><td>Application、Contracts</td><td>直接引用 DbContext / 聚合</td><td>Controller 只做协议转换与授权</td></tr>
+</table>
+
+<h2><span class="n">03</span>CQRS 管线：命令走总线，查询不进事务</h2>
+<p class="lead">命令与查询不是“两个文件夹”，而是两条不同的执行语义：命令必须经过校验、授权、事务、Outbox；查询只读、不跟踪、不包事务。所有横切关注点用装饰器实现，Handler 只保留业务编排。</p>
+<div class="pipe">
+  <div class="accent"><b>1. Command</b>契约进入 CommandBus</div>
+  <div><b>2. Validation</b>FluentValidation / 领域前置校验</div>
+  <div><b>3. Authorization</b>权限、租户、资源归属</div>
+  <div><b>4. UnitOfWork</b>开启事务、环境事务</div>
+  <div><b>5. Handler</b>聚合行为、仓储、Outbox</div>
+  <div class="final"><b>6. Commit</b>成功提交 / 异常回滚</div>
+</div>
+<div class="pipe">
+  <div class="accent"><b>1. Query</b>契约进入 QueryBus</div>
+  <div><b>2. Authorization</b>只读权限与租户过滤</div>
+  <div><b>3. Handler</b>读模型 / NoTracking 查询</div>
+  <div><b>4. Projection</b>投影到 DTO</div>
+  <div><b>5. Cache</b>可选短缓存</div>
+  <div class="final"><b>6. Return</b>不提交、不回滚</div>
+</div>
+<table>
+  <colgroup><col style="width:20%"><col style="width:40%"><col style="width:40%"></colgroup>
+  <tr><th>装饰器</th><th>职责</th><th>顺序 / 规则</th></tr>
+  <tr><td>Validation</td><td>契约字段、跨字段、领域前置条件</td><td>最外层；失败不进入授权与事务</td></tr>
+  <tr><td>Authorization</td><td>租户、角色、资源归属、功能权益</td><td>校验之后、事务之前；查询同样经过</td></tr>
+  <tr><td>UnitOfWork</td><td>开启/提交/回滚；环境事务复用</td><td>只包命令；嵌套调用复用外层，不重复提交</td></tr>
+  <tr><td>Outbox</td><td>领域事件写入 Outbox，事务内落库</td><td>与业务写入同一事务；提交后异步派发</td></tr>
+  <tr><td>Idempotency</td><td>客户端幂等键去重</td><td>命令入口；同一键返回首次结果</td></tr>
+  <tr><td>Logging / Metrics</td><td>结构化日志、耗时、失败分类</td><td>最外层包裹；不记录令牌与仓库内容</td></tr>
+</table>
+<div class="note"><b>总线契约：</b><span class="code">ICommandBus.Send&lt;TCommand&gt;</span> 与 <span class="code">IQueryBus.Query&lt;TQuery,TResult&gt;</span> 只暴露契约类型，不暴露 Handler。Handler 通过模块注册发现；禁止在 Controller 里直接 new Handler 或直接调 DbContext。</div>
+
+<h2><span class="n">04</span>工程目录：一个解决方案，模块化单体</h2>
+<pre class="tree">GitDesk.Server/
+├── src/
+│   ├── GitDesk.Server.Domain/                 <span class="c"># 聚合、值对象、领域事件、仓储接口</span>
+│   ├── GitDesk.Server.Application/            <span class="c"># CommandBus/QueryBus、Handler、装饰器</span>
+│   ├── GitDesk.Server.Contracts/              <span class="c"># DTO、命令/查询、错误码、OpenAPI 契约</span>
+│   ├── GitDesk.Server.EntityFrameworkCore/    <span class="c"># DbContext、Fluent 映射、Repository、Migration</span>
+│   ├── GitDesk.Server.HttpApi/                <span class="c"># Controller/Endpoint、认证、异常映射</span>
+│   ├── GitDesk.Server.HttpApi.Host/           <span class="c"># 组合根、模块装配、配置</span>
+│   └── Modules/
+│       ├── Identity/  Workspace/  Policy/
+│       ├── Audit/     Registry/   License/
+│       └── 每个模块只暴露 Application + Contracts，内部五层自洽
+├── test/
+│   ├── ArchitectureTests/                     <span class="c"># 分层依赖、命名、Handler 规则</span>
+│   ├── UnitTests/  IntegrationTests/          <span class="c"># Testcontainers + 真实数据库</span>
+│   └── ContractTests/                         <span class="c"># OpenAPI 与桌面客户端契约</span>
+├── build/                                     <span class="c"># Dockerfile、Compose、Migration 脚本</span>
+└── docs/                                      <span class="c"># ADR、模块边界、错误码、运维手册</span></pre>
+<div class="note"><b>模块化单体，不是微服务：</b>每个限界上下文是一个 ABP Module，独立 DbContext/Migration/Contracts；进程仍是一个 Host。这样保留模块边界与独立迁移，又不引入网关、服务发现、分布式事务与消息队列。</div>
+
+<h2><span class="n">05</span>EF Core 10：Fluent 映射 + Migration</h2>
+<table>
+  <colgroup><col style="width:18%"><col style="width:44%"><col style="width:38%"></colgroup>
+  <tr><th>规则</th><th>做法</th><th>验收</th></tr>
+  <tr><td>映射方式</td><td>只用 <span class="code">IEntityTypeConfiguration&lt;T&gt;</span> Fluent API；禁止 Data Annotation 配表</td><td>Domain 无 EF 特性；映射集中在 EFCore 层</td></tr>
+  <tr><td>聚合持久化</td><td>聚合根与子实体显式映射；值对象用 Owned Type / Converter</td><td>聚合不变量在保存后仍成立</td></tr>
+  <tr><td>迁移</td><td>每个模块独立 Migration；迁移脚本纳入 CI；禁止运行时自动迁移生产库</td><td>空库可一键建库；旧库可重复升级</td></tr>
+  <tr><td>查询</td><td>命令用跟踪聚合；查询用 <span class="code">AsNoTracking</span> + 投影 DTO</td><td>查询不加载聚合；无 N+1</td></tr>
+  <tr><td>并发</td><td>聚合根带版本/时间戳；冲突返回 409 与可重试提示</td><td>并发更新不静默覆盖</td></tr>
+  <tr><td>租户</td><td>全局 QueryFilter 按 TenantId；写入强制校验租户</td><td>跨租户查询零命中；越权测试全过</td></tr>
+</table>
+
+<h2><span class="n">06</span>UnitOfWork：唯一事务边界</h2>
+<div class="rule"><div class="k">入口</div><div class="v">命令进入 <span class="code">UnitOfWorkCommandDecorator</span>，由 <span class="code">IUnitOfWorkManager.Begin(requiresNew:true, isTransactional:true)</span> 开启事务；查询不进入该装饰器。</div></div>
+<div class="rule"><div class="k">复用</div><div class="v">同一请求内嵌套命令复用环境事务；只有最外层负责 Commit。禁止 Handler 内手动 Begin/Commit，除非是明确的独立事务用例并在 ADR 记录。</div></div>
+<div class="rule"><div class="k">失败</div><div class="v">任何异常回滚；领域异常映射为业务错误码，基础设施异常映射为 5xx；回滚后不留下半完成聚合与 Outbox 记录。</div></div>
+<div class="rule"><div class="k">事件</div><div class="v">领域事件在同一事务写入 Outbox；提交后由后台派发。派发失败可重试，消费端必须幂等。</div></div>
+<div class="rule"><div class="k">幂等</div><div class="v">客户端带幂等键；服务端在事务内落幂等记录，重复请求返回首次结果，不重复写业务数据。</div></div>
+<div class="rule"><div class="k">测试</div><div class="v">每个聚合至少一组“成功提交 / 领域异常回滚 / 基础设施异常回滚 / 嵌套复用”测试；集成测试用真实数据库事务。</div></div>
+
+<h2><span class="n">07</span>HttpApi、认证与租户</h2>
+<table>
+  <colgroup><col style="width:18%"><col style="width:44%"><col style="width:38%"></colgroup>
+  <tr><th>主题</th><th>基线</th><th>硬约束</th></tr>
+  <tr><td>认证</td><td>ABP Identity + OpenIddict；桌面用 OIDC PKCE / 设备码</td><td>令牌不进日志、不进 argv、不落明文；刷新令牌可撤销</td></tr>
+  <tr><td>租户</td><td>ABP 多租户；共享库 + TenantId 过滤为 P0；独立库为 P2</td><td>跨租户越权为零；管理端点单独授权</td></tr>
+  <tr><td>授权</td><td>角色 + 权限 + 资源归属 + 权益检查</td><td>Controller 不写业务授权；统一在 Authorization 装饰器</td></tr>
+  <tr><td>API</td><td>REST + OpenAPI 3；Contracts 版本化</td><td>破坏性变更升版本；桌面端可识别弃用</td></tr>
+  <tr><td>错误</td><td>统一错误码 + ProblemDetails；业务错误 4xx，基础设施 5xx</td><td>不把堆栈、SQL、令牌返回客户端</td></tr>
+  <tr><td>限流</td><td>按用户/租户/IP；登录与审计写入单独限额</td><td>429 可重试；不误伤离线补传</td></tr>
+</table>
+
+<h2><span class="n">08</span>P0 验收门：不是“能跑”，而是“可审计”</h2>
+<table>
+  <colgroup><col style="width:18%"><col style="width:46%"><col style="width:36%"></colgroup>
+  <tr><th>门</th><th>必须提交的证据</th><th>不通过时</th></tr>
+  <tr><td>G-A 分层</td><td>ArchUnit 报告：五层依赖零违规；Domain 无 EF/Http 引用；Controller 无 DbContext。</td><td>阻断合并；不允许“先欠着”。</td></tr>
+  <tr><td>G-B 事务</td><td>成功/领域异常/基础设施异常/嵌套复用四组测试；Outbox 不丢事件。</td><td>回退到设计；不允许 Handler 手动补事务。</td></tr>
+  <tr><td>G-C 契约</td><td>OpenAPI 与 Contracts 包一致；桌面端契约测试通过；错误码可映射。</td><td>升版本或修契约；不允许客户端猜字段。</td></tr>
+  <tr><td>G-D 租户</td><td>跨租户读写零命中；邀请/角色/资源归属越权测试全过。</td><td>阻断发布；安全缺陷按 P0 处理。</td></tr>
+  <tr><td>G-E 离线</td><td>断网启动、策略缓存、审计补传、许可宽限、插件离线索引五条场景全过。</td><td>降级为“本地可用、团队能力不可用”，并在 UI 明示。</td></tr>
+</table>
+
+<h2><span class="n">09</span>WBS 映射与排期影响</h2>
+<p class="lead">服务面进入 P0 后，程序从 108 个任务 / 2,641 人日 / 约 121.5 人月，增至 <b>128 个任务 / 3,271 人日 / 约 150.5 人月</b>；新增 20 个任务，集中在 WP-19 / WP-20 / WP-21。桌面团队 13–14 FTE 不变，服务面增 4 FTE，程序峰值 17–18 FTE；GA 仍按 W64 基线，服务面从 W8 并行开工、W52 前完成集成。</p>
+<table>
+  <colgroup><col style="width:14%"><col style="width:24%"><col style="width:12%"><col style="width:14%"><col style="width:36%"></colgroup>
+  <tr><th>工作包</th><th>名称</th><th>任务</th><th>人日</th><th>退出条件</th></tr>
+  <tr><td>WP-19</td><td>服务面底座（ABP v10.6.1）</td><td>9</td><td>210</td><td>五层骨架、CQRS 总线、UoW、EF Core、认证、架构测试</td></tr>
+  <tr><td>WP-20</td><td>服务面业务模块</td><td>6</td><td>300</td><td>身份/租户、工作区、策略、审计、插件、许可六域闭环</td></tr>
+  <tr><td>WP-21</td><td>桌面-服务面集成</td><td>5</td><td>120</td><td>登录、缓存、补传、权益门禁、E2E 与灰度回滚</td></tr>
+  <tr><td colspan="2"><b>合计</b></td><td><b>20</b></td><td><b>630</b></td><td><b>新增 30.0 人月；程序总计 150.5 人月</b></td></tr>
+</table>
+<div class="warn"><b>排期前提：</b>GA W64 不变的前提是服务面 4 FTE 从 W8 并行开工，且 W30 前冻结 Contracts、W44 前完成六域主链路、W52 前完成离线与租户隔离验收。若服务面只有 3 FTE，建议 GA 顺延到 W68–W72，或把插件分发/许可降 P1；不允许用“桌面端先假装有服务”填缺口。</div>
+
+<h2><span class="n">10</span>主要风险与裁决</h2>
+<table>
+  <colgroup><col style="width:24%"><col style="width:34%"><col style="width:42%"></colgroup>
+  <tr><th>风险</th><th>影响</th><th>裁决</th></tr>
+  <tr><td>服务面拖慢桌面 GA</td><td>P0 主路径被后端阻塞</td><td>桌面本地 Git 闭环与登录/团队能力解耦；服务故障只降团队能力，不锁本地 Git</td></tr>
+  <tr><td>ABP 版本/依赖升级</td><td>v10.6.1 与 .NET 10 / EF Core 10 兼容性</td><td>W8 做 2 周兼容 spike；锁版本；升级走 ADR，不在功能分支顺手升</td></tr>
+  <tr><td>多租户越权</td><td>数据泄露，P0 安全事故</td><td>全局 QueryFilter + 写入租户校验 + 越权测试；任一失败阻断发布</td></tr>
+  <tr><td>事务边界被绕过</td><td>半完成数据、Outbox 丢事件</td><td>UoW 只在装饰器；Handler 禁止手动 Begin/Commit；架构测试拦截</td></tr>
+  <tr><td>契约破坏桌面端</td><td>客户端升级不同步</td><td>Contracts 版本化；弃用期；桌面端契约测试进 CI</td></tr>
+  <tr><td>离线策略冲突</td><td>团队策略与本地配置不一致</td><td>服务端版本优先；本地只读缓存；冲突显式提示，不静默覆盖</td></tr>
+</table>
+
+<div class="note"><b>与旧文档的关系：</b>本基线是后续 PRD v0.9.1、方案 v1.3、WBS 128 任务的唯一后端口径。旧版“零服务端 / ABP 已取消 / 不建账号”的表述仅作为历史记录保留，不再作为评审依据。</div>
+
+<footer>GitDesk 后端架构基线 v1.0 · 2026-11-18 · 适用 .NET 10 / ABP v10.6.1 / EF Core 10 · 评审通过后冻结为后端 ADR-012～016</footer>
+</main></div>
+</body>
+</html>
