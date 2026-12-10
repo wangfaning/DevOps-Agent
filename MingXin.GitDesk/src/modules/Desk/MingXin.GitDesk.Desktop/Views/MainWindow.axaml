@@ -281,6 +281,30 @@
                                      TextWrapping="Wrap" IsVisible="{Binding HasProbeText}" />
                           <TextBlock Text="{Binding FetchText}" Classes="meta" FontSize="10"
                                      TextWrapping="Wrap" IsVisible="{Binding HasFetchText}" />
+                          <TextBlock Text="{Binding DiagnosisText}" Classes="meta" FontSize="10"
+                                     TextWrapping="Wrap"
+                                     Foreground="{DynamicResource RedBrush}"
+                                     IsVisible="{Binding HasDiagnosis}" />
+                          <TextBlock Text="{Binding CredentialGuardText}" Classes="meta" FontSize="10"
+                                     TextWrapping="Wrap"
+                                     Foreground="{DynamicResource RedBrush}"
+                                     IsVisible="{Binding HasCredentialGuardText}" />
+                          <TextBlock Text="{Binding LockWarningText}" Classes="meta" FontSize="10"
+                                     TextWrapping="Wrap" IsVisible="{Binding HasLockWarning}" />
+                          <TextBlock Text="{Binding RetryText}" Classes="meta" FontSize="10"
+                                     TextWrapping="Wrap" IsVisible="{Binding HasRetryText}" />
+                          <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,4,0,0"
+                                      IsVisible="{Binding HasDiagnosis}">
+                            <Button Content="{Binding RetryLabel}" Classes="ghost" FontSize="10"
+                                    Height="20" MinWidth="0" Padding="7,0"
+                                    IsVisible="{Binding CanRetry}"
+                                    Command="{Binding RetryCommand}"
+                                    ToolTip.Tip="可重试的失败（超时 / 断线 / 代理）才给这个入口，最多 3 次，间隔递增" />
+                            <Button Content="诊断包" Classes="ghost" FontSize="10"
+                                    Height="20" MinWidth="0" Padding="7,0"
+                                    Command="{Binding DiagnosticsCommand}"
+                                    ToolTip.Tip="连续失败时导出诊断包：把这条远端、最近日志和版本一起打包" />
+                          </StackPanel>
                         </StackPanel>
                         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4">
                           <Button Content="{Binding TestLabel}" Classes="ghost"
@@ -293,6 +317,10 @@
                                   IsEnabled="{Binding !IsBusy}"
                                   ToolTip.Tip="git fetch：只更新远端跟踪分支，不动本地分支、索引与工作区"
                                   Command="{Binding FetchCommand}" />
+                          <Button Content="凭据" Classes="ghost"
+                                  Height="22" MinWidth="0" Padding="8,0" FontSize="11"
+                                  ToolTip.Tip="给这台主机存/换凭据：只进系统凭据库，不写配置、不落日志"
+                                  Command="{Binding CredentialsCommand}" />
                         </StackPanel>
                       </Grid>
                     </DataTemplate>
@@ -2011,6 +2039,57 @@
             <Button Content="关闭" Command="{Binding CloseCommitHookCommand}" IsCancel="True" />
           </StackPanel>
         </StackPanel>
+      </Border>
+    </Grid>
+
+    <!-- ===== 远端凭据（只进系统凭据库；界面上永远不回填秘密值） ===== -->
+    <Grid Grid.RowSpan="3" IsVisible="{Binding IsCredentialOpen}" Background="#66000000">
+      <Border Classes="card" Width="620" Padding="22"
+              HorizontalAlignment="Center" VerticalAlignment="Center">
+        <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto">
+          <StackPanel Spacing="3">
+            <TextBlock Text="远端凭据" Classes="h3" />
+            <TextBlock x:Name="CredentialHintText" Text="{Binding CredentialHint}" Classes="muted" TextWrapping="Wrap" />
+          </StackPanel>
+
+          <Grid Grid.Row="1" ColumnDefinitions="Auto,*" Margin="0,12,0,0">
+            <TextBlock Text="主机" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" />
+            <TextBox Grid.Column="1" x:Name="CredentialHostBox" Text="{Binding CredentialHost}" Height="28" FontSize="12"
+                     Watermark="github.com" />
+          </Grid>
+
+          <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto,*" Margin="0,8,0,0">
+            <TextBlock Text="用户名" Classes="label" VerticalAlignment="Center" Margin="0,0,8,0" />
+            <TextBox Grid.Column="1" x:Name="CredentialUserBox" Text="{Binding CredentialUserName}" Height="28" FontSize="12"
+                     Watermark="git 用户名" />
+            <TextBlock Grid.Column="2" Text="令牌 / 口令" Classes="label" VerticalAlignment="Center" Margin="12,0,8,0" />
+            <TextBox Grid.Column="3" x:Name="CredentialSecretBox" Text="{Binding CredentialSecret}" Height="28" FontSize="12"
+                     PasswordChar="●" Watermark="只写不读，保存后清空" />
+          </Grid>
+
+          <StackPanel Grid.Row="3" Spacing="4" Margin="0,10,0,0">
+            <CheckBox x:Name="CredentialTokenCheck" Content="这是个人访问令牌（不是账号口令）"
+                      IsChecked="{Binding CredentialIsToken}" FontSize="12" />
+            <TextBlock Text="{Binding CredentialBackendText}" Classes="meta" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding CredentialResultText}" Classes="meta" TextWrapping="Wrap"
+                       IsVisible="{Binding ShowCredentialOk}" />
+            <TextBlock Text="{Binding CredentialResultText}" Classes="meta" TextWrapping="Wrap"
+                       Foreground="{DynamicResource RedBrush}"
+                       IsVisible="{Binding ShowCredentialError}" />
+          </StackPanel>
+
+          <StackPanel Grid.Row="4" Orientation="Horizontal" Spacing="6" Margin="0,12,0,0">
+            <Button x:Name="SaveCredentialButton" Content="保存到凭据库" Classes="primary" FontSize="12"
+                    Command="{Binding SaveCredentialCommand}" />
+            <Button x:Name="DeleteCredentialButton" Content="删除这条" Classes="ghost" FontSize="12"
+                    Foreground="{DynamicResource RedBrush}"
+                    Command="{Binding DeleteCredentialCommand}" />
+            <Button x:Name="CloseCredentialButton" Content="关闭" Classes="ghost" FontSize="12"
+                    Command="{Binding CloseCredentialPanelCommand}" />
+            <TextBlock Text="同一凭据连续失败 3 次会自动停下，不再撞账号。" Classes="meta"
+                       VerticalAlignment="Center" Margin="4,0,0,0" />
+          </StackPanel>
+        </Grid>
       </Border>
     </Grid>
 

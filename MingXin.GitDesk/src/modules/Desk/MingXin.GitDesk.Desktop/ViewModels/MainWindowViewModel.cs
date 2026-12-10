@@ -124,6 +124,12 @@ public partial class MainWindowViewModel : ObservableObject
     private readonly DesktopOptions _options;
     private readonly LocalGitService _gitService = new();
     private readonly GitDeskLogger _logger = new();
+
+    /// <summary>远端凭据：优先 Windows 凭据管理器，拿不到就降级 DPAPI 加密文件；口令只在内存与凭据库之间走。</summary>
+    private readonly GitDeskCredentialStore _credentialStore = new();
+
+    /// <summary>同一凭据连续失败计数；到 3 次停止自动重试，避免企业环境把账号刷锁。</summary>
+    private readonly GitDeskCredentialGuard _credentialGuard = new();
     private readonly RecentRepositoryStore _recentStore;
     private readonly List<WorkspaceItemViewModel> _allWorkspaces = [];
 
@@ -754,6 +760,128 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty] private string _loginError = string.Empty;
     [ObservableProperty] private string _loginServerText = string.Empty;
     [ObservableProperty] private string _loginActionText = "登录";
+
+    // ---------- M5 远端凭据 ----------
+
+    [ObservableProperty] private bool _isCredentialOpen;
+    [ObservableProperty] private string _credentialHost = string.Empty;
+    [ObservableProperty] private string _credentialUserName = string.Empty;
+    [ObservableProperty] private string _credentialSecret = string.Empty;
+    [ObservableProperty] private bool _credentialIsToken = true;
+    [ObservableProperty] private string _credentialBackendText = string.Empty;
+    [ObservableProperty] private string _credentialHint = string.Empty;
+    [ObservableProperty] private string _credentialResultText = string.Empty;
+    [ObservableProperty] private bool _hasCredentialResult;
+    [ObservableProperty] private bool _isCredentialError;
+
+    /// <summary>开面板：默认带到当前仓库第一个远端的主机，并把已有凭据的用户名带出来（秘密值不回填）。</summary>
+    [RelayCommand]
+    private void OpenCredentialPanel()
+    {
+        var host = GitDeskCredentialStore.NormalizeHost(RepositoryRemotes.FirstOrDefault()?.Remote.FetchUrl);
+        OpenCredentialFor(host);
+    }
+
+    private void OpenCredentialFor(string host)
+    {
+        CredentialHost = host;
+        CredentialBackendText = "凭据存放：" + _credentialStore.BackendText;
+        CredentialHint = "口令与令牌只进系统凭据库：不写 git 配置、不写日志、不出现在界面文本里。";
+        CredentialResultText = string.Empty;
+        HasCredentialResult = false;
+        IsCredentialError = false;
+
+        var saved = host.Length == 0 ? null : _credentialStore.Load(host);
+        CredentialUserName = saved?.UserName ?? string.Empty;
+        CredentialIsToken = saved?.IsToken ?? true;
+        CredentialSecret = string.Empty;
+        if (saved is not null)
+        {
+            CredentialResultText = $"这条主机已存过凭据：{saved.Display}。要换就覆盖保存。";
+            HasCredentialResult = true;
+            IsCredentialError = false;
+        }
+
+        IsCredentialOpen = true;
+    }
+
+    [RelayCommand]
+    private void CloseCredentialPanel()
+    {
+        IsCredentialOpen = false;
+        CredentialSecret = string.Empty;
+    }
+
+    [RelayCommand]
+    private void SaveCredential()
+    {
+        var host = GitDeskCredentialStore.NormalizeHost(CredentialHost);
+        if (host.Length == 0)
+        {
+            CredentialResultText = "先填一个主机，例如 github.com。";
+            HasCredentialResult = true;
+            IsCredentialError = true;
+            return;
+        }
+
+        if (CredentialUserName.Trim().Length == 0 || CredentialSecret.Length == 0)
+        {
+            CredentialResultText = "用户名和令牌（或口令）都要填。";
+            HasCredentialResult = true;
+            IsCredentialError = true;
+            return;
+        }
+
+        try
+        {
+            var credential = new GitDeskCredential(
+                host,
+                CredentialUserName.Trim(),
+                CredentialIsToken ? GitDeskCredential.TokenKind : GitDeskCredential.PasswordKind,
+                CredentialSecret);
+            var backend = _credentialStore.Save(credential);
+            _credentialGuard.Reset(host);
+            CredentialSecret = string.Empty;
+            CredentialHost = host;
+            CredentialBackendText = "凭据存放：" + (backend == GitDeskCredentialBackend.WindowsCredentialManager
+                ? "Windows 凭据管理器"
+                : "本地加密文件（DPAPI）");
+            CredentialResultText = $"已保存 {host} 的凭据（{credential.KindText}），失败计数已清零。";
+            HasCredentialResult = true;
+            IsCredentialError = false;
+            _logger.Info($"credential-saved host={host} backend={backend} kind={credential.Kind}");
+            StatusMessage = $"已保存 {host} 的凭据";
+        }
+        catch (Exception ex) when (ex is ArgumentException or IOException or UnauthorizedAccessException or System.Security.Cryptography.CryptographicException)
+        {
+            CredentialResultText = "保存失败：" + GitDeskRedactor.Redact(ex.Message);
+            HasCredentialResult = true;
+            IsCredentialError = true;
+            _logger.Error("credential-save-failed " + GitDeskRedactor.Redact(ex.Message));
+        }
+    }
+
+    [RelayCommand]
+    private void DeleteCredential()
+    {
+        var host = GitDeskCredentialStore.NormalizeHost(CredentialHost);
+        if (host.Length == 0)
+        {
+            CredentialResultText = "先填一个主机。";
+            HasCredentialResult = true;
+            IsCredentialError = true;
+            return;
+        }
+
+        var removed = _credentialStore.Delete(host);
+        _credentialGuard.Reset(host);
+        CredentialSecret = string.Empty;
+        CredentialResultText = removed ? $"已删除 {host} 的凭据。" : $"{host} 本来就没有存过凭据。";
+        HasCredentialResult = true;
+        IsCredentialError = false;
+        _logger.Info($"credential-deleted host={host} removed={removed}");
+        StatusMessage = removed ? $"已删除 {host} 的凭据" : $"{host} 没有存过凭据";
+    }
 
     [ObservableProperty] private int _themeModeIndex = 2;
     [ObservableProperty] private string _connectionText = "未登录";
@@ -3938,7 +4066,7 @@ public partial class MainWindowViewModel : ObservableObject
                 RepositoryRemotes.Clear();
                 foreach (var remote in remotes)
                 {
-                    RepositoryRemotes.Add(new RemoteViewModel(remote, ProbeRemote, FetchRemote));
+                    RepositoryRemotes.Add(new RemoteViewModel(remote, ProbeRemote, FetchRemote, OpenCredentialsForRemote, RetryFetch, OpenDiagnosticsForRemote));
                 }
 
                 HasRemotes = remotes.Count > 0;
@@ -4390,13 +4518,125 @@ public partial class MainWindowViewModel : ObservableObject
     private void ApplyRemoteFetch(RemoteViewModel row, LocalGitService.GitFetchResult result)
     {
         row.ApplyFetch(result);
-        StatusMessage = result.Ok
-            ? $"远端 {row.Name}：{result.Message}"
-            : $"远端 {row.Name} {result.Message}";
+        var host = GitDeskCredentialStore.NormalizeHost(row.Remote.FetchUrl);
+        if (result.Ok)
+        {
+            if (host.Length > 0)
+            {
+                _credentialGuard.RecordSuccess(host);
+            }
+
+            StatusMessage = $"远端 {row.Name}：{result.Message}";
+            return;
+        }
+
+        var diagnosis = result.Diagnosis ?? GitDeskRemoteDiagnosis.None;
+        // 只有“凭据/权限”类失败才算这条凭据失败一次；网络抖动不该把账号计成坏凭据。
+        if (diagnosis.IsCredentialProblem && host.Length > 0)
+        {
+            var count = _credentialGuard.RecordFailure(host);
+            row.ApplyCredentialGuardHint(_credentialGuard.Describe(host), count);
+            _logger.Warn($"credential-failure host={host} kind={diagnosis.Kind} count={count}");
+        }
+        else if (host.Length > 0)
+        {
+            _credentialGuard.RecordSuccess(host);
+        }
+
+        var locks = GitDeskRemoteDiagnoser.FindLeftoverLocks(_repositoryRootPath);
+        if (locks.Count > 0)
+        {
+            row.ApplyLockWarning($"{locks.Count} 个锁文件没清掉（{string.Join("、", locks)}）；不会自动删，确认没有 git 进程在跑再手工删。");
+            _logger.Warn("remote-leftover-locks " + string.Join(",", locks));
+        }
+
+        StatusMessage = $"远端 {row.Name} {result.Message}";
     }
+
+    /// <summary>后台重试：只重试可重试的类别，认证类一次就停（避免刷锁）。</summary>
+    private void RetryFetch(RemoteViewModel row)
+    {
+        if (_repositoryRootPath.Length == 0 || row.IsBusy)
+        {
+            return;
+        }
+
+        _ = RetryFetchAsync(row);
+    }
+
+    public async Task<LocalGitService.GitFetchResult> RetryFetchAsync(RemoteViewModel row)
+    {
+        row.IsRetrying = true;
+        row.IsFetching = true;
+        try
+        {
+            var root = _repositoryRootPath;
+            var retry = await Task.Run(() => _gitService.FetchRemoteWithRetry(root, row.Name, 3, 400));
+            row.ApplyRetry(retry);
+            ApplyRemoteFetch(row, retry.Last);
+            StatusMessage = retry.Ok
+                ? $"远端 {row.Name}：第 {retry.Attempts} 次重试成功"
+                : $"远端 {row.Name}：重试 {retry.Attempts} 次仍失败";
+            return retry.Last;
+        }
+        catch (Exception ex)
+        {
+            var result = new LocalGitService.GitFetchResult(false, 0, $"重试失败：{ex.Message}");
+            ApplyRemoteFetch(row, result);
+            return result;
+        }
+        finally
+        {
+            row.IsRetrying = false;
+            row.IsFetching = false;
+        }
+    }
+
+    /// <summary>面板里的一行结果：成功走常规色，失败走红色（两条文本各自控可见性，避免样式覆盖）。</summary>
+    public bool ShowCredentialOk => HasCredentialResult && !IsCredentialError;
+
+    public bool ShowCredentialError => HasCredentialResult && IsCredentialError;
+
+    partial void OnHasCredentialResultChanged(bool value)
+    {
+        OnPropertyChanged(nameof(ShowCredentialOk));
+        OnPropertyChanged(nameof(ShowCredentialError));
+    }
+
+    partial void OnIsCredentialErrorChanged(bool value)
+    {
+        OnPropertyChanged(nameof(ShowCredentialOk));
+        OnPropertyChanged(nameof(ShowCredentialError));
+    }
+
+    /// <summary>从某条远端直接开凭据面板：主机取它的拉取地址。</summary>
+    private void OpenCredentialsForRemote(RemoteViewModel row)
+    {
+        OpenCredentialFor(GitDeskCredentialStore.NormalizeHost(row.Remote.FetchUrl));
+    }
+
+    /// <summary>连续失败时把诊断包入口直接给到远端行，不用用户自己去工具栏找。</summary>
+    private void OpenDiagnosticsForRemote(RemoteViewModel row)
+    {
+        RefreshDiagnostics();
+        IsDiagnosticsOpen = true;
+        StatusMessage = $"为远端 {row.Name} 打开诊断包";
+    }
+
     private void ApplyRemoteProbe(RemoteViewModel row, LocalGitService.GitRemoteProbe probe)
     {
         row.ApplyProbe(probe);
+        var host = GitDeskCredentialStore.NormalizeHost(row.Remote.FetchUrl);
+        if (!probe.Ok && probe.Diagnosis is { IsCredentialProblem: true } && host.Length > 0)
+        {
+            var count = _credentialGuard.RecordFailure(host);
+            row.ApplyCredentialGuardHint(_credentialGuard.Describe(host), count);
+        }
+        else if (probe.Ok && host.Length > 0)
+        {
+            _credentialGuard.RecordSuccess(host);
+        }
+
         StatusMessage = probe.Ok
             ? $"远端 {row.Name}：{probe.Message}"
             : $"远端 {row.Name} 连不上：{probe.Message}";

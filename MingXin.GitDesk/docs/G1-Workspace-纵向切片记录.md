@@ -3230,7 +3230,37 @@ PRD 7.9 里 MAINT-01 是维护与修复模块唯一的 P0：本地分级日志�
 
 - 机器名按“排查必需”保留在 version 段，未脱敏；如需更严可后续加开关。
 - 诊断包只写本地 zip，不做任何上传，也没有“发送给谁”的入口。
-## 26. 证据截图清单（第 40～51 刀）
+## 25am. 第五十二刀：M5 REMOTE-05 凭据库与 REMOTE-07 网络诊断重试
+
+PRD 7.5 里 M5 还剩两条 P0。REMOTE-05 要求 HTTPS 走系统凭据管理器、支持用户名/口令与个人访问令牌、凭据失效时引导更新、凭据只进系统凭据库不写配置文件不落日志、失败按「认证 / 权限 / 网络 / 证书」分类、同一凭据连续失败 3 次后停止自动重试。REMOTE-07 要求超时与断线给出可执行建议并允许后台重试、任何失败不留锁文件或半完成引用、重试幂等、连续失败可导出诊断包、离线状态明确标注。
+
+### 落地内容
+
+1. 新增 `Services/CredentialStore.cs`：`GitDeskCredentialBackend`（Windows 凭据管理器 / 加密文件）、`GitDeskCredential`（主机 + 用户名 + 令牌/口令 + 秘密，`Display` 与 `KindText` 都不含秘密）、`GitDeskCredentialStore`——目标名前缀 `gitdesk://`，默认目录 `%LOCALAPPDATA%\GitDesk\credentials`（`GITDESK_CRED_DIR` 可覆盖），Windows 走 `advapi32` 的 `CredWriteW/CredReadW/CredDeleteW/CredEnumerateW`（`CredReadW` 读不存在目标返回 `ERROR_NOT_FOUND=1168` 才认定可用），降级后端按 `SHA256(host)` 前 32 位十六进制命名 `*.cred`，内容经 `CryptProtectData/CryptUnprotectData` 加密，非 Windows 退 AES-GCM + 本机 key 文件；`List()` 只回主机与用户名；`NormalizeHost` 兼容 `https://user:tok@host/x.git`、`git@host:repo`、裸主机三种写法。自检与回归用 `GITDESK_CRED_BACKEND=file` 强制降级，避免往真实凭据库写测试口令。`GitDeskCredentialGuard` 管「同一凭据连续失败」计数：`MaxFailuresBeforeStop = 3`，状态落 `%LOCALAPPDATA%\GitDesk\credential-attempts.json`（`GITDESK_CRED_STATE` 可覆盖），成功即清零。
+2. 新增 `Services/RemoteDiagnostics.cs`：`GitDeskRemoteFailureKind` 十一类（None / Auth / Permission / Network / Certificate / Proxy / RepositoryMissing / Timeout / Lfs / Rejected / LeaseStale / Unknown）；`GitDeskRemoteDiagnosis` 带一句话原因、可执行建议、能不能重试、是否离线、脱敏后的 git 原文首行，`Summary` 拼成「标题：建议｜原文首行」。判定顺序是超时 → 证书 → 代理 → 权限 → 认证 → LFS → 租约过期 → 非快进被拒 → 网络 → 仓库不存在 → 未知——权限与认证必须排在网络之前（403 的原文里也带 `unable to access`），两类「被拒」必须排在网络之前（推送被拒的原文同样带 `failed to push some refs`）。`FindLeftoverLocks` 只报告不删 `index.lock` / `HEAD.lock` / `config.lock` / `shallow.lock` / `ORIG_HEAD.lock` 与 `refs/**/*.lock`：删别人的锁比留着一个锁更危险。
+3. `Services/LocalGitService.cs`：`GitRemoteProbe` / `GitFetchResult` / `GitPushResult` / `GitPullResult` 都带上 `Diagnosis`；测试连接、抓取、推送、安全强制推送、拉取取回五处失败全部改走诊断文案；新增 `FetchRemoteWithRetry`（`attempts` 夹在 1~5、默认 3 次、间隔 600 ms、每次失败记「第 N 次：类别」、`CanRetry=false` 立即停并追加「这一类失败重试没有意义，已停止。」）。
+4. `RemoteViewModel` 整文件重写：加「凭据 / 后台重试 / 诊断包」三个命令与 `DiagnosisText`、`CredentialGuardText`、`LockWarningText`、`RetryText` 四组显示属性；`MainWindowViewModel` 接守卫（凭据类失败计数、非凭据类失败视为健康）、`RetryFetchAsync`、`OpenCredentialsForRemote`、`OpenDiagnosticsForRemote`，以及凭据浮层的 `SaveCredential` / `DeleteCredential`（保存后清空秘密输入框、结果行只说主机与用户名）。`MainWindow.axaml` 远端行加「凭据」按钮与诊断行、`CanRetry` 时才出的「后台重试」，外加 620 宽凭据浮层（`CredentialSecretBox` 用 `PasswordChar="●"`）。
+
+### 自检
+
+- 本地自检 `--local-repo-selftest`：`RESULT OK failures=0`，**960 条**（`lr117.txt`）。本轮新增 51 条：凭据后端、保存返回的后端、读回四字段、`Display` 不含秘密、`*.cred` 只有 1 个且文件内不含明文秘密（DPAPI 生效）、`List()` 不含秘密、`Load("HTTPS://github.com/x")` 归一化命中、`NormalizeHost` 三态、删除后读回为 null；守卫 0→2→3 次停手、`Describe` 含「3」、成功清零、新实例读回计数 1、`ResetAll`；分类器十类（Auth / Permission / Network 可重试 / Timeout / Certificate / Proxy / Lfs / RepositoryMissing / Rejected / LeaseStale）+ 成功即 `None` + `Summary` 不含 `tok3n`；锁文件检出 2 个且不删、空路径 0 个；远端指向不存在目录时 `FetchRemoteWithRetry` 只跑 1 次、日志含「已停止」、`Diagnosis.Kind=RepositoryMissing`。
+- 渲染自检 `--ui-repo-render-selftest`：`RESULT OK failures=0`，**401 条**（`rr114.txt`），新增 13 条：抓取失败诊断行可见且可重试、「后台重试」与「诊断包」按钮在场、「凭据」按钮能开面板、面板里有「保存到凭据库」、直填主机/用户名/令牌后保存成功、结果行不含令牌明文、秘密输入框已清空、`CredentialBackendText` 说明实际存放位置、删除后提示「已删除」、关面板复位。
+- 截图 `docs/evidence/repo-credential-panel.png`（93,561 B）：620 宽「远端凭据」叠在仓库卡上，说明行「口令与令牌只进系统凭据库：不写 git 配置、不写日志、不出现在界面文本里。」，主机 `github.com`、用户名 `wangfaning`、令牌勾选态、「凭据存放：本地加密文件（DPAPI）」、「已保存 github.com 的凭据（个人访问令牌），失败计数已清零。」，底栏「同一凭据连续失败 3 次会自动停下，不再撞账号。」；背景远端行同时呈现「失败：后台重试 / 诊断包」。
+
+### 已知边界
+
+- 非 Windows 的 AES-GCM 后端只是可用性兜底，key 文件与本机绑定但不等于系统凭据库的强度；正式发行只在 Windows 上。
+- 后台重试只包 `fetch`（幂等），`push` 仍需人工确认后重发，避免自动重试把「被拒」变成「覆盖」。
+- 锁文件只报不删：需要用户确认没有其他 Git 进程在跑，再手工移除。
+
+### 口径更新
+
+`REMOTE-05`、`REMOTE-07` 达标，M5 由 4/6 变为 **6/6 全绿**；P0 由 41/109 变为 **44/109**（M5 两条 P0 + 先前的 M4 已计），`GitDesk-初版P0差距清单-v1.0.csv` 同步为 109/44/65。M1 / M2 / M3 / M4 / M5 / M6 / M8 / M9 八模块全绿，下一步转 M10 设置页（SET-01 Git 路径与版本、SET-03 Git 配置三级编辑、SET-08 确认策略与操作日志）。
+
+### 踩坑
+
+① `Edit` 替换 fetch 失败返回时把文件尾随的 `}` 弄成多余右括号，编译才发现。② `GitDeskLogger.Error` 没有 `(string, Exception)` 两参重载（CS1501），改成把 `ex.Message` 先脱敏再拼字符串。③ axaml 里想用内联 `Style` 让结果文本按错误变红，会连带覆盖 `label` 类样式，改成两个 `TextBlock` 分别绑 `ShowCredentialOk` / `ShowCredentialError`。④ 自检若走真 Windows 凭据库，会给用户机器写测试口令，因此在 `UseWindowsStore()` 里加 `GITDESK_CRED_BACKEND=file` 开关。⑤ 诊断分类的顺序是被真实输出逼出来的：`403` 的原文含 `unable to access`、推送被拒的原文含 `failed to push some refs`，把「权限」「被拒」放到「网络」后面，全部会被误判成网络故障。⑥ 断言里 `x?.CanRetry ?? true ? ...` 的优先级读起来有歧义，加了括号。
+## 26. 证据截图清单（第 40～52 刀）
 
 全部由 `--ui-repo-render-selftest` 离屏渲染产出（`GITDESK_SHOT_DIR` 指向 `docs/evidence`），不是系统截图；每张都配同批断言，`RESULT OK failures=0`。
 
@@ -3247,3 +3277,4 @@ PRD 7.9 里 MAINT-01 是维护与修复模块唯一的 P0：本地分级日志�
 | `repo-commit-hook.png` / `repo-undo-commit.png` | 49（25aj） | 760 宽 hook 校验浮层（退出码 1 + `boom-from-hook`）；520 宽撤销确认（含等效命令） |
 | `repo-rebase-panel.png` / `repo-reset-confirm.png` | 50（25ak） | 720 宽变基重置面板（重放 1 个提交 + 备份点说明）；560 宽硬重置二次确认（丢失清单 + 备份 ref） |
 | `repo-diagnostics.png` | 51（25al） | 660 宽诊断包浮层，五项逐项可勾、日志项未勾，路径已写成 `%USERPROFILE%` |
+| `repo-credential-panel.png` | 52（25am） | 620 宽「远端凭据」：主机 + 用户名 + 令牌勾选、凭据存放位置、保存成功提示；背景远端行带「后台重试 / 诊断包」 |

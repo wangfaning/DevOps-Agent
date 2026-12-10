@@ -1580,7 +1580,11 @@ internal static class Program
             var brokenFetch = vm.FetchRemoteNow(brokenRow);
             Check("remote-fetch-fail", brokenFetch.Ok ? "true" : "false", "false");
             Check("remote-fetch-fail-class",
-                brokenFetch.Message.StartsWith("抓取失败：仓库不存在或当前账号无权限", StringComparison.Ordinal) ? "true" : "false", "true");
+                brokenFetch.Message.StartsWith("抓取失败：远端仓库不存在", StringComparison.Ordinal) ? "true" : "false", "true");
+            Check("remote-fetch-fail-kind",
+                brokenFetch.Diagnosis?.Kind.ToString() ?? "null", "RepositoryMissing");
+            Check("remote-fetch-fail-no-retry",
+                (brokenFetch.Diagnosis?.CanRetry ?? true) ? "true" : "false", "false");
             Check("remote-fetch-fail-status",
                 vm.StatusMessage.StartsWith("远端 broken 抓取失败：", StringComparison.Ordinal) ? "true" : "false", "true");
             // 推送：没有上游先拒绝；设上游后推一个提交；再制造分叉验非快进与“落后”拦截。
@@ -3356,6 +3360,118 @@ internal static class Program
 
             DeleteDirectoryBestEffort(logRoot);
 
+            // 第五十二刀：M5 REMOTE-05 凭据库 + REMOTE-07 网络分类与重试。
+            var credRoot = Path.Combine(Path.GetTempPath(), $"gitdesk-cred-{Guid.NewGuid():N}");
+            Directory.CreateDirectory(credRoot);
+            var credStore = new GitDeskCredentialStore(credRoot, preferWindowsStore: false);
+            Check("credential-backend-file",
+                credStore.Backend == GitDeskCredentialBackend.EncryptedFile ? "true" : "false", "true");
+            var savedBackend = credStore.Save(new GitDeskCredential(
+                "github.com", "wangfaning", GitDeskCredential.TokenKind, "ghp_secret_value"));
+            Check("credential-save-backend",
+                savedBackend == GitDeskCredentialBackend.EncryptedFile ? "true" : "false", "true");
+            var credLoaded = credStore.Load("github.com");
+            Check("credential-load-host", credLoaded?.Host ?? string.Empty, "github.com");
+            Check("credential-load-user", credLoaded?.UserName ?? string.Empty, "wangfaning");
+            Check("credential-load-secret", credLoaded?.Secret ?? string.Empty, "ghp_secret_value");
+            Check("credential-load-kind", credLoaded?.KindText ?? string.Empty, "个人访问令牌");
+            Check("credential-display-no-secret",
+                (credLoaded?.Display ?? string.Empty).Contains("ghp_secret_value") ? "true" : "false", "false");
+            var credFiles = Directory.GetFiles(credRoot, "*.cred");
+            Check("credential-file-count", credFiles.Length.ToString(), "1");
+            var credFileText = File.ReadAllText(credFiles[0]);
+            Check("credential-file-encrypted",
+                credFileText.Contains("ghp_secret_value") ? "true" : "false", "false");
+            var credListed = credStore.List();
+            Check("credential-list-count", credListed.Count.ToString(), "1");
+            Check("credential-list-no-secret",
+                credListed.Any(item => item.Secret.Contains("ghp_secret_value")) ? "true" : "false", "false");
+            Check("credential-load-normalized", credStore.Load("HTTPS://github.com/x")?.UserName ?? string.Empty, "wangfaning");
+            Check("credential-normalize-url",
+                GitDeskCredentialStore.NormalizeHost("https://user:tok@GitHub.com/a/b.git"), "github.com");
+            Check("credential-normalize-ssh",
+                GitDeskCredentialStore.NormalizeHost("git@code.example.com:team/repo.git"), "code.example.com");
+            Check("credential-normalize-bare",
+                GitDeskCredentialStore.NormalizeHost("  github.com  "), "github.com");
+            Check("credential-delete", credStore.Delete("github.com") ? "true" : "false", "true");
+            Check("credential-deleted-load", credStore.Load("github.com") is null ? "true" : "false", "true");
+
+            var guardPath = Path.Combine(credRoot, "attempts.json");
+            var credGuard = new GitDeskCredentialGuard(guardPath);
+            Check("guard-initial", credGuard.ShouldStopRetrying("github.com") ? "true" : "false", "false");
+            credGuard.RecordFailure("github.com");
+            credGuard.RecordFailure("github.com");
+            Check("guard-after-two", credGuard.ShouldStopRetrying("github.com") ? "true" : "false", "false");
+            var guardThird = credGuard.RecordFailure("github.com");
+            Check("guard-third-count", guardThird.ToString(), "3");
+            Check("guard-stop-after-three", credGuard.ShouldStopRetrying("github.com") ? "true" : "false", "true");
+            Check("guard-describe-mentions-three",
+                credGuard.Describe("github.com").Contains("3") ? "true" : "false", "true");
+            credGuard.RecordSuccess("github.com");
+            Check("guard-success-resets", credGuard.FailureCount("github.com").ToString(), "0");
+            credGuard.RecordFailure("github.com");
+            var credGuardReloaded = new GitDeskCredentialGuard(guardPath);
+            Check("guard-persisted", credGuardReloaded.FailureCount("github.com").ToString(), "1");
+            credGuardReloaded.ResetAll();
+            Check("guard-reset-all", credGuardReloaded.FailureCount("github.com").ToString(), "0");
+
+            var diagAuth = GitDeskRemoteDiagnoser.Classify(
+                "fatal: Authentication failed for 'https://github.com/x/y.git'", 128, false);
+            Check("diag-auth-kind", diagAuth.Kind.ToString(), "Auth");
+            Check("diag-auth-no-retry", diagAuth.CanRetry ? "true" : "false", "false");
+            Check("diag-auth-credential-problem", diagAuth.IsCredentialProblem ? "true" : "false", "true");
+            var diagPermission = GitDeskRemoteDiagnoser.Classify(
+                "remote: Permission to x/y.git denied to u.\nfatal: unable to access 'https://github.com/x/y.git/': The requested URL returned error: 403", 128, false);
+            Check("diag-permission-kind", diagPermission.Kind.ToString(), "Permission");
+            Check("diag-network-kind", GitDeskRemoteDiagnoser.Classify(
+                "fatal: unable to access 'https://github.com/x/y.git/': Could not resolve host: github.com", 128, false).Kind.ToString(),
+                "Network");
+            Check("diag-network-retry", GitDeskRemoteDiagnoser.Classify(
+                "fatal: the remote end hung up unexpectedly", 128, false).CanRetry ? "true" : "false", "true");
+            Check("diag-timeout-kind", GitDeskRemoteDiagnoser.Classify(string.Empty, -1, true).Kind.ToString(), "Timeout");
+            Check("diag-cert-kind", GitDeskRemoteDiagnoser.Classify(
+                "fatal: unable to access: SSL certificate problem: self signed certificate", 128, false).Kind.ToString(),
+                "Certificate");
+            Check("diag-proxy-kind", GitDeskRemoteDiagnoser.Classify(
+                "fatal: unable to access: CONNECT tunnel failed, response 407 proxy", 128, false).Kind.ToString(), "Proxy");
+            Check("diag-lfs-kind", GitDeskRemoteDiagnoser.Classify(
+                "error: failed to push some refs\nsmudge filter lfs failed", 1, false).Kind.ToString(), "Lfs");
+            Check("diag-missing-kind", GitDeskRemoteDiagnoser.Classify(
+                "remote: Repository not found.\nfatal: repository 'https://github.com/x/y.git/' not found", 128, false).Kind.ToString(),
+                "RepositoryMissing");
+            Check("diag-ok-none", GitDeskRemoteDiagnoser.Classify("anything", 0, false).Kind.ToString(), "None");
+            var diagRejected = GitDeskRemoteDiagnoser.Classify(
+                "To https://github.com/x/y.git\n ! [rejected]        main -> main (non-fast-forward)\nerror: failed to push some refs to 'https://github.com/x/y.git'", 1, false);
+            Check("diag-rejected-kind", diagRejected.Kind.ToString(), "Rejected");
+            Check("diag-rejected-no-retry", diagRejected.CanRetry ? "true" : "false", "false");
+            Check("diag-lease-stale-kind", GitDeskRemoteDiagnoser.Classify(
+                " ! [rejected]        main -> main (stale info)\nerror: failed to push some refs", 1, false).Kind.ToString(),
+                "LeaseStale");
+            Check("diag-summary-redacts",
+                GitDeskRemoteDiagnoser.Classify(
+                    "fatal: unable to access 'https://u:tok3n@github.com/x/y.git/': timeout", 128, false)
+                    .Summary.Contains("tok3n") ? "true" : "false", "false");
+
+            var lockProbeRoot = Path.Combine(credRoot, "lockrepo");
+            Directory.CreateDirectory(Path.Combine(lockProbeRoot, ".git", "refs", "heads"));
+            File.WriteAllText(Path.Combine(lockProbeRoot, ".git", "index.lock"), "x");
+            File.WriteAllText(Path.Combine(lockProbeRoot, ".git", "refs", "heads", "main.lock"), "x");
+            var leftover = GitDeskRemoteDiagnoser.FindLeftoverLocks(lockProbeRoot);
+            Check("lock-detect-count", leftover.Count.ToString(), "2");
+            Check("lock-not-deleted", File.Exists(Path.Combine(lockProbeRoot, ".git", "index.lock")) ? "true" : "false", "true");
+            Check("lock-empty-repo", GitDeskRemoteDiagnoser.FindLeftoverLocks(string.Empty).Count.ToString(), "0");
+
+            // 远端指向不存在的本地目录：git 报 “does not appear to be a git repository”，分类为不可重试，重试循环立刻停。
+            RunGit(root, "remote", "add", "broken", Path.Combine(credRoot, "no-such-remote"));
+            var retryServiceProgram = new LocalGitService();
+            var retryResult = retryServiceProgram.FetchRemoteWithRetry(root, "broken", 3, 0);
+            Check("retry-not-ok", retryResult.Ok ? "true" : "false", "false");
+            Check("retry-stop-immediately", retryResult.Attempts.ToString(), "1");
+            Check("retry-log-has-stop", retryResult.AttemptLog.Any(line => line.Contains("已停止")) ? "true" : "false", "true");
+            Check("retry-last-diagnosis",
+                retryResult.Last.Diagnosis?.Kind.ToString() ?? "null", "RepositoryMissing");
+            RunGit(root, "remote", "remove", "broken");
+
             vm.RepositoryPath = Path.Combine(root, "missing-folder");
             vm.OpenRepositoryCommand.Execute(null);
             Check("missing-error", vm.HasRepositoryError ? "true" : "false", "true");
@@ -4279,6 +4395,61 @@ internal static class Program
                                                             "远端 origin：已抓取，更新 1 个远端分支（本地分支与工作区未动）");
                                                         Check("shot-fetch",
                                                             SaveWindowShot(window, Path.Combine(shotDir, "repo-fetch.png")) ? "true" : "false", "true");
+
+                                                        // 第五十二刀：网络异常分类 + 后台重试入口 + 凭据面板（秘密值不回填）。
+                                                        vm.RepositoryRemotes[0].ApplyFetch(new LocalGitService.GitFetchResult(
+                                                            false,
+                                                            0,
+                                                            "抓取失败：网络：检查代理 / DNS，或稍后重试｜unable to access",
+                                                            new GitDeskRemoteDiagnosis(
+                                                                GitDeskRemoteFailureKind.Network,
+                                                                "网络",
+                                                                "检查代理 / DNS，或稍后重试",
+                                                                true,
+                                                                false,
+                                                                "unable to access")));
+                                                        window.UpdateLayout();
+                                                        Check("render-remote-diagnosis",
+                                                            vm.RepositoryRemotes[0].HasDiagnosis ? "true" : "false", "true");
+                                                        Check("render-remote-diagnosis-retry",
+                                                            vm.RepositoryRemotes[0].CanRetry ? "true" : "false", "true");
+                                                        var retryButton = window.GetVisualDescendants().OfType<Button>()
+                                                            .FirstOrDefault(b => b.IsVisible && b.Content as string == "后台重试");
+                                                        Check("render-remote-retry-button", retryButton is null ? "false" : "true", "true");
+                                                        var diagButtons = window.GetVisualDescendants().OfType<Button>()
+                                                            .Count(b => b.IsVisible && b.Content as string == "诊断包");
+                                                        Check("render-remote-diagnostics-button", diagButtons >= 2 ? "true" : "false", "true");
+                                                        vm.RepositoryRemotes[0].CredentialsCommand.Execute(null);
+                                                        window.UpdateLayout();
+                                                        Check("render-credential-open",
+                                                            vm.IsCredentialOpen ? "true" : "false", "true");
+                                                        var credentialSaveButton = window.GetVisualDescendants().OfType<Button>()
+                                                            .FirstOrDefault(b => b.IsVisible && b.Name == "SaveCredentialButton");
+                                                        Check("render-credential-save-button",
+                                                            credentialSaveButton is null ? "false" : "true", "true");
+                                                        vm.CredentialHost = "github.com";
+                                                        vm.CredentialUserName = "wangfaning";
+                                                        vm.CredentialSecret = "ghp_render_only_token";
+                                                        vm.CredentialIsToken = true;
+                                                        vm.SaveCredentialCommand.Execute(null);
+                                                        window.UpdateLayout();
+                                                        Check("render-credential-saved",
+                                                            vm.ShowCredentialOk ? "true" : "false", "true");
+                                                        Check("render-credential-secret-cleared", vm.CredentialSecret, "");
+                                                        Check("render-credential-backend-text",
+                                                            vm.CredentialBackendText.Contains("凭据存放") ? "true" : "false", "true");
+                                                        Check("render-credential-result-no-secret",
+                                                            vm.CredentialResultText.Contains("ghp_render_only_token") ? "true" : "false", "false");
+                                                        Check("shot-credential-panel",
+                                                            SaveWindowShot(window, Path.Combine(shotDir, "repo-credential-panel.png")) ? "true" : "false", "true");
+                                                        vm.DeleteCredentialCommand.Execute(null);
+                                                        window.UpdateLayout();
+                                                        Check("render-credential-deleted",
+                                                            vm.CredentialResultText.Contains("已删除") ? "true" : "false", "true");
+                                                        vm.CloseCredentialPanelCommand.Execute(null);
+                                                        window.UpdateLayout();
+                                                        Check("render-credential-closed",
+                                                            vm.IsCredentialOpen ? "true" : "false", "false");
 
                                                         // 第二十七刀：推送——有上游且领先时才可点，确认框走浮层，推完“领先”归零。
                                                         RunGit(root, "branch", "--set-upstream-to=origin/work", "work");

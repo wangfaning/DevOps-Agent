@@ -1029,7 +1029,7 @@ public sealed class LocalGitService
     public sealed record GitRemoteInfo(string Name, string FetchUrl, string PushUrl);
 
     /// <summary>一次远端探测的结果：成功与否、能看到多少分支、给用户看的一句话。</summary>
-    public sealed record GitRemoteProbe(bool Ok, int RefCount, string Message);
+    public sealed record GitRemoteProbe(bool Ok, int RefCount, string Message, GitDeskRemoteDiagnosis? Diagnosis = null);
 
     /// <summary>本地配置里的远端清单（`git remote -v`，只读）。推拉地址不同时会分别给出。</summary>
     public IReadOnlyList<GitRemoteInfo> ReadRemotes(string repositoryPath)
@@ -1121,11 +1121,13 @@ public sealed class LocalGitService
             error = "git 没有返回错误详情";
         }
 
-        return new GitRemoteProbe(false, 0, ClassifyRemoteError(error));
+        // 留着旧的分类文案（兼容既有调用），同时补一份可判定“能不能重试、要不要改凭据”的诊断。
+        var diagnosis = GitDeskRemoteDiagnoser.Classify(error, result.ExitCode);
+        return new GitRemoteProbe(false, 0, ClassifyRemoteError(error), diagnosis);
     }
 
     /// <summary>一次抓取的结果：成功与否、更新了多少个远端分支、给用户看的说明。</summary>
-    public sealed record GitFetchResult(bool Ok, int UpdatedRefs, string Message);
+    public sealed record GitFetchResult(bool Ok, int UpdatedRefs, string Message, GitDeskRemoteDiagnosis? Diagnosis = null);
 
     /// <summary>
     /// 抓取远端：`git fetch <remote>` 只更新 `refs/remotes/*`，不动本地分支、索引与工作区。
@@ -1165,8 +1167,63 @@ public sealed class LocalGitService
             error = "git 没有返回错误详情";
         }
 
-        return new GitFetchResult(false, 0, "抓取失败：" + ClassifyRemoteError(error));
+        var diagnosis = GitDeskRemoteDiagnoser.Classify(error, result.ExitCode, result.ExitCode == -1);
+        return new GitFetchResult(false, 0, "抓取失败：" + diagnosis.Summary, diagnosis);
     }
+
+    /// <summary>带重试的抓取：只重试“网络类”失败，认证/权限/地址类失败一次就停，避免把账号刷锁。</summary>
+    public sealed record GitFetchRetryResult(bool Ok, int Attempts, GitFetchResult Last, IReadOnlyList<string> AttemptLog);
+
+    /// <summary>
+    /// 抓取是幂等的（只动 refs/remotes/*），所以失败可以原地重试。
+    /// 每次失败都记一行“第 N 次：类别”，全失败时把这三行直接给用户看。
+    /// </summary>
+    public GitFetchRetryResult FetchRemoteWithRetry(string repositoryPath, string remoteName, int maxAttempts = 3, int delayMs = 600)
+    {
+        var root = RequireRepositoryRoot(repositoryPath);
+        var attempts = Math.Clamp(maxAttempts, 1, 5);
+        var log = new List<string>();
+        GitFetchResult last = new(true, 0, "没有执行");
+
+        for (var index = 1; index <= attempts; index++)
+        {
+            last = FetchRemote(root, remoteName);
+            if (last.Ok)
+            {
+                log.Add($"第 {index} 次：成功");
+                return new GitFetchRetryResult(true, index, last, log);
+            }
+
+            var kind = last.Diagnosis?.Kind ?? GitDeskRemoteFailureKind.Unknown;
+            log.Add($"第 {index} 次：{KindText(kind)}");
+            if (last.Diagnosis is { CanRetry: false })
+            {
+                log.Add("这一类失败重试没有意义，已停止。");
+                return new GitFetchRetryResult(false, index, last, log);
+            }
+
+            if (index < attempts && delayMs > 0)
+            {
+                Thread.Sleep(delayMs);
+            }
+        }
+
+        return new GitFetchRetryResult(false, attempts, last, log);
+    }
+
+    private static string KindText(GitDeskRemoteFailureKind kind) => kind switch
+    {
+        GitDeskRemoteFailureKind.Auth => "认证失败",
+        GitDeskRemoteFailureKind.Permission => "权限不足",
+        GitDeskRemoteFailureKind.Network => "网络中断",
+        GitDeskRemoteFailureKind.Certificate => "证书问题",
+        GitDeskRemoteFailureKind.Proxy => "代理问题",
+        GitDeskRemoteFailureKind.RepositoryMissing => "仓库不存在",
+        GitDeskRemoteFailureKind.Timeout => "超时",
+        GitDeskRemoteFailureKind.Lfs => "LFS 失败",
+        GitDeskRemoteFailureKind.Unknown => "未知失败",
+        _ => "没有失败"
+    };
 
     /// <summary>当前分支相对上游的位置：有没有上游、领先/落后几个提交。</summary>
     public sealed record GitPushStatus(string Branch, string Upstream, string RemoteName, string RemoteBranch, int Ahead, int Behind)
@@ -1180,7 +1237,7 @@ public sealed class LocalGitService
     }
 
     /// <summary>一次推送的结果：成功与否、推了几个提交、给用户看的说明。</summary>
-    public sealed record GitPushResult(bool Ok, int PushedCommits, string Message);
+    public sealed record GitPushResult(bool Ok, int PushedCommits, string Message, GitDeskRemoteDiagnosis? Diagnosis = null);
 
     /// <summary>读当前分支的上游与领先/落后计数（只读）。游离 HEAD 或没有上游时返回空上游。</summary>
     public GitPushStatus ReadPushStatus(string repositoryPath)
@@ -1261,7 +1318,8 @@ public sealed class LocalGitService
             error = "git 没有返回错误详情";
         }
 
-        return new GitPushResult(false, 0, "推送失败：" + ClassifyPushError(error));
+        var diagnosis = GitDeskRemoteDiagnoser.Classify(error, result.ExitCode, result.ExitCode == -1);
+        return new GitPushResult(false, 0, "推送失败：" + diagnosis.Summary, diagnosis);
     }
 
     /// <summary>
@@ -1305,7 +1363,8 @@ public sealed class LocalGitService
             error = "git 没有返回错误详情";
         }
 
-        return new GitPushResult(false, 0, "强制推送失败：" + ClassifyPushError(error));
+        var forceDiagnosis = GitDeskRemoteDiagnoser.Classify(error, result.ExitCode, result.ExitCode == -1);
+        return new GitPushResult(false, 0, "强制推送失败：" + forceDiagnosis.Summary, forceDiagnosis);
     }
 
     /// <summary>改写一条中间提交的信息：只换 commit 对象、不动树，后代提交用 rebase --onto 重放。</summary>
@@ -1465,7 +1524,7 @@ public sealed class LocalGitService
     }
 
     /// <summary>一次拉取的结果：成功与否、拉进来几个提交、给用户看的说明。</summary>
-    public sealed record GitPullResult(bool Ok, int PulledCommits, string Message, bool ConflictKept = false);
+    public sealed record GitPullResult(bool Ok, int PulledCommits, string Message, bool ConflictKept = false, GitDeskRemoteDiagnosis? Diagnosis = null);
 
     /// <summary>合并中的状态：是否停在冲突里、冲突文件（路径 + 两字母状态码）、被合入的提交。</summary>
     public sealed record GitMergeState(bool InProgress, IReadOnlyList<GitConflictedFile> Conflicts, string MergeHeadShort)
@@ -1636,7 +1695,8 @@ public sealed class LocalGitService
                 fetchError = "git 没有返回错误详情";
             }
 
-            return new GitPullResult(false, 0, "拉取失败：" + ClassifyRemoteError(fetchError));
+            var fetchDiagnosis = GitDeskRemoteDiagnoser.Classify(fetchError, fetch.ExitCode, fetch.ExitCode == -1);
+            return new GitPullResult(false, 0, "拉取失败：" + fetchDiagnosis.Summary, false, fetchDiagnosis);
         }
 
         var merge = Run(root, "merge", "--no-edit", status.Upstream);
